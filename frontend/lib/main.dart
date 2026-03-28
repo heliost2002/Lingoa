@@ -634,11 +634,13 @@ class _AuthGateState extends State<AuthGate> {
   bool _isAuthenticated = false;
   String? _token;
   String _nativeLanguage = 'en';
+  bool _forceOnboarding = false;
 
-  void _onAuthenticated(String token) {
+  void _onAuthenticated(String token, {required bool isLogin}) {
     setState(() {
       _isAuthenticated = true;
       _token = token;
+      _forceOnboarding = !isLogin;
     });
   }
 
@@ -646,6 +648,7 @@ class _AuthGateState extends State<AuthGate> {
     setState(() {
       _isAuthenticated = false;
       _token = null;
+      _forceOnboarding = false;
     });
   }
 
@@ -659,6 +662,7 @@ class _AuthGateState extends State<AuthGate> {
       onLogout: _onLogout,
       onLanguageReady: (lang) => setState(() => _nativeLanguage = lang),
       nativeLanguage: _nativeLanguage,
+      forceSetup: _forceOnboarding,
     );
   }
 }
@@ -670,12 +674,14 @@ class OnboardingGate extends StatefulWidget {
     required this.onLogout,
     required this.onLanguageReady,
     required this.nativeLanguage,
+    required this.forceSetup,
   });
 
   final String? token;
   final VoidCallback onLogout;
   final ValueChanged<String> onLanguageReady;
   final String nativeLanguage;
+  final bool forceSetup;
 
   @override
   State<OnboardingGate> createState() => _OnboardingGateState();
@@ -684,10 +690,12 @@ class OnboardingGate extends StatefulWidget {
 class _OnboardingGateState extends State<OnboardingGate> {
   bool _loading = true;
   bool _needsSetup = false;
+  late bool _forceSetup;
 
   @override
   void initState() {
     super.initState();
+    _forceSetup = widget.forceSetup;
     _checkProfile();
   }
 
@@ -705,10 +713,9 @@ class _OnboardingGateState extends State<OnboardingGate> {
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final onboarded = data['is_onboarded'] == true;
         final native = data['native_language']?.toString() ?? 'en';
         widget.onLanguageReady(native);
-        setState(() => _needsSetup = !onboarded);
+        setState(() => _needsSetup = _forceSetup);
       }
     } catch (_) {
       // ignore
@@ -732,7 +739,10 @@ class _OnboardingGateState extends State<OnboardingGate> {
         token: widget.token,
         onCompleted: (lang) {
           widget.onLanguageReady(lang);
-          setState(() => _needsSetup = false);
+          setState(() {
+            _needsSetup = false;
+            _forceSetup = false;
+          });
         },
       );
     }
@@ -748,7 +758,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.onAuthenticated});
 
-  final ValueChanged<String> onAuthenticated;
+  final void Function(String token, {required bool isLogin}) onAuthenticated;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -804,7 +814,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (token == null) {
           throw Exception('Missing token');
         }
-        widget.onAuthenticated(token);
+        widget.onAuthenticated(token, isLogin: _isLogin);
       } else {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         setState(() => _error = data['detail']?.toString() ?? 'Auth failed');
