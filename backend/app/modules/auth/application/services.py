@@ -14,6 +14,11 @@ class UserRepository(Protocol):
     def update_password(self, username: str, new_hash: str) -> None:
         ...
 
+    def update_languages(
+        self, username: str, native_language: str, target_language: str
+    ) -> None:
+        ...
+
 
 class AuthService:
     def __init__(self, repo: UserRepository) -> None:
@@ -44,3 +49,9 @@ class AuthService:
             raise ValueError("Invalid current password")
         new_hash = hash_password(new)
         self._repo.update_password(username, new_hash)
+
+    def set_languages(self, username: str, native: str, target: str) -> None:
+        user = self._repo.get_by_username(username)
+        if user is None:
+            raise ValueError("User not found")
+        self._repo.update_languages(username, native, target)

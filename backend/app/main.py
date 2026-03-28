@@ -15,7 +15,7 @@ app = FastAPI(title=settings.app_name, debug=settings.debug)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -29,6 +29,22 @@ def _create_tables() -> None:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
         Base.metadata.create_all(bind=engine)
+        connection.execute(
+            text(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS native_language VARCHAR(30)"
+            )
+        )
+        connection.execute(
+            text(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS target_language VARCHAR(30)"
+            )
+        )
+        connection.execute(
+            text(
+                "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_onboarded BOOLEAN DEFAULT FALSE"
+            )
+        )
+        connection.commit()
     except Exception as exc:
         logging.warning("DB not ready: %s", exc)
 

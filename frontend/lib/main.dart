@@ -7,6 +7,603 @@ void main() {
   runApp(const LingoraApp());
 }
 
+class AppStrings {
+  static String of(String lang, String key) {
+    final table = _strings[lang] ?? _strings['en']!;
+    return table[key] ?? _strings['en']![key] ?? key;
+  }
+
+  static const Map<String, Map<String, String>> _strings = {
+    'en': {
+      'hello': 'Hello',
+      'upgrade_pro': 'Upgrade to PRO',
+      'coach_tip':
+          'Start a conversation and save some words. Once you have saved at least 4 words, you can start learning them!',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': 'Build a habit of learning new words\nevery day.',
+      'get_free': 'Get free',
+      'introduction': 'Introduction',
+      'progress_1_15': '1/15',
+      'meeting_new_people': 'Meeting New People',
+      'meeting_new_people_desc':
+          'Discuss how to introduce yourself and ask for someone\'s name in a conversational setting.',
+      'lesson_list': 'Lesson list',
+      'lesson_card_desc':
+          'The lessons are designed to help you master the language, communication skills, and also gain a deeper understanding of the culture and grammar of Deutsch.',
+      'flexible_mode': 'Flexible mode',
+      'level_novice': 'Novice',
+      'level_elementary': 'Elementary',
+      'level_intermediate': 'Intermediate',
+      'level_upper_intermediate': 'Upper-Intermediate',
+      'level_advanced': 'Advanced',
+      'lesson_greetings': 'Greetings and Introductions',
+      'lesson_greetings_desc':
+          'Welcome to our German lesson on Greetings and Introductions! Mastering these basic expressions will help you start conversations naturally.',
+      'lesson_pronouns': 'Personal Pronouns',
+      'lesson_pronouns_desc':
+          'In this German lesson, English speakers will learn about personal pronouns such as ich, du, er and how they are used in everyday speech.',
+      'lesson_verbs': 'Present Tense Verbs',
+      'lesson_verbs_desc':
+          'Master the art of expressing actions and states in the present moment with our German present tense verbs lesson.',
+      'quick_answer': 'Quick Answer',
+      'multiple_choice': 'Multiple choice',
+      'flashcards': 'Flashcards',
+      'spelling_practice': 'Spelling practice',
+      'vocabulary_list': 'Vocabulary list',
+      'one_word': '1 word',
+      'continue_course': 'Continue your course:',
+      'next_speaking': 'Next speaking exercise:',
+      'talking_hometowns': 'Talking About Hometowns',
+      'settings': 'Settings',
+      'general': 'General',
+      'account': 'Account',
+      'personal_info': 'Personal Info',
+      'username': 'Username',
+      'email_cannot_change': 'Email (cannot change)',
+      'security': 'Security',
+      'logout': 'Log out',
+      'logout_desc': 'Sign out of this account',
+      'reset_password': 'Reset password',
+      'reset_password_desc': 'Update your account password',
+      'delete_account': 'Delete account',
+      'delete_account_desc': 'Permanently remove your account',
+      'back': 'Back',
+      'change_password': 'Change Password',
+      'current_password': 'Current password',
+      'new_password': 'New password',
+      'confirm_new_password': 'Confirm new password',
+      'confirm': 'Confirm',
+      'saving': 'Saving...',
+      'loading': 'Loading...',
+      'not_authenticated': 'Not authenticated',
+      'password_mismatch': 'Password confirmation does not match',
+      'password_updated': 'Password updated',
+      'failed': 'Failed',
+      'you_are_studying': 'You are studying',
+      'main_language': 'Main language',
+      'language_level': 'Language Level',
+      'voice_speed': 'Voice speed',
+      'voice_normal': 'Normal',
+      'review_before_sending': 'Review message before sending',
+      'hide_feedback': 'Hide feedback',
+      'tutorial': 'Tutorial',
+      'support': 'Support',
+      'lang_english': 'English',
+      'lang_zh_hant': 'Traditional Chinese',
+      'lang_japanese': 'Japanese',
+      'lang_korean': 'Korean',
+      'lang_french': 'French',
+      'lang_german': 'German',
+      'lang_spanish': 'Spanish',
+      'level_a1': 'A1',
+      'tab_conversation': 'Conversation',
+      'tab_academic': 'Academic',
+      'tab_learn': 'Learn',
+      'tab_writing': 'Writing',
+      'tab_revised': 'Revised',
+      'tab_general': 'General',
+    },
+    'zh-Hant': {
+      'hello': '你好',
+      'upgrade_pro': '升級為 PRO',
+      'coach_tip': '開始對話並收藏單字。當你已收藏至少 4 個單字後，就可以開始學習它們！',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': '培養每天學新單字的習慣。',
+      'get_free': '免費取得',
+      'introduction': '介紹',
+      'progress_1_15': '1/15',
+      'meeting_new_people': '認識新朋友',
+      'meeting_new_people_desc': '學習如何自我介紹並在對話中詢問對方名字。',
+      'lesson_list': '課程清單',
+      'lesson_card_desc': '課程旨在幫助你掌握語言、溝通技巧，以及更深入了解德語文化與文法。',
+      'flexible_mode': '彈性模式',
+      'level_novice': '新手',
+      'level_elementary': '初級',
+      'level_intermediate': '中級',
+      'level_upper_intermediate': '中高級',
+      'level_advanced': '高級',
+      'lesson_greetings': '問候與介紹',
+      'lesson_greetings_desc': '歡迎來到德語問候與介紹課程！掌握這些基本表達可讓你自然開啟對話。',
+      'lesson_pronouns': '人稱代名詞',
+      'lesson_pronouns_desc': '本課將介紹 ich、du、er 等人稱代名詞及其日常用法。',
+      'lesson_verbs': '現在式動詞',
+      'lesson_verbs_desc': '學習現在式動詞，用來表達當下的動作與狀態。',
+      'quick_answer': '快速問答',
+      'multiple_choice': '選擇題',
+      'flashcards': '單字卡',
+      'spelling_practice': '拼寫練習',
+      'vocabulary_list': '單字列表',
+      'one_word': '1 個單字',
+      'continue_course': '繼續課程：',
+      'next_speaking': '下一個口說練習：',
+      'talking_hometowns': '談談家鄉',
+      'settings': '設定',
+      'general': '一般',
+      'account': '帳戶',
+      'personal_info': '個人資訊',
+      'username': '使用者名稱',
+      'email_cannot_change': '電子郵件（不可更改）',
+      'security': '安全',
+      'logout': '登出',
+      'logout_desc': '登出此帳戶',
+      'reset_password': '重設密碼',
+      'reset_password_desc': '更新你的帳戶密碼',
+      'delete_account': '刪除帳戶',
+      'delete_account_desc': '永久刪除此帳戶',
+      'back': '返回',
+      'change_password': '變更密碼',
+      'current_password': '目前密碼',
+      'new_password': '新密碼',
+      'confirm_new_password': '確認新密碼',
+      'confirm': '確認',
+      'saving': '儲存中...',
+      'loading': '載入中...',
+      'not_authenticated': '尚未登入',
+      'password_mismatch': '密碼確認不一致',
+      'password_updated': '密碼已更新',
+      'failed': '失敗',
+      'you_are_studying': '你正在學習',
+      'main_language': '主要語言',
+      'language_level': '語言等級',
+      'voice_speed': '語速',
+      'voice_normal': '一般',
+      'review_before_sending': '發送前先檢視訊息',
+      'hide_feedback': '隱藏回饋',
+      'tutorial': '教學',
+      'support': '支援',
+      'lang_english': '英語',
+      'lang_zh_hant': '繁體中文',
+      'lang_japanese': '日語',
+      'lang_korean': '韓語',
+      'lang_french': '法語',
+      'lang_german': '德語',
+      'lang_spanish': '西班牙語',
+      'level_a1': 'A1',
+      'tab_conversation': '對話',
+      'tab_academic': '學術',
+      'tab_learn': '學習',
+      'tab_writing': '寫作',
+      'tab_revised': '複習',
+      'tab_general': '一般',
+    },
+    'ja': {
+      'hello': 'こんにちは',
+      'upgrade_pro': 'PRO にアップグレード',
+      'coach_tip': '会話を始めて単語を保存しましょう。少なくとも 4 語を保存すると学習を開始できます！',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': '毎日新しい単語を学ぶ習慣を作りましょう。',
+      'get_free': '無料で取得',
+      'introduction': '導入',
+      'progress_1_15': '1/15',
+      'meeting_new_people': '新しい人に会う',
+      'meeting_new_people_desc': '自己紹介や相手の名前を尋ねる方法を学びます。',
+      'lesson_list': 'レッスン一覧',
+      'lesson_card_desc': '言語やコミュニケーション能力、文化と文法の理解を深めるためのレッスンです。',
+      'flexible_mode': 'フレキシブルモード',
+      'level_novice': '初級',
+      'level_elementary': '初級',
+      'level_intermediate': '中級',
+      'level_upper_intermediate': '中上級',
+      'level_advanced': '上級',
+      'lesson_greetings': '挨拶と自己紹介',
+      'lesson_greetings_desc': '挨拶と自己紹介の基本表現を学び、自然に会話を始めましょう。',
+      'lesson_pronouns': '人称代名詞',
+      'lesson_pronouns_desc': 'ich、du、er などの人称代名詞と日常での使い方を学びます。',
+      'lesson_verbs': '現在形の動詞',
+      'lesson_verbs_desc': '現在形で動作や状態を表現する方法を学びます。',
+      'quick_answer': 'クイック回答',
+      'multiple_choice': '選択式',
+      'flashcards': 'フラッシュカード',
+      'spelling_practice': 'スペル練習',
+      'vocabulary_list': '語彙リスト',
+      'one_word': '1 語',
+      'continue_course': 'コースを続ける：',
+      'next_speaking': '次のスピーキング練習：',
+      'talking_hometowns': '故郷について話す',
+      'settings': '設定',
+      'general': '一般',
+      'account': 'アカウント',
+      'personal_info': '個人情報',
+      'username': 'ユーザー名',
+      'email_cannot_change': 'メール（変更不可）',
+      'security': 'セキュリティ',
+      'logout': 'ログアウト',
+      'logout_desc': 'このアカウントからサインアウト',
+      'reset_password': 'パスワードをリセット',
+      'reset_password_desc': 'アカウントのパスワードを更新',
+      'delete_account': 'アカウント削除',
+      'delete_account_desc': 'アカウントを完全に削除',
+      'back': '戻る',
+      'change_password': 'パスワード変更',
+      'current_password': '現在のパスワード',
+      'new_password': '新しいパスワード',
+      'confirm_new_password': '新しいパスワードを確認',
+      'confirm': '確認',
+      'saving': '保存中...',
+      'loading': '読み込み中...',
+      'not_authenticated': '未認証',
+      'password_mismatch': '確認用パスワードが一致しません',
+      'password_updated': 'パスワードを更新しました',
+      'failed': '失敗しました',
+      'you_are_studying': '学習中の言語',
+      'main_language': '主な言語',
+      'language_level': '言語レベル',
+      'voice_speed': '音声速度',
+      'voice_normal': '標準',
+      'review_before_sending': '送信前に内容を確認',
+      'hide_feedback': 'フィードバックを非表示',
+      'tutorial': 'チュートリアル',
+      'support': 'サポート',
+      'lang_english': '英語',
+      'lang_zh_hant': '繁体字中国語',
+      'lang_japanese': '日本語',
+      'lang_korean': '韓国語',
+      'lang_french': 'フランス語',
+      'lang_german': 'ドイツ語',
+      'lang_spanish': 'スペイン語',
+      'level_a1': 'A1',
+      'tab_conversation': '会話',
+      'tab_academic': '学術',
+      'tab_learn': '学習',
+      'tab_writing': '作文',
+      'tab_revised': '復習',
+      'tab_general': '一般',
+    },
+    'ko': {
+      'hello': '안녕하세요',
+      'upgrade_pro': 'PRO로 업그레이드',
+      'coach_tip': '대화를 시작하고 단어를 저장하세요. 최소 4개 단어를 저장하면 학습을 시작할 수 있습니다.',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': '매일 새로운 단어를 배우는 습관을 만들어 보세요.',
+      'get_free': '무료 받기',
+      'introduction': '소개',
+      'progress_1_15': '1/15',
+      'meeting_new_people': '새로운 사람 만나기',
+      'meeting_new_people_desc': '자기소개와 상대의 이름을 묻는 방법을 배웁니다.',
+      'lesson_list': '레슨 목록',
+      'lesson_card_desc': '언어, 의사소통 능력, 문화와 문법 이해를 돕는 레슨입니다.',
+      'flexible_mode': '유연 모드',
+      'level_novice': '초급',
+      'level_elementary': '초급',
+      'level_intermediate': '중급',
+      'level_upper_intermediate': '중상급',
+      'level_advanced': '고급',
+      'lesson_greetings': '인사와 소개',
+      'lesson_greetings_desc': '기본 인사와 소개 표현을 익혀 자연스럽게 대화를 시작하세요.',
+      'lesson_pronouns': '인칭 대명사',
+      'lesson_pronouns_desc': 'ich, du, er 등의 인칭 대명사와 사용법을 배웁니다.',
+      'lesson_verbs': '현재형 동사',
+      'lesson_verbs_desc': '현재형으로 동작과 상태를 표현하는 법을 배웁니다.',
+      'quick_answer': '빠른 답변',
+      'multiple_choice': '객관식',
+      'flashcards': '플래시카드',
+      'spelling_practice': '철자 연습',
+      'vocabulary_list': '단어 목록',
+      'one_word': '1개 단어',
+      'continue_course': '코스 계속:',
+      'next_speaking': '다음 말하기 연습:',
+      'talking_hometowns': '고향 이야기',
+      'settings': '설정',
+      'general': '일반',
+      'account': '계정',
+      'personal_info': '개인 정보',
+      'username': '사용자 이름',
+      'email_cannot_change': '이메일(변경 불가)',
+      'security': '보안',
+      'logout': '로그아웃',
+      'logout_desc': '이 계정에서 로그아웃',
+      'reset_password': '비밀번호 재설정',
+      'reset_password_desc': '계정 비밀번호 업데이트',
+      'delete_account': '계정 삭제',
+      'delete_account_desc': '계정을 영구 삭제',
+      'back': '뒤로',
+      'change_password': '비밀번호 변경',
+      'current_password': '현재 비밀번호',
+      'new_password': '새 비밀번호',
+      'confirm_new_password': '새 비밀번호 확인',
+      'confirm': '확인',
+      'saving': '저장 중...',
+      'loading': '불러오는 중...',
+      'not_authenticated': '인증되지 않음',
+      'password_mismatch': '비밀번호 확인이 일치하지 않습니다',
+      'password_updated': '비밀번호가 변경되었습니다',
+      'failed': '실패했습니다',
+      'you_are_studying': '학습 중',
+      'main_language': '기본 언어',
+      'language_level': '언어 레벨',
+      'voice_speed': '음성 속도',
+      'voice_normal': '보통',
+      'review_before_sending': '보내기 전 확인',
+      'hide_feedback': '피드백 숨기기',
+      'tutorial': '튜토리얼',
+      'support': '지원',
+      'lang_english': '영어',
+      'lang_zh_hant': '중국어(번체)',
+      'lang_japanese': '일본어',
+      'lang_korean': '한국어',
+      'lang_french': '프랑스어',
+      'lang_german': '독일어',
+      'lang_spanish': '스페인어',
+      'level_a1': 'A1',
+      'tab_conversation': '대화',
+      'tab_academic': '학술',
+      'tab_learn': '학습',
+      'tab_writing': '쓰기',
+      'tab_revised': '복습',
+      'tab_general': '일반',
+    },
+    'fr': {
+      'hello': 'Bonjour',
+      'upgrade_pro': 'Passer en PRO',
+      'coach_tip': 'Commencez une conversation et enregistrez des mots. Une fois 4 mots enregistrés, vous pouvez commencer à les apprendre !',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': 'Prenez l’habitude d’apprendre de nouveaux mots chaque jour.',
+      'get_free': 'Gratuit',
+      'introduction': 'Introduction',
+      'progress_1_15': '1/15',
+      'meeting_new_people': 'Rencontrer de nouvelles personnes',
+      'meeting_new_people_desc': 'Apprenez à vous présenter et à demander le nom de quelqu’un.',
+      'lesson_list': 'Liste des leçons',
+      'lesson_card_desc': 'Des leçons pour maîtriser la langue, la communication et mieux comprendre la culture et la grammaire allemandes.',
+      'flexible_mode': 'Mode flexible',
+      'level_novice': 'Débutant',
+      'level_elementary': 'Élémentaire',
+      'level_intermediate': 'Intermédiaire',
+      'level_upper_intermediate': 'Intermédiaire avancé',
+      'level_advanced': 'Avancé',
+      'lesson_greetings': 'Salutations et présentations',
+      'lesson_greetings_desc': 'Apprenez les formules de base pour démarrer une conversation naturellement.',
+      'lesson_pronouns': 'Pronoms personnels',
+      'lesson_pronouns_desc': 'Découvrez ich, du, er et leur usage au quotidien.',
+      'lesson_verbs': 'Verbes au présent',
+      'lesson_verbs_desc': 'Exprimez des actions et des états au présent.',
+      'quick_answer': 'Réponse rapide',
+      'multiple_choice': 'QCM',
+      'flashcards': 'Cartes mémoire',
+      'spelling_practice': 'Exercice d’orthographe',
+      'vocabulary_list': 'Liste de vocabulaire',
+      'one_word': '1 mot',
+      'continue_course': 'Continuer le cours :',
+      'next_speaking': 'Prochain exercice oral :',
+      'talking_hometowns': 'Parler de sa ville natale',
+      'settings': 'Paramètres',
+      'general': 'Général',
+      'account': 'Compte',
+      'personal_info': 'Informations personnelles',
+      'username': "Nom d'utilisateur",
+      'email_cannot_change': 'E-mail (non modifiable)',
+      'security': 'Sécurité',
+      'logout': 'Se déconnecter',
+      'logout_desc': 'Se déconnecter de ce compte',
+      'reset_password': 'Réinitialiser le mot de passe',
+      'reset_password_desc': 'Mettre à jour le mot de passe',
+      'delete_account': 'Supprimer le compte',
+      'delete_account_desc': 'Supprimer définitivement le compte',
+      'back': 'Retour',
+      'change_password': 'Changer le mot de passe',
+      'current_password': 'Mot de passe actuel',
+      'new_password': 'Nouveau mot de passe',
+      'confirm_new_password': 'Confirmer le nouveau mot de passe',
+      'confirm': 'Confirmer',
+      'saving': 'Enregistrement...',
+      'loading': 'Chargement...',
+      'not_authenticated': 'Non authentifié',
+      'password_mismatch': 'La confirmation du mot de passe ne correspond pas',
+      'password_updated': 'Mot de passe mis à jour',
+      'failed': 'Échec',
+      'you_are_studying': 'Vous étudiez',
+      'main_language': 'Langue principale',
+      'language_level': 'Niveau de langue',
+      'voice_speed': 'Vitesse de la voix',
+      'voice_normal': 'Normal',
+      'review_before_sending': 'Vérifier avant envoi',
+      'hide_feedback': 'Masquer les retours',
+      'tutorial': 'Tutoriel',
+      'support': 'Support',
+      'lang_english': 'Anglais',
+      'lang_zh_hant': 'Chinois traditionnel',
+      'lang_japanese': 'Japonais',
+      'lang_korean': 'Coréen',
+      'lang_french': 'Français',
+      'lang_german': 'Allemand',
+      'lang_spanish': 'Espagnol',
+      'level_a1': 'A1',
+      'tab_conversation': 'Conversation',
+      'tab_academic': 'Académique',
+      'tab_learn': 'Apprendre',
+      'tab_writing': 'Écrire',
+      'tab_revised': 'Réviser',
+      'tab_general': 'Général',
+    },
+    'de': {
+      'hello': 'Hallo',
+      'upgrade_pro': 'Auf PRO upgraden',
+      'coach_tip': 'Starte ein Gespräch und speichere Wörter. Sobald du mindestens 4 Wörter gespeichert hast, kannst du sie lernen.',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': 'Gewöhne dir an, täglich neue Wörter zu lernen.',
+      'get_free': 'Kostenlos',
+      'introduction': 'Einführung',
+      'progress_1_15': '1/15',
+      'meeting_new_people': 'Neue Leute kennenlernen',
+      'meeting_new_people_desc': 'Lerne, dich vorzustellen und nach dem Namen zu fragen.',
+      'lesson_list': 'Lektionsliste',
+      'lesson_card_desc': 'Lektionen, um Sprache, Kommunikation und Kultur/Grammatik zu vertiefen.',
+      'flexible_mode': 'Flexibler Modus',
+      'level_novice': 'Anfänger',
+      'level_elementary': 'Grundstufe',
+      'level_intermediate': 'Mittelstufe',
+      'level_upper_intermediate': 'Obere Mittelstufe',
+      'level_advanced': 'Fortgeschritten',
+      'lesson_greetings': 'Begrüßung und Vorstellung',
+      'lesson_greetings_desc': 'Lerne grundlegende Begrüßungen und Vorstellungen für natürliche Gespräche.',
+      'lesson_pronouns': 'Personalpronomen',
+      'lesson_pronouns_desc': 'Lerne ich, du, er und deren Gebrauch im Alltag.',
+      'lesson_verbs': 'Verben im Präsens',
+      'lesson_verbs_desc': 'Lerne, Handlungen und Zustände im Präsens auszudrücken.',
+      'quick_answer': 'Schnelle Antwort',
+      'multiple_choice': 'Multiple-Choice',
+      'flashcards': 'Karteikarten',
+      'spelling_practice': 'Rechtschreibübung',
+      'vocabulary_list': 'Vokabelliste',
+      'one_word': '1 Wort',
+      'continue_course': 'Kurs fortsetzen:',
+      'next_speaking': 'Nächste Sprechübung:',
+      'talking_hometowns': 'Über Heimatstädte sprechen',
+      'settings': 'Einstellungen',
+      'general': 'Allgemein',
+      'account': 'Konto',
+      'personal_info': 'Persönliche Infos',
+      'username': 'Benutzername',
+      'email_cannot_change': 'E-Mail (nicht änderbar)',
+      'security': 'Sicherheit',
+      'logout': 'Abmelden',
+      'logout_desc': 'Von diesem Konto abmelden',
+      'reset_password': 'Passwort zurücksetzen',
+      'reset_password_desc': 'Passwort aktualisieren',
+      'delete_account': 'Konto löschen',
+      'delete_account_desc': 'Konto dauerhaft löschen',
+      'back': 'Zurück',
+      'change_password': 'Passwort ändern',
+      'current_password': 'Aktuelles Passwort',
+      'new_password': 'Neues Passwort',
+      'confirm_new_password': 'Neues Passwort bestätigen',
+      'confirm': 'Bestätigen',
+      'saving': 'Speichern...',
+      'loading': 'Laden...',
+      'not_authenticated': 'Nicht authentifiziert',
+      'password_mismatch': 'Passwortbestätigung stimmt nicht überein',
+      'password_updated': 'Passwort aktualisiert',
+      'failed': 'Fehlgeschlagen',
+      'you_are_studying': 'Du lernst',
+      'main_language': 'Hauptsprache',
+      'language_level': 'Sprachniveau',
+      'voice_speed': 'Sprechtempo',
+      'voice_normal': 'Normal',
+      'review_before_sending': 'Vor dem Senden prüfen',
+      'hide_feedback': 'Feedback ausblenden',
+      'tutorial': 'Tutorial',
+      'support': 'Support',
+      'lang_english': 'Englisch',
+      'lang_zh_hant': 'Traditionelles Chinesisch',
+      'lang_japanese': 'Japanisch',
+      'lang_korean': 'Koreanisch',
+      'lang_french': 'Französisch',
+      'lang_german': 'Deutsch',
+      'lang_spanish': 'Spanisch',
+      'level_a1': 'A1',
+      'tab_conversation': 'Konversation',
+      'tab_academic': 'Akademisch',
+      'tab_learn': 'Lernen',
+      'tab_writing': 'Schreiben',
+      'tab_revised': 'Wiederholen',
+      'tab_general': 'Allgemein',
+    },
+    'es': {
+      'hello': 'Hola',
+      'upgrade_pro': 'Mejorar a PRO',
+      'coach_tip': 'Inicia una conversación y guarda palabras. Cuando guardes al menos 4 palabras podrás empezar a aprenderlas.',
+      'vocadaily': 'Vocadaily',
+      'vocadaily_desc': 'Crea el hábito de aprender palabras nuevas cada día.',
+      'get_free': 'Gratis',
+      'introduction': 'Introducción',
+      'progress_1_15': '1/15',
+      'meeting_new_people': 'Conocer gente nueva',
+      'meeting_new_people_desc': 'Aprende a presentarte y a preguntar el nombre en una conversación.',
+      'lesson_list': 'Lista de lecciones',
+      'lesson_card_desc': 'Lecciones para dominar el idioma, la comunicación y la cultura/gramática alemana.',
+      'flexible_mode': 'Modo flexible',
+      'level_novice': 'Principiante',
+      'level_elementary': 'Básico',
+      'level_intermediate': 'Intermedio',
+      'level_upper_intermediate': 'Intermedio alto',
+      'level_advanced': 'Avanzado',
+      'lesson_greetings': 'Saludos e introducciones',
+      'lesson_greetings_desc': 'Aprende expresiones básicas para iniciar conversaciones de forma natural.',
+      'lesson_pronouns': 'Pronombres personales',
+      'lesson_pronouns_desc': 'Aprende ich, du, er y su uso en el día a día.',
+      'lesson_verbs': 'Verbos en presente',
+      'lesson_verbs_desc': 'Expresa acciones y estados en el presente.',
+      'quick_answer': 'Respuesta rápida',
+      'multiple_choice': 'Opción múltiple',
+      'flashcards': 'Tarjetas',
+      'spelling_practice': 'Práctica de ortografía',
+      'vocabulary_list': 'Lista de vocabulario',
+      'one_word': '1 palabra',
+      'continue_course': 'Continuar el curso:',
+      'next_speaking': 'Siguiente ejercicio oral:',
+      'talking_hometowns': 'Hablar de tu ciudad natal',
+      'settings': 'Configuración',
+      'general': 'General',
+      'account': 'Cuenta',
+      'personal_info': 'Información personal',
+      'username': 'Nombre de usuario',
+      'email_cannot_change': 'Correo (no se puede cambiar)',
+      'security': 'Seguridad',
+      'logout': 'Cerrar sesión',
+      'logout_desc': 'Cerrar sesión de esta cuenta',
+      'reset_password': 'Restablecer contraseña',
+      'reset_password_desc': 'Actualizar la contraseña',
+      'delete_account': 'Eliminar cuenta',
+      'delete_account_desc': 'Eliminar la cuenta permanentemente',
+      'back': 'Volver',
+      'change_password': 'Cambiar contraseña',
+      'current_password': 'Contraseña actual',
+      'new_password': 'Nueva contraseña',
+      'confirm_new_password': 'Confirmar nueva contraseña',
+      'confirm': 'Confirmar',
+      'saving': 'Guardando...',
+      'loading': 'Cargando...',
+      'not_authenticated': 'No autenticado',
+      'password_mismatch': 'La confirmación no coincide',
+      'password_updated': 'Contraseña actualizada',
+      'failed': 'Falló',
+      'you_are_studying': 'Estás estudiando',
+      'main_language': 'Idioma principal',
+      'language_level': 'Nivel de idioma',
+      'voice_speed': 'Velocidad de voz',
+      'voice_normal': 'Normal',
+      'review_before_sending': 'Revisar antes de enviar',
+      'hide_feedback': 'Ocultar feedback',
+      'tutorial': 'Tutorial',
+      'support': 'Soporte',
+      'lang_english': 'Inglés',
+      'lang_zh_hant': 'Chino tradicional',
+      'lang_japanese': 'Japonés',
+      'lang_korean': 'Coreano',
+      'lang_french': 'Francés',
+      'lang_german': 'Alemán',
+      'lang_spanish': 'Español',
+      'level_a1': 'A1',
+      'tab_conversation': 'Conversación',
+      'tab_academic': 'Académico',
+      'tab_learn': 'Aprender',
+      'tab_writing': 'Escritura',
+      'tab_revised': 'Revisión',
+      'tab_general': 'General',
+    },
+  };
+}
+
 class LingoraApp extends StatelessWidget {
   const LingoraApp({super.key});
 
@@ -31,6 +628,7 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   bool _isAuthenticated = false;
   String? _token;
+  String _nativeLanguage = 'en';
 
   void _onAuthenticated(String token) {
     setState(() {
@@ -51,8 +649,94 @@ class _AuthGateState extends State<AuthGate> {
     if (!_isAuthenticated) {
       return LoginScreen(onAuthenticated: _onAuthenticated);
     }
+    return OnboardingGate(
+      token: _token,
+      onLogout: _onLogout,
+      onLanguageReady: (lang) => setState(() => _nativeLanguage = lang),
+      nativeLanguage: _nativeLanguage,
+    );
+  }
+}
 
-    return HomeScreen(token: _token, onLogout: _onLogout);
+class OnboardingGate extends StatefulWidget {
+  const OnboardingGate({
+    super.key,
+    required this.token,
+    required this.onLogout,
+    required this.onLanguageReady,
+    required this.nativeLanguage,
+  });
+
+  final String? token;
+  final VoidCallback onLogout;
+  final ValueChanged<String> onLanguageReady;
+  final String nativeLanguage;
+
+  @override
+  State<OnboardingGate> createState() => _OnboardingGateState();
+}
+
+class _OnboardingGateState extends State<OnboardingGate> {
+  bool _loading = true;
+  bool _needsSetup = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkProfile();
+  }
+
+  Future<void> _checkProfile() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      setState(() => _loading = false);
+      return;
+    }
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/me');
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final onboarded = data['is_onboarded'] == true;
+        final native = data['native_language']?.toString() ?? 'en';
+        widget.onLanguageReady(native);
+        setState(() => _needsSetup = !onboarded);
+      }
+    } catch (_) {
+      // ignore
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_needsSetup) {
+      return LanguageSetupScreen(
+        token: widget.token,
+        onCompleted: (lang) {
+          widget.onLanguageReady(lang);
+          setState(() => _needsSetup = false);
+        },
+      );
+    }
+
+    return HomeScreen(
+      token: widget.token,
+      onLogout: widget.onLogout,
+      nativeLanguage: widget.nativeLanguage,
+    );
   }
 }
 
@@ -269,11 +953,202 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+class LanguageSetupScreen extends StatefulWidget {
+  const LanguageSetupScreen({
+    super.key,
+    required this.token,
+    required this.onCompleted,
+  });
+
+  final String? token;
+  final ValueChanged<String> onCompleted;
+
+  @override
+  State<LanguageSetupScreen> createState() => _LanguageSetupScreenState();
+}
+
+class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
+  static const _baseUrl = 'http://127.0.0.1:8001/api/v1/auth/language';
+
+  String? _native;
+  String? _target;
+  bool _saving = false;
+  String? _error;
+
+  final List<Map<String, String>> _languages = const [
+    {'code': 'en', 'label': 'Tiếng Anh'},
+    {'code': 'zh-Hant', 'label': 'Tiếng Trung phồn thể'},
+    {'code': 'ja', 'label': 'Tiếng Nhật'},
+    {'code': 'ko', 'label': 'Tiếng Hàn'},
+    {'code': 'fr', 'label': 'Tiếng Pháp'},
+    {'code': 'de', 'label': 'Tiếng Đức'},
+    {'code': 'es', 'label': 'Tiếng Tây Ban Nha'},
+  ];
+
+  Future<void> _submit() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      setState(() => _error = 'Missing token');
+      return;
+    }
+    if (_native == null || _target == null) {
+      setState(() => _error = 'Vui lòng chọn đủ 2 ngôn ngữ');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse(_baseUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'native_language': _native,
+          'target_language': _target,
+        }),
+      );
+      if (response.statusCode == 200) {
+        widget.onCompleted(_native ?? 'en');
+      } else {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        setState(() => _error = data['detail']?.toString() ?? 'Lỗi lưu ngôn ngữ');
+      }
+    } catch (exc) {
+      setState(() => _error = exc.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Chọn ngôn ngữ',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1E2A3A),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Vui lòng chọn ngôn ngữ gốc và ngôn ngữ muốn học.',
+                style: TextStyle(color: Color(0xFF6B7280)),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Ngôn ngữ gốc',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              _buildLanguageChips(
+                selected: _native,
+                onSelected: (v) => setState(() => _native = v),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Ngôn ngữ muốn học',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              _buildLanguageChips(
+                selected: _target,
+                onSelected: (v) => setState(() => _target = v),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: Color(0xFFE04A4A)),
+                ),
+              ],
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _saving ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2F66EE),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    _saving ? 'Đang lưu...' : 'Xác nhận',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLanguageChips({
+    required String? selected,
+    required ValueChanged<String> onSelected,
+  }) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: _languages.map((lang) {
+        final code = lang['code']!;
+        final label = lang['label']!;
+        final isSelected = selected == code;
+        return InkWell(
+          onTap: () => onSelected(code),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: isSelected ? const Color(0xFF2F66EE) : const Color(0xFFF1F3F7),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : const Color(0xFF2B323A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.token, required this.onLogout});
+  const HomeScreen({
+    super.key,
+    this.token,
+    required this.onLogout,
+    required this.nativeLanguage,
+  });
 
   final String? token;
   final VoidCallback onLogout;
+  final String nativeLanguage;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -294,7 +1169,35 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _meLoading = false;
   String? _meUsername;
   String? _meEmail;
+  String? _meNativeLanguage;
+  String? _meTargetLanguage;
   String? _meError;
+
+  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  String? _languageLabel(String? code) {
+    if (code == null || code.isEmpty) {
+      return null;
+    }
+    switch (code) {
+      case 'en':
+        return t('lang_english');
+      case 'zh-Hant':
+        return t('lang_zh_hant');
+      case 'ja':
+        return t('lang_japanese');
+      case 'ko':
+        return t('lang_korean');
+      case 'fr':
+        return t('lang_french');
+      case 'de':
+        return t('lang_german');
+      case 'es':
+        return t('lang_spanish');
+      default:
+        return code;
+    }
+  }
 
   final _oldPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
@@ -335,6 +1238,8 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() {
           _meUsername = data['username']?.toString();
           _meEmail = data['email']?.toString();
+          _meNativeLanguage = data['native_language']?.toString();
+          _meTargetLanguage = data['target_language']?.toString();
         });
       } else {
         setState(() => _meError = 'Unable to load profile');
@@ -368,7 +1273,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildPracticePage() {
     final displayName = (_meUsername ?? '').trim();
-    final greeting = displayName.isEmpty ? 'Hello' : 'Hello $displayName';
+    final greeting = displayName.isEmpty
+        ? t('hello')
+        : '${t('hello')} $displayName';
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
@@ -388,8 +1295,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     colors: [Color(0xFFFFA335), Color(0xFFFF6231)],
                   ),
                 ),
-                child: const Text(
-                  'Upgrade to PRO',
+                child: Text(
+                  t('upgrade_pro'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -409,10 +1316,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Start a conversation and save some words. Once you have saved at least 4 words, you can start learning them!',
-                    style: TextStyle(
+                    t('coach_tip'),
+                    style: const TextStyle(
                       color: Color(0xFF27333C),
                       fontSize: 18,
                       height: 1.45,
@@ -472,13 +1379,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Vocadaily',
-                        style: TextStyle(
+                        t('vocadaily'),
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF222930),
@@ -486,8 +1393,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        'Build a habit of learning new words\nevery day.',
-                        style: TextStyle(
+                        t('vocadaily_desc'),
+                        style: const TextStyle(
                           color: Color(0xFF7D8593),
                           fontSize: 18,
                           height: 1.3,
@@ -503,11 +1410,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: const Color(0xFF2F66EE),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Text(
-                    'Get free',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
+            child: Text(
+              t('get_free'),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -525,14 +1432,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Introduction',
+                child: Text(
+                  t('introduction'),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
                 ),
               ),
               const Spacer(),
-              const Text(
-                '1/15',
+              Text(
+                t('progress_1_15'),
                 style: TextStyle(
                   color: Color(0xFF5E6470),
                   fontSize: 24,
@@ -562,8 +1469,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
-            'Meeting New People',
+          Text(
+            t('meeting_new_people'),
             style: TextStyle(
               color: Color(0xFF2E56A5),
               fontSize: 21,
@@ -571,8 +1478,8 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
-            "Discuss how to introduce yourself and ask for someone's name in a conversational setting.",
+          Text(
+            t('meeting_new_people_desc'),
             style: TextStyle(color: Color(0xFF525A66), height: 1.35, fontSize: 18),
           ),
           const SizedBox(height: 100),
@@ -588,9 +1495,9 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          const Center(
+          Center(
             child: Text(
-              'Lesson list',
+              t('lesson_list'),
               style: TextStyle(
                 color: Color(0xFF133F8A),
                 fontSize: 50 / 2,
@@ -608,10 +1515,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Column(
               children: [
-                const Row(
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
+                    const Padding(
                       padding: EdgeInsets.only(top: 18),
                       child: Icon(
                         Icons.menu_book_rounded,
@@ -619,11 +1526,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         size: 92,
                       ),
                     ),
-                    SizedBox(width: 16),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Text(
-                        'The lessons are designed to help you master the language, communication skills, and also gain a deeper understanding of the culture and grammar of Deutsch.',
-                        style: TextStyle(
+                        t('lesson_card_desc'),
+                        style: const TextStyle(
                           color: Color(0xFF454951),
                           fontSize: 24,
                           height: 1.34,
@@ -636,8 +1543,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    const Text(
-                      'Flexible mode',
+                    Text(
+                      t('flexible_mode'),
                       style: TextStyle(
                         color: Color(0xFF0E3F8D),
                         fontSize: 24 / 1.3,
@@ -666,38 +1573,38 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Row(
               children: [
-                _levelTab('A1', 'Novice', true),
-                _levelTab('A2', 'Elementary', false),
-                _levelTab('B1', 'Intermediate', false),
-                _levelTab('B2', 'Upper-Intermediate', false),
-                _levelTab('C1', 'Advanced', false),
+                _levelTab('A1', t('level_novice'), true),
+                _levelTab('A2', t('level_elementary'), false),
+                _levelTab('B1', t('level_intermediate'), false),
+                _levelTab('B2', t('level_upper_intermediate'), false),
+                _levelTab('C1', t('level_advanced'), false),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          _lessonItem(
-            number: '1',
-            title: 'Greetings and Introductions',
-            desc:
-                'Welcome to our German lesson on Greetings and Introductions! Mastering these basic expressions will help you start conversations naturally.',
-            active: true,
-          ),
+            _lessonItem(
+              number: '1',
+              title: t('lesson_greetings'),
+              desc:
+                  t('lesson_greetings_desc'),
+              active: true,
+            ),
           const Divider(height: 28, color: Color(0xFFE3E5E8)),
-          _lessonItem(
-            number: '2',
-            title: 'Personal Pronouns',
-            desc:
-                'In this German lesson, English speakers will learn about personal pronouns such as ich, du, er and how they are used in everyday speech.',
-            active: true,
-          ),
+            _lessonItem(
+              number: '2',
+              title: t('lesson_pronouns'),
+              desc:
+                  t('lesson_pronouns_desc'),
+              active: true,
+            ),
           const Divider(height: 28, color: Color(0xFFE3E5E8)),
-          _lessonItem(
-            number: '3',
-            title: 'Present Tense Verbs',
-            desc:
-                'Master the art of expressing actions and states in the present moment with our German present tense verbs lesson.',
-            active: false,
-          ),
+            _lessonItem(
+              number: '3',
+              title: t('lesson_verbs'),
+              desc:
+                  t('lesson_verbs_desc'),
+              active: false,
+            ),
         ],
       ),
     );
@@ -710,9 +1617,9 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 12),
-          const Center(
+          Center(
             child: Text(
-              'Lesson list',
+              t('lesson_list'),
               style: TextStyle(
                 color: Color(0xFF133F8A),
                 fontSize: 50 / 2,
@@ -730,10 +1637,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Column(
               children: [
-                const Row(
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
+                    const Padding(
                       padding: EdgeInsets.only(top: 18),
                       child: Icon(
                         Icons.menu_book_rounded,
@@ -741,11 +1648,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         size: 92,
                       ),
                     ),
-                    SizedBox(width: 16),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Text(
-                        'The lessons are designed to help you master the language, communication skills, and also gain a deeper understanding of the culture and grammar of Deutsch.',
-                        style: TextStyle(
+                        t('lesson_card_desc'),
+                        style: const TextStyle(
                           color: Color(0xFF454951),
                           fontSize: 24,
                           height: 1.34,
@@ -758,8 +1665,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    const Text(
-                      'Flexible mode',
+                    Text(
+                      t('flexible_mode'),
                       style: TextStyle(
                         color: Color(0xFF0E3F8D),
                         fontSize: 24 / 1.3,
@@ -788,36 +1695,33 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: Row(
               children: [
-                _levelTab('A1', 'Novice', true),
-                _levelTab('A2', 'Elementary', false),
-                _levelTab('B1', 'Intermediate', false),
-                _levelTab('B2', 'Upper-Intermediate', false),
-                _levelTab('C1', 'Advanced', false),
+                _levelTab('A1', t('level_novice'), true),
+                _levelTab('A2', t('level_elementary'), false),
+                _levelTab('B1', t('level_intermediate'), false),
+                _levelTab('B2', t('level_upper_intermediate'), false),
+                _levelTab('C1', t('level_advanced'), false),
               ],
             ),
           ),
           const SizedBox(height: 20),
           _lessonItem(
             number: '1',
-            title: 'Greetings and Introductions',
-            desc:
-                'Welcome to our German lesson on Greetings and Introductions! Mastering these basic expressions will help you start conversations naturally.',
+            title: t('lesson_greetings'),
+            desc: t('lesson_greetings_desc'),
             active: true,
           ),
           const Divider(height: 28, color: Color(0xFFE3E5E8)),
           _lessonItem(
             number: '2',
-            title: 'Personal Pronouns',
-            desc:
-                'In this German lesson, English speakers will learn about personal pronouns such as ich, du, er and how they are used in everyday speech.',
+            title: t('lesson_pronouns'),
+            desc: t('lesson_pronouns_desc'),
             active: true,
           ),
           const Divider(height: 28, color: Color(0xFFE3E5E8)),
           _lessonItem(
             number: '3',
-            title: 'Present Tense Verbs',
-            desc:
-                'Master the art of expressing actions and states in the present moment with our German present tense verbs lesson.',
+            title: t('lesson_verbs'),
+            desc: t('lesson_verbs_desc'),
             active: false,
           ),
         ],
@@ -837,24 +1741,24 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               children: [
                 _revisedCard(
-                  title: 'Quick Answer',
-                  subtitle: 'Multiple choice',
+                  title: t('quick_answer'),
+                  subtitle: t('multiple_choice'),
                   icon: Icons.help_outline_rounded,
                   color: const Color(0xFF2F66EE),
                 ),
                 const SizedBox(width: 14),
                 _revisedCard(
-                  title: 'Flashcards',
-                  subtitle: 'Spelling practice',
+                  title: t('flashcards'),
+                  subtitle: t('spelling_practice'),
                   icon: Icons.keyboard_rounded,
                   color: const Color(0xFFED8B2A),
                 ),
               ],
             ),
             const SizedBox(height: 18),
-            const Text(
-              'Vocabulary list',
-              style: TextStyle(
+            Text(
+              t('vocabulary_list'),
+              style: const TextStyle(
                 color: Color(0xFF6B7280),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -867,7 +1771,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const Divider(height: 26, color: Color(0xFFE6E8EF)),
             _revisedListRow(
-              title: '1 word',
+              title: t('one_word'),
               subtitle: '',
               trailing: const Icon(Icons.chevron_right_rounded,
                   color: Color(0xFF9AA3B2)),
@@ -981,11 +1885,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: Color(0xFF1E2A3A),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Settings',
+                      t('settings'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF1E2A3A),
@@ -998,8 +1902,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  _profileTab('General', 0),
-                  _profileTab('Account', 1),
+                  _profileTab(t('general'), 0),
+                  _profileTab(t('account'), 1),
                 ],
               ),
               const SizedBox(height: 18),
@@ -1045,12 +1949,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildAccountTab() {
-    final username = _meUsername ?? 'Loading...';
-    final email = _meEmail ?? 'Loading...';
+    final username = _meUsername ?? t('loading');
+    final email = _meEmail ?? t('loading');
     return Column(
       children: [
         _profileSectionCard(
-          title: 'Personal Info',
+          title: t('personal_info'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1062,48 +1966,48 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: const TextStyle(color: Color(0xFFE04A4A)),
                   ),
                 ),
-              const Text(
-                'Username',
+              Text(
+                t('username'),
                 style: TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(_meLoading ? 'Loading...' : username),
+              _profileTextField(_meLoading ? t('loading') : username),
               const SizedBox(height: 14),
-              const Text(
-                'Email (cannot change)',
+              Text(
+                t('email_cannot_change'),
                 style: TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(_meLoading ? 'Loading...' : email),
+              _profileTextField(_meLoading ? t('loading') : email),
             ],
           ),
         ),
         const SizedBox(height: 16),
         _profileSectionCard(
-          title: 'Security',
+          title: t('security'),
           child: Column(
             children: [
               _profileRowItem(
                 icon: Icons.logout_rounded,
                 color: const Color(0xFF2C7CFF),
-                title: 'Log out',
-                subtitle: 'Sign out of this account',
+                title: t('logout'),
+                subtitle: t('logout_desc'),
                 onTap: widget.onLogout,
               ),
               const Divider(height: 24, color: Color(0xFFE6E8EF)),
               _profileRowItem(
                 icon: Icons.lock_reset_rounded,
                 color: const Color(0xFF2C7CFF),
-                title: 'Reset password',
-                subtitle: 'Update your account password',
+                title: t('reset_password'),
+                subtitle: t('reset_password_desc'),
                 onTap: () => setState(() => _showResetPassword = true),
               ),
               const Divider(height: 24, color: Color(0xFFE6E8EF)),
               _profileRowItem(
                 icon: Icons.delete_forever_rounded,
                 color: const Color(0xFFE04A4A),
-                title: 'Delete account',
-                subtitle: 'Permanently remove your account',
+                title: t('delete_account'),
+                subtitle: t('delete_account_desc'),
               ),
             ],
           ),
@@ -1119,11 +2023,11 @@ class _HomeScreenState extends State<HomeScreen> {
         TextButton.icon(
           onPressed: () => setState(() => _showResetPassword = false),
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
-          label: const Text('Back'),
+          label: Text(t('back')),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Change Password',
+        Text(
+          t('change_password'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -1132,19 +2036,19 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 16),
         _profileInputField(
-          label: 'Current password',
+          label: t('current_password'),
           controller: _oldPasswordController,
           obscure: true,
         ),
         const SizedBox(height: 12),
         _profileInputField(
-          label: 'New password',
+          label: t('new_password'),
           controller: _newPasswordController,
           obscure: true,
         ),
         const SizedBox(height: 12),
         _profileInputField(
-          label: 'Confirm new password',
+          label: t('confirm_new_password'),
           controller: _confirmPasswordController,
           obscure: true,
         ),
@@ -1175,7 +2079,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             child: Text(
-              _changingPassword ? 'Saving...' : 'Confirm',
+              _changingPassword ? t('saving') : t('confirm'),
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
@@ -1190,11 +2094,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _submitChangePassword() async {
     final token = widget.token;
     if (token == null || token.isEmpty) {
-      setState(() => _changePasswordError = 'Not authenticated');
+      setState(() => _changePasswordError = t('not_authenticated'));
       return;
     }
     if (_newPasswordController.text != _confirmPasswordController.text) {
-      setState(() => _changePasswordError = 'Password confirmation does not match');
+      setState(() => _changePasswordError = t('password_mismatch'));
       return;
     }
     setState(() {
@@ -1219,7 +2123,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (response.statusCode == 200) {
         setState(() {
-          _changePasswordSuccess = 'Password updated';
+          _changePasswordSuccess = t('password_updated');
           _oldPasswordController.clear();
           _newPasswordController.clear();
           _confirmPasswordController.clear();
@@ -1227,7 +2131,9 @@ class _HomeScreenState extends State<HomeScreen> {
         });
       } else {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        setState(() => _changePasswordError = data['detail']?.toString() ?? 'Failed');
+        setState(
+          () => _changePasswordError = data['detail']?.toString() ?? t('failed'),
+        );
       }
     } catch (exc) {
       setState(() => _changePasswordError = exc.toString());
@@ -1239,48 +2145,50 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGeneralTab() {
+    final targetLabel = _languageLabel(_meTargetLanguage) ?? t('lang_german');
+    final nativeLabel = _languageLabel(_meNativeLanguage) ?? t('lang_english');
     return Column(
       children: [
         _settingsRow(
-          label: 'You are studying',
-          value: 'Deutsch',
+          label: t('you_are_studying'),
+          value: targetLabel,
           trailing: const Icon(Icons.chevron_right_rounded,
               color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: 'Main language',
-          value: 'English',
+          label: t('main_language'),
+          value: nativeLabel,
           trailing: const Icon(Icons.chevron_right_rounded,
               color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: 'Language Level',
-          value: 'A1',
+          label: t('language_level'),
+          value: t('level_a1'),
           trailing: const Icon(Icons.chevron_right_rounded,
               color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: 'Voice speed',
+          label: t('voice_speed'),
           customTrailing: _voiceSpeedControl(),
         ),
         _settingsToggleRow(
-          label: 'Review message before sending',
+          label: t('review_before_sending'),
           value: _reviewBeforeSend,
           onChanged: (v) => setState(() => _reviewBeforeSend = v),
         ),
         _settingsToggleRow(
-          label: 'Hide feedback',
+          label: t('hide_feedback'),
           value: _hideFeedback,
           onChanged: (v) => setState(() => _hideFeedback = v),
         ),
         _settingsToggleRow(
-          label: 'Tutorial',
+          label: t('tutorial'),
           value: _tutorial,
           onChanged: (v) => setState(() => _tutorial = v),
         ),
         const SizedBox(height: 14),
         _settingsRow(
-          label: 'Support',
+          label: t('support'),
           trailing: const Icon(Icons.open_in_new_rounded,
               color: Color(0xFF9AA3B2)),
         ),
@@ -1376,9 +2284,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         const SizedBox(width: 10),
-        const Text(
-          'Normal',
-          style: TextStyle(color: Color(0xFF2B323A)),
+        Text(
+          t('voice_normal'),
+          style: const TextStyle(color: Color(0xFF2B323A)),
         ),
         const SizedBox(width: 10),
         Container(
@@ -1652,8 +2560,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       learnMode
-                          ? 'Continue your course:'
-                          : 'Next speaking exercise:',
+                          ? t('continue_course')
+                          : t('next_speaking'),
                       style: TextStyle(
                         color: learnMode
                             ? const Color(0xFFFFD2E4)
@@ -1664,8 +2572,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 3),
                     Text(
                       learnMode
-                          ? 'Greetings and Introductions'
-                          : 'Talking About Hometowns',
+                          ? t('lesson_greetings')
+                          : t('talking_hometowns'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
@@ -1684,36 +2592,36 @@ class _HomeScreenState extends State<HomeScreen> {
               selectedItemColor: const Color(0xFF2F66EE),
               unselectedItemColor: const Color(0xFF8D9098),
               elevation: 0,
-              items: const [
+              items: [
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.chat_bubble_outline),
-                  activeIcon: Icon(Icons.chat_bubble),
-                  label: 'Conversation',
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  activeIcon: const Icon(Icons.chat_bubble),
+                  label: t('tab_conversation'),
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.school_outlined),
-                  activeIcon: Icon(Icons.school),
-                  label: 'Academic',
+                  icon: const Icon(Icons.school_outlined),
+                  activeIcon: const Icon(Icons.school),
+                  label: t('tab_academic'),
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.person_outline),
-                  activeIcon: Icon(Icons.person),
-                  label: 'Learn',
+                  icon: const Icon(Icons.person_outline),
+                  activeIcon: const Icon(Icons.person),
+                  label: t('tab_learn'),
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.menu_book_outlined),
-                  activeIcon: Icon(Icons.menu_book),
-                  label: 'Writing',
+                  icon: const Icon(Icons.menu_book_outlined),
+                  activeIcon: const Icon(Icons.menu_book),
+                  label: t('tab_writing'),
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.auto_fix_high_outlined),
-                  activeIcon: Icon(Icons.auto_fix_high),
-                  label: 'Revised',
+                  icon: const Icon(Icons.auto_fix_high_outlined),
+                  activeIcon: const Icon(Icons.auto_fix_high),
+                  label: t('tab_revised'),
                 ),
                 BottomNavigationBarItem(
-                  icon: Icon(Icons.account_circle_outlined),
-                  activeIcon: Icon(Icons.account_circle),
-                  label: 'General',
+                  icon: const Icon(Icons.account_circle_outlined),
+                  activeIcon: const Icon(Icons.account_circle),
+                  label: t('tab_general'),
                 ),
               ],
             ),

@@ -14,11 +14,23 @@ class SqlUserRepository:
         row = self._db.execute(stmt).scalar_one_or_none()
         if row is None:
             return None
-        return User(username=row.username, email=row.email, password_hash=row.password_hash)
+        return User(
+            username=row.username,
+            email=row.email,
+            password_hash=row.password_hash,
+            native_language=row.native_language,
+            target_language=row.target_language,
+            is_onboarded=row.is_onboarded,
+        )
 
     def create(self, user: User) -> User:
         model = UserModel(
-            username=user.username, email=user.email, password_hash=user.password_hash
+            username=user.username,
+            email=user.email,
+            password_hash=user.password_hash,
+            native_language=user.native_language,
+            target_language=user.target_language,
+            is_onboarded=user.is_onboarded,
         )
         self._db.add(model)
         self._db.commit()
@@ -30,4 +42,16 @@ class SqlUserRepository:
         if row is None:
             return
         row.password_hash = new_hash
+        self._db.commit()
+
+    def update_languages(
+        self, username: str, native_language: str, target_language: str
+    ) -> None:
+        stmt = select(UserModel).where(UserModel.username == username)
+        row = self._db.execute(stmt).scalar_one_or_none()
+        if row is None:
+            return
+        row.native_language = native_language
+        row.target_language = target_language
+        row.is_onboarded = True
         self._db.commit()
