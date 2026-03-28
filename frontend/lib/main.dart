@@ -1943,24 +1943,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const SizedBox(width: 36),
-                        Expanded(
-                          child: Text(
-                            t('settings'),
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF1E2A3A),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 36),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         _profileTab(t('general'), 0),
@@ -2280,8 +2263,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildGeneralTab() {
-    final targetLabel = _languageLabel(_meTargetLanguage) ?? t('lang_german');
-    final nativeLabel = _languageLabel(_meNativeLanguage) ?? t('lang_english');
+    final targetLabel = _languageLabel(_meTargetLanguage) ?? t('loading');
+    final nativeLabel = _languageLabel(_meNativeLanguage) ?? t('loading');
     return Column(
       children: [
         _settingsRow(
