@@ -67,6 +67,11 @@ class AppStrings {
       'reset_password_desc': 'Update your account password',
       'delete_account': 'Delete account',
       'delete_account_desc': 'Permanently remove your account',
+      'delete_account_title': 'Delete account?',
+      'delete_account_message':
+          'This will permanently delete your account and all related data.',
+      'cancel': 'Cancel',
+      'confirm_delete': 'Delete',
       'back': 'Back',
       'change_password': 'Change Password',
       'current_password': 'Current password',
@@ -976,13 +981,13 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
   String? _error;
 
   final List<Map<String, String>> _languages = const [
-    {'code': 'en', 'label': 'Tiếng Anh'},
-    {'code': 'zh-Hant', 'label': 'Tiếng Trung phồn thể'},
-    {'code': 'ja', 'label': 'Tiếng Nhật'},
-    {'code': 'ko', 'label': 'Tiếng Hàn'},
-    {'code': 'fr', 'label': 'Tiếng Pháp'},
-    {'code': 'de', 'label': 'Tiếng Đức'},
-    {'code': 'es', 'label': 'Tiếng Tây Ban Nha'},
+    {'code': 'en', 'label': 'English', 'flag': '🇺🇸'},
+    {'code': 'zh-Hant', 'label': 'Traditional Chinese', 'flag': '🇹🇼'},
+    {'code': 'ja', 'label': 'Japanese', 'flag': '🇯🇵'},
+    {'code': 'ko', 'label': 'Korean', 'flag': '🇰🇷'},
+    {'code': 'fr', 'label': 'French', 'flag': '🇫🇷'},
+    {'code': 'de', 'label': 'German', 'flag': '🇩🇪'},
+    {'code': 'es', 'label': 'Spanish', 'flag': '🇪🇸'},
   ];
 
   Future<void> _submit() async {
@@ -992,7 +997,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
       return;
     }
     if (_native == null || _target == null) {
-      setState(() => _error = 'Vui lòng chọn đủ 2 ngôn ngữ');
+      setState(() => _error = 'Please select both languages');
       return;
     }
     setState(() {
@@ -1016,7 +1021,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
         widget.onCompleted(_native ?? 'en');
       } else {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        setState(() => _error = data['detail']?.toString() ?? 'Lỗi lưu ngôn ngữ');
+        setState(() => _error = data['detail']?.toString() ?? 'Failed to save languages');
       }
     } catch (exc) {
       setState(() => _error = exc.toString());
@@ -1033,42 +1038,43 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 30, 24, 24),
-          child: Column(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Chọn ngôn ngữ',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E2A3A),
+              const Center(
+                child: Text(
+                  'I want to learn...',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1E2A3A),
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Vui lòng chọn ngôn ngữ gốc và ngôn ngữ muốn học.',
-                style: TextStyle(color: Color(0xFF6B7280)),
-              ),
               const SizedBox(height: 18),
-              const Text(
-                'Ngôn ngữ gốc',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              _buildLanguageChips(
-                selected: _native,
-                onSelected: (v) => setState(() => _native = v),
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Ngôn ngữ muốn học',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              _buildLanguageChips(
+              _buildLanguageGrid(
                 selected: _target,
                 onSelected: (v) => setState(() => _target = v),
+              ),
+              const SizedBox(height: 24),
+              const Center(
+                child: Text(
+                  'My native language...',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1E2A3A),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _buildLanguageGrid(
+                selected: _native,
+                onSelected: (v) => setState(() => _native = v),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 12),
@@ -1090,7 +1096,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                     ),
                   ),
                   child: Text(
-                    _saving ? 'Đang lưu...' : 'Xác nhận',
+                    _saving ? 'Saving...' : 'Confirm',
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
@@ -1099,41 +1105,91 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                 ),
               ),
             ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildLanguageChips({
+  Widget _buildLanguageGrid({
     required String? selected,
     required ValueChanged<String> onSelected,
   }) {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: _languages.map((lang) {
-        final code = lang['code']!;
-        final label = lang['label']!;
-        final isSelected = selected == code;
-        return InkWell(
-          onTap: () => onSelected(code),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF2F66EE) : const Color(0xFFF1F3F7),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final horizontalPadding = width < 360 ? 10.0 : 14.0;
+        final tileHeight = width < 360 ? 64.0 : width < 440 ? 72.0 : 80.0;
+        final flagSize = width < 360 ? 44.0 : 54.0;
+        final fontSize = width < 360 ? 14.0 : 16.0;
+
+        return ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _languages.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 14),
+          itemBuilder: (context, index) {
+            final lang = _languages[index];
+            final code = lang['code']!;
+            final label = lang['label']!;
+            final flag = lang['flag']!;
+            final isSelected = selected == code;
+            return InkWell(
+              onTap: () => onSelected(code),
               borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? Colors.white : const Color(0xFF2B323A),
-                fontWeight: FontWeight.w600,
+              child: Container(
+                height: tileHeight,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: isSelected ? const Color(0xFF2F66EE) : const Color(0xFFE3E7EF),
+                    width: 2,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x0D000000),
+                      blurRadius: 10,
+                      offset: Offset(0, 6),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                child: Row(
+                  children: [
+                    Container(
+                      width: flagSize,
+                      height: flagSize,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3F5F9),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        flag,
+                        style: TextStyle(fontSize: flagSize * 0.52),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          color: const Color(0xFF2B323A),
+                          fontWeight: FontWeight.w600,
+                          fontSize: fontSize,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
-      }).toList(),
+      },
     );
   }
 }
@@ -1164,6 +1220,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _tutorial = false;
   bool _showResetPassword = false;
   bool _changingPassword = false;
+  bool _deletingAccount = false;
   String? _changePasswordError;
   String? _changePasswordSuccess;
   bool _meLoading = false;
@@ -1858,64 +1915,61 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildProfilePage() {
-    return Container(
-      color: Colors.white,
-      child: Transform.scale(
-        scale: 0.95,
-        alignment: Alignment.topCenter,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 140),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F2F6),
-                      borderRadius: BorderRadius.circular(10),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final horizontal =
+            width < 360 ? 14.0 : width < 480 ? 18.0 : 24.0;
+        final maxWidth = width < 600 ? width : 560.0;
+
+        return Container(
+          color: Colors.white,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 140),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const SizedBox(width: 36),
+                        Expanded(
+                          child: Text(
+                            t('settings'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF1E2A3A),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 36),
+                      ],
                     ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 18,
-                      color: Color(0xFF1E2A3A),
+                    const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        _profileTab(t('general'), 0),
+                        _profileTab(t('account'), 1),
+                      ],
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      t('settings'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E2A3A),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 36),
-                ],
+                    const SizedBox(height: 18),
+                    _showResetPassword
+                        ? _buildResetPasswordPage()
+                        : _profileTabIndex == 1
+                            ? _buildAccountTab()
+                            : _buildGeneralTab(),
+                  ],
+                ),
               ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  _profileTab(t('general'), 0),
-                  _profileTab(t('account'), 1),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _showResetPassword
-                  ? _buildResetPasswordPage()
-                  : _profileTabIndex == 1
-                      ? _buildAccountTab()
-                      : _buildGeneralTab(),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -1954,6 +2008,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Column(
       children: [
         _profileSectionCard(
+          context: context,
           title: t('personal_info'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1971,19 +2026,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(_meLoading ? t('loading') : username),
+              _profileTextField(context, _meLoading ? t('loading') : username),
               const SizedBox(height: 14),
               Text(
                 t('email_cannot_change'),
                 style: TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(_meLoading ? t('loading') : email),
+              _profileTextField(context, _meLoading ? t('loading') : email),
             ],
           ),
         ),
         const SizedBox(height: 16),
         _profileSectionCard(
+          context: context,
           title: t('security'),
           child: Column(
             children: [
@@ -2008,6 +2064,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: const Color(0xFFE04A4A),
                 title: t('delete_account'),
                 subtitle: t('delete_account_desc'),
+                onTap: _confirmDeleteAccount,
               ),
             ],
           ),
@@ -2144,6 +2201,74 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _confirmDeleteAccount() async {
+    if (_deletingAccount) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(t('delete_account_title')),
+          content: Text(t('delete_account_message')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(t('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE04A4A),
+              ),
+              child: Text(t('confirm_delete')),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await _deleteAccount();
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t('not_authenticated'))),
+      );
+      return;
+    }
+
+    setState(() => _deletingAccount = true);
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/delete');
+      final response = await http.delete(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 200) {
+        widget.onLogout();
+      } else {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final message = data['detail']?.toString() ?? t('failed');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      }
+    } catch (exc) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(exc.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _deletingAccount = false);
+      }
+    }
+  }
+
   Widget _buildGeneralTab() {
     final targetLabel = _languageLabel(_meTargetLanguage) ?? t('lang_german');
     final nativeLabel = _languageLabel(_meNativeLanguage) ?? t('lang_english');
@@ -2220,11 +2345,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          if (value != null)
-            Text(
-              value,
-              style: const TextStyle(color: Color(0xFF8C95A5)),
+          if (value != null) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Color(0xFF8C95A5)),
+              ),
             ),
+          ],
           if (customTrailing != null) customTrailing,
           if (customTrailing == null && trailing != null) trailing,
         ],
@@ -2307,9 +2438,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _profileSectionCard({required String title, required Widget child}) {
+  Widget _profileSectionCard({
+    required BuildContext context,
+    required String title,
+    required Widget child,
+  }) {
+    final width = MediaQuery.of(context).size.width;
+    final padding = width < 360 ? 12.0 : 16.0;
+    final titleSize = width < 360 ? 16.0 : 18.0;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F8FB),
         borderRadius: BorderRadius.circular(20),
@@ -2326,10 +2464,10 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 18,
+            style: TextStyle(
+              fontSize: titleSize,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E2A3A),
+              color: const Color(0xFF1E2A3A),
             ),
           ),
           const SizedBox(height: 12),
@@ -2339,9 +2477,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _profileTextField(String value) {
+  Widget _profileTextField(BuildContext context, String value) {
+    final width = MediaQuery.of(context).size.width;
+    final horizontal = width < 360 ? 10.0 : 14.0;
+    final fontSize = width < 360 ? 13.0 : 14.0;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -2349,7 +2490,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Text(
         value,
-        style: const TextStyle(color: Color(0xFF1E2A3A)),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: const Color(0xFF1E2A3A), fontSize: fontSize),
       ),
     );
   }

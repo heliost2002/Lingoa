@@ -19,6 +19,9 @@ class UserRepository(Protocol):
     ) -> None:
         ...
 
+    def delete(self, username: str) -> None:
+        ...
+
 
 class AuthService:
     def __init__(self, repo: UserRepository) -> None:
@@ -55,3 +58,9 @@ class AuthService:
         if user is None:
             raise ValueError("User not found")
         self._repo.update_languages(username, native, target)
+
+    def delete_account(self, username: str) -> None:
+        user = self._repo.get_by_username(username)
+        if user is None:
+            raise ValueError("User not found")
+        self._repo.delete(username)

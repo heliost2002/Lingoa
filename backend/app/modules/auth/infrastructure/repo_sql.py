@@ -55,3 +55,11 @@ class SqlUserRepository:
         row.target_language = target_language
         row.is_onboarded = True
         self._db.commit()
+
+    def delete(self, username: str) -> None:
+        stmt = select(UserModel).where(UserModel.username == username)
+        row = self._db.execute(stmt).scalar_one_or_none()
+        if row is None:
+            return
+        self._db.delete(row)
+        self._db.commit()

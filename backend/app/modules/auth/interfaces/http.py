@@ -89,3 +89,16 @@ def set_language(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"status": "ok"}
+
+
+@router.delete("/delete")
+def delete_account(
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    service = AuthService(SqlUserRepository(db))
+    try:
+        service.delete_account(current_user)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"status": "ok"}
