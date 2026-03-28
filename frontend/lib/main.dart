@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 void main() {
   runApp(const LingoraApp());
@@ -13,13 +16,264 @@ class LingoraApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Lingora',
       theme: ThemeData(scaffoldBackgroundColor: const Color(0xFFF6F6F7)),
-      home: const HomeScreen(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  bool _isAuthenticated = false;
+  String? _token;
+
+  void _onAuthenticated(String token) {
+    setState(() {
+      _isAuthenticated = true;
+      _token = token;
+    });
+  }
+
+  void _onLogout() {
+    setState(() {
+      _isAuthenticated = false;
+      _token = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isAuthenticated) {
+      return LoginScreen(onAuthenticated: _onAuthenticated);
+    }
+
+    return HomeScreen(token: _token, onLogout: _onLogout);
+  }
+}
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key, required this.onAuthenticated});
+
+  final ValueChanged<String> onAuthenticated;
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  static const _baseUrl = 'http://127.0.0.1:8001/api/v1/auth';
+
+  bool _isLogin = true;
+  bool _isLoading = false;
+  String? _error;
+
+  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final uri = Uri.parse(_isLogin ? '$_baseUrl/login' : '$_baseUrl/register');
+      final payload = _isLogin
+          ? {
+              'username': _usernameController.text.trim(),
+              'password': _passwordController.text,
+            }
+          : {
+              'username': _usernameController.text.trim(),
+              'email': _emailController.text.trim(),
+              'password': _passwordController.text,
+            };
+
+      final response = await http.post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(payload),
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final token = data['access_token'] as String?;
+        if (token == null) {
+          throw Exception('Missing token');
+        }
+        widget.onAuthenticated(token);
+      } else {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        setState(() => _error = data['detail']?.toString() ?? 'Auth failed');
+      }
+    } catch (exc) {
+      setState(() => _error = exc.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Lingora',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E2A3A),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _isLogin ? 'Sign in to continue' : 'Create your account',
+                style: const TextStyle(color: Color(0xFF6B7280)),
+              ),
+              const SizedBox(height: 26),
+              Row(
+                children: [
+                  _authTab('Login', _isLogin, () => setState(() => _isLogin = true)),
+                  const SizedBox(width: 12),
+                  _authTab('Register', !_isLogin,
+                      () => setState(() => _isLogin = false)),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _authField('Username', _usernameController),
+              if (!_isLogin) ...[
+                const SizedBox(height: 14),
+                _authField('Email', _emailController, keyboard: TextInputType.emailAddress),
+              ],
+              const SizedBox(height: 14),
+              _authField('Password', _passwordController, obscure: true),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: Color(0xFFE04A4A)),
+                ),
+              ],
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2F66EE),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    _isLoading
+                        ? 'Please wait...'
+                        : _isLogin
+                            ? 'Login'
+                            : 'Register',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _authTab(String label, bool selected, VoidCallback onTap) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFF2F66EE) : const Color(0xFFEFF2F8),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : const Color(0xFF2B323A),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _authField(
+    String label,
+    TextEditingController controller, {
+    bool obscure = false,
+    TextInputType keyboard = TextInputType.text,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: Color(0xFF6B7280)),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: controller,
+          obscureText: obscure,
+          keyboardType: keyboard,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: const Color(0xFFF7F8FB),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE0E4EC)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE0E4EC)),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ),
+        ),
+      ],
     );
   }
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.token, required this.onLogout});
+
+  final String? token;
+  final VoidCallback onLogout;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -29,10 +283,70 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedNav = 0;
   bool _flexibleModeLearn = true;
   bool _flexibleModeWriting = true;
-  int _profileTabIndex = 0;
+  int _profileTabIndex = 1;
   bool _reviewBeforeSend = false;
   bool _hideFeedback = false;
   bool _tutorial = false;
+  bool _showResetPassword = false;
+  bool _changingPassword = false;
+  String? _changePasswordError;
+  String? _changePasswordSuccess;
+  bool _meLoading = false;
+  String? _meUsername;
+  String? _meEmail;
+  String? _meError;
+
+  final _oldPasswordController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMe();
+  }
+
+  @override
+  void dispose() {
+    _oldPasswordController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadMe() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      return;
+    }
+    setState(() {
+      _meLoading = true;
+      _meError = null;
+    });
+
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/me');
+      final response = await http.get(
+        uri,
+        headers: {'Authorization': 'Bearer $token'},
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        setState(() {
+          _meUsername = data['username']?.toString();
+          _meEmail = data['email']?.toString();
+        });
+      } else {
+        setState(() => _meError = 'Unable to load profile');
+      }
+    } catch (exc) {
+      setState(() => _meError = exc.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _meLoading = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +367,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildPracticePage() {
+    final displayName = (_meUsername ?? '').trim();
+    final greeting = displayName.isEmpty ? 'Hello' : 'Hello $displayName';
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
@@ -60,18 +376,9 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              const Text('Hi', style: TextStyle(fontSize: 24)),
+              Text(greeting, style: const TextStyle(fontSize: 24)),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Hallo Halland',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1650A8),
-                  ),
-                ),
-              ),
+              const Spacer(),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
@@ -691,12 +998,16 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 18),
               Row(
                 children: [
-                  _profileTab('Account', 0),
-                  _profileTab('General', 1),
+                  _profileTab('General', 0),
+                  _profileTab('Account', 1),
                 ],
               ),
               const SizedBox(height: 18),
-              _profileTabIndex == 0 ? _buildAccountTab() : _buildGeneralTab(),
+              _showResetPassword
+                  ? _buildResetPasswordPage()
+                  : _profileTabIndex == 1
+                      ? _buildAccountTab()
+                      : _buildGeneralTab(),
             ],
           ),
         ),
@@ -734,6 +1045,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildAccountTab() {
+    final username = _meUsername ?? 'Loading...';
+    final email = _meEmail ?? 'Loading...';
     return Column(
       children: [
         _profileSectionCard(
@@ -741,19 +1054,27 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (_meError != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    _meError!,
+                    style: const TextStyle(color: Color(0xFFE04A4A)),
+                  ),
+                ),
               const Text(
                 'Username',
                 style: TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField('chen199940'),
+              _profileTextField(_meLoading ? 'Loading...' : username),
               const SizedBox(height: 14),
               const Text(
                 'Email (cannot change)',
                 style: TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField('chen199940@gmail.com'),
+              _profileTextField(_meLoading ? 'Loading...' : email),
             ],
           ),
         ),
@@ -767,6 +1088,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: const Color(0xFF2C7CFF),
                 title: 'Log out',
                 subtitle: 'Sign out of this account',
+                onTap: widget.onLogout,
               ),
               const Divider(height: 24, color: Color(0xFFE6E8EF)),
               _profileRowItem(
@@ -774,6 +1096,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: const Color(0xFF2C7CFF),
                 title: 'Reset password',
                 subtitle: 'Update your account password',
+                onTap: () => setState(() => _showResetPassword = true),
               ),
               const Divider(height: 24, color: Color(0xFFE6E8EF)),
               _profileRowItem(
@@ -787,6 +1110,132 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ],
     );
+  }
+
+  Widget _buildResetPasswordPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton.icon(
+          onPressed: () => setState(() => _showResetPassword = false),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
+          label: const Text('Back'),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Change Password',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF1E2A3A),
+          ),
+        ),
+        const SizedBox(height: 16),
+        _profileInputField(
+          label: 'Current password',
+          controller: _oldPasswordController,
+          obscure: true,
+        ),
+        const SizedBox(height: 12),
+        _profileInputField(
+          label: 'New password',
+          controller: _newPasswordController,
+          obscure: true,
+        ),
+        const SizedBox(height: 12),
+        _profileInputField(
+          label: 'Confirm new password',
+          controller: _confirmPasswordController,
+          obscure: true,
+        ),
+        if (_changePasswordError != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            _changePasswordError!,
+            style: const TextStyle(color: Color(0xFFE04A4A)),
+          ),
+        ],
+        if (_changePasswordSuccess != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            _changePasswordSuccess!,
+            style: const TextStyle(color: Color(0xFF1F9D55)),
+          ),
+        ],
+        const SizedBox(height: 18),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _changingPassword ? null : _submitChangePassword,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2F66EE),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              _changingPassword ? 'Saving...' : 'Confirm',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _submitChangePassword() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      setState(() => _changePasswordError = 'Not authenticated');
+      return;
+    }
+    if (_newPasswordController.text != _confirmPasswordController.text) {
+      setState(() => _changePasswordError = 'Password confirmation does not match');
+      return;
+    }
+    setState(() {
+      _changingPassword = true;
+      _changePasswordError = null;
+      _changePasswordSuccess = null;
+    });
+
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/change-password');
+      final response = await http.post(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'current_password': _oldPasswordController.text,
+          'new_password': _newPasswordController.text,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        setState(() {
+          _changePasswordSuccess = 'Password updated';
+          _oldPasswordController.clear();
+          _newPasswordController.clear();
+          _confirmPasswordController.clear();
+          _showResetPassword = false;
+        });
+      } else {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        setState(() => _changePasswordError = data['detail']?.toString() ?? 'Failed');
+      }
+    } catch (exc) {
+      setState(() => _changePasswordError = exc.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _changingPassword = false);
+      }
+    }
   }
 
   Widget _buildGeneralTab() {
@@ -997,46 +1446,85 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _profileInputField({
+    required String label,
+    required TextEditingController controller,
+    bool obscure = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: Color(0xFF5A6575)),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: controller,
+          obscureText: obscure,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE0E4EC)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFE0E4EC)),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _profileRowItem({
     required IconData icon,
     required Color color,
     required String title,
     required String subtitle,
+    VoidCallback? onTap,
   }) {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
+    return InkWell(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: color),
           ),
-          alignment: Alignment.center,
-          child: Icon(icon, color: color),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF1E2A3A),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF1E2A3A),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: const TextStyle(color: Color(0xFF7C8594)),
-              ),
-            ],
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Color(0xFF7C8594)),
+                ),
+              ],
+            ),
           ),
-        ),
-        const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A93A3)),
-      ],
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A93A3)),
+        ],
+      ),
     );
   }
 

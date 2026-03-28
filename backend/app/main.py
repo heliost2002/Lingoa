@@ -1,12 +1,36 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi import HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
+from .api.v1.routes.auth import router as auth_router
 from .api.v1.routes.lessons import router as lessons_router
 from .shared.config import settings
-from .shared.db.session import ping_db
+from .shared.db.base import Base
+from .shared.db.session import engine, ping_db
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(auth_router, prefix="/api/v1")
 app.include_router(lessons_router, prefix="/api/v1")
+
+
+@app.on_event("startup")
+def _create_tables() -> None:
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        Base.metadata.create_all(bind=engine)
+    except Exception as exc:
+        logging.warning("DB not ready: %s", exc)
 
 
 @app.get("/health")

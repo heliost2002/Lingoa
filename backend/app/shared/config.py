@@ -1,12 +1,32 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     app_name: str = "Lingora API"
     debug: bool = True
-    database_url: str = "postgresql+psycopg://lingora:lingora@localhost:5432/lingora"
+    database_url: str = (
+        "postgresql+psycopg://lingora:lingora@localhost:5432/lingora"
+        "?connect_timeout=3"
+    )
+    jwt_secret: str = "change_this_secret"
+    jwt_algorithm: str = "HS256"
+    jwt_expires_minutes: int = 720
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+    @field_validator("debug", mode="before")
+    @classmethod
+    def _coerce_debug(cls, value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered in {"release", "prod", "production"}:
+                return False
+            if lowered in {"debug", "true", "1", "yes", "y"}:
+                return True
+        return value
 
 
 settings = Settings()
