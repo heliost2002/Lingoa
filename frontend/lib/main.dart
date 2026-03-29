@@ -1791,6 +1791,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/entertainment.jpg',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                   ),
                 ),
               ),
@@ -1842,6 +1852,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/health_fitness.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -1893,6 +1909,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/money_finance.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -1944,6 +1966,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/relationships.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -1995,6 +2023,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/education.jpg',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -2046,6 +2080,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/travel.jpg',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -2097,6 +2137,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/daily_life.jpg',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -2148,6 +2194,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/work_office.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -2199,6 +2251,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/food_dining.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -2250,6 +2308,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   aspectRatio: 5 / 2,
                   child: Container(
                     color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/shopping.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
