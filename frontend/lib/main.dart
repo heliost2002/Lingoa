@@ -1305,6 +1305,174 @@ class _HomeScreenState extends State<HomeScreen> {
     'Cloud Storage',
     'Digital Payments',
   ];
+  final List<String> _entertainmentTopics = const [
+    'Watching Movies',
+    'TV Shows',
+    'Listening to Music',
+    'Playing Games',
+    'Going to Concerts',
+    'Talking About Hobbies',
+    'Reading Books',
+    'Watching YouTube',
+    'Social Events',
+    'Festivals',
+    'Outdoor Activities',
+    'Photography',
+    'Art and Culture',
+    'Sports Events',
+    'Nightlife',
+  ];
+  final List<String> _healthTopics = const [
+    'Visiting a Doctor',
+    'Describing Symptoms',
+    'Buying Medicine',
+    'Exercise Routine',
+    'Going to the Gym',
+    'Healthy Lifestyle',
+    'Mental Health',
+    'Sleeping Well',
+    'Diet Plans',
+    'Injuries',
+    'Emergency Situations',
+    'Yoga & Relaxation',
+    'Stress Relief',
+    'Health Checkups',
+    'Talking About Illness',
+  ];
+  final List<String> _financeTopics = const [
+    'Credit Cards',
+    'Banking',
+    'Saving Money',
+    'Budgeting',
+    'Paying Bills',
+    'Online Payments',
+    'Investing Basics',
+    'Currency Exchange',
+    'Shopping Budget',
+    'Financial Planning',
+    'E-wallets',
+    'ATM Use',
+    'Fraud Awareness',
+  ];
+  final List<String> _relationshipTopics = const [
+    'Making Friends',
+    'Introducing Yourself',
+    'Family Members',
+    'Dating',
+    'Talking About Feelings',
+    'Giving Advice',
+    'Apologizing',
+    'Invitations',
+    'Celebrations',
+    'Conflicts',
+    'Compliments',
+    'Social Etiquette',
+    'Networking',
+    'Keeping in Touch',
+    'Saying Goodbye',
+  ];
+  final List<String> _educationTopics = const [
+    'Classroom',
+    'Asking Questions',
+    'Doing Homework',
+    'Taking Exams',
+    'Group Projects',
+    'Talking to Teachers',
+    'School Subjects',
+    'Giving Presentations',
+    'Online Learning',
+    'Study Plans',
+    'Library Use',
+    'School Rules',
+    'Note Taking',
+    'Academic Writing',
+    'Graduation',
+  ];
+  final List<String> _travelTopics = const [
+    'At the Airport',
+    'Booking a Flight',
+    'Checking into a Hotel',
+    'Asking for Directions',
+    'Using Public Transport',
+    'Lost Passport',
+    'At Immigration',
+    'Renting a Car',
+    'Packing Luggage',
+    'Travel Problems',
+    'Visiting Tourist Spots',
+    'Buying Tickets',
+    'Taking a Taxi',
+    'Travel Planning',
+    'Travel Insurance',
+  ];
+  final List<String> _dailyLifeTopics = const [
+    'Morning Routine',
+    'Going to Work/School',
+    'Doing Housework',
+    'Making Phone Calls',
+    'Sending Messages',
+    'Time Management',
+    'Shopping for Essentials',
+    'Watching TV',
+    'Using Social Media',
+    'Weekend Activities',
+    'Running Errands',
+    'Sleeping Habits',
+    'Personal Hygiene',
+    'Talking About Weather',
+    'Daily Schedule',
+  ];
+  final List<String> _workTopics = const [
+    'Job Interviews',
+    'Writing Emails',
+    'Office Conversations',
+    'Meetings',
+    'Making Presentations',
+    'Asking for Help',
+    'Deadlines',
+    'Teamwork',
+    'Office Equipment',
+    'Remote Work',
+    'Talking with Boss',
+    'Business Trips',
+    'Problem Solving',
+    'Work Stress',
+    'Career Planning',
+  ];
+  final List<String> _foodTopics = const [
+    'Ordering at a Restaurant',
+    'Fast Food Ordering',
+    'Making Reservations',
+    'Talking About Food Preferences',
+    'At a Café',
+    'Street Food',
+    'Cooking at Home',
+    'Reading a Menu',
+    'Paying the Bill',
+    'Complaining About Food',
+    'Healthy Eating',
+    'Ordering Delivery',
+    'Buffet Dining',
+    'Special Diets',
+    'Dining Etiquette',
+  ];
+  final List<String> _shoppingTopics = const [
+    'At the Supermarket',
+    'Buying Clothes',
+    'Asking for Discounts',
+    'Online Shopping',
+    'Returning Items',
+    'Paying at the Counter',
+    'Shopping for Groceries',
+    'At a Convenience Store',
+    'Comparing Prices',
+    'Buying Electronics',
+    'Shopping for Gifts',
+    'Asking for Sizes',
+    'At a Bookstore',
+    'Shopping at a Night Market',
+    'Customer Service Help',
+  ];
   bool _reviewBeforeSend = false;
   bool _hideFeedback = false;
   bool _tutorial = false;
@@ -1579,7 +1747,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 14),
           _buildConversationList(
-            items: _technologyTopics.take(3).toList(),
+            items: _firstItems(_technologyTopics, 3),
           ),
           Align(
             alignment: Alignment.centerRight,
@@ -1596,6 +1764,516 @@ class _HomeScreenState extends State<HomeScreen> {
               label: const Icon(Icons.chevron_right_rounded),
             ),
           ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Entertainment',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_entertainmentTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Entertainment',
+                    items: _entertainmentTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Health & Fitness',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_healthTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Health & Fitness',
+                    items: _healthTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Money & Finance',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_financeTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Money & Finance',
+                    items: _financeTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Relationships',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_relationshipTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Relationships',
+                    items: _relationshipTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'School & Education',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_educationTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'School & Education',
+                    items: _educationTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Travel',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_travelTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Travel',
+                    items: _travelTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Daily life',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_dailyLifeTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Daily life',
+                    items: _dailyLifeTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Work & Office',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_workTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Work & Office',
+                    items: _workTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Food & Dining',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_foodTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Food & Dining',
+                    items: _foodTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Shopping',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _firstItems(_shoppingTopics, 3),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Shopping',
+                    items: _shoppingTopics,
+                  ),
+                ),
+              ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
+            ),
+          ),
           const SizedBox(height: 80),
         ],
       ),
@@ -1605,6 +2283,13 @@ class _HomeScreenState extends State<HomeScreen> {
   String _buildGreeting() {
     final displayName = (_meUsername ?? '').trim();
     return displayName.isEmpty ? t('hello') : '${t('hello')} $displayName';
+  }
+
+  List<String> _firstItems(List<String> items, int count) {
+    if (items.length <= count) {
+      return items;
+    }
+    return items.sublist(0, count);
   }
 
   Widget _buildConversationList({required List<String> items}) {
