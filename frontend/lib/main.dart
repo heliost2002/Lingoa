@@ -1220,11 +1220,91 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+class TopicAllScreen extends StatelessWidget {
+  const TopicAllScreen({
+    super.key,
+    required this.title,
+    required this.items,
+  });
+
+  final String title;
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              color: Color(0xFF1E2A3A)),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF1E2A3A),
+          ),
+        ),
+      ),
+      body: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        itemCount: items.length,
+        separatorBuilder: (_, __) =>
+            const Divider(height: 28, color: Color(0xFFE4E7ED)),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  item,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF323A46),
+                  ),
+                ),
+              ),
+              const Icon(Icons.star_border_rounded, color: Color(0xFF9AA3B2)),
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right_rounded,
+                  color: Color(0xFF8A93A3)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedNav = 0;
   bool _flexibleModeLearn = true;
   bool _flexibleModeWriting = true;
   int _profileTabIndex = 1;
+  final List<String> _technologyTopics = const [
+    'Using a Smartphone',
+    'Social Media',
+    'Online Safety',
+    'Passwords & Security',
+    'Email Communication',
+    'Apps and Downloads',
+    'Troubleshooting',
+    'Computer Basics',
+    'AI and Chatbots',
+    'Online Learning Tools',
+    'Gaming',
+    'Tech Support',
+    'Internet Problems',
+    'Cloud Storage',
+    'Digital Payments',
+  ];
   bool _reviewBeforeSend = false;
   bool _hideFeedback = false;
   bool _tutorial = false;
@@ -1324,7 +1404,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: _selectedNav == 2
+        child: _selectedNav == 1
+            ? _buildAcademicPage()
+            : _selectedNav == 2
             ? _buildLearnPage()
             : _selectedNav == 3
                 ? _buildWritingPage()
@@ -1338,11 +1420,45 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildAcademicPage() {
+    final greeting = _buildGreeting();
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EAEC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                child: const Text(
+                  'Academic',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _buildConversationList(
+            items: const [
+              'Academic Writing',
+              'Research Methods',
+              'Presentation Skills',
+            ],
+          ),
+          const SizedBox(height: 80),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPracticePage() {
-    final displayName = (_meUsername ?? '').trim();
-    final greeting = displayName.isEmpty
-        ? t('hello')
-        : '${t('hello')} $displayName';
+    final greeting = _buildGreeting();
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
@@ -1364,7 +1480,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Text(
                   t('upgrade_pro'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
@@ -1416,80 +1532,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFDCE0E7)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF77A5FF), Color(0xFF2D6BFF)],
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'v',
-                    style: TextStyle(
-                      fontStyle: FontStyle.italic,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 30,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t('vocadaily'),
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF222930),
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        t('vocadaily_desc'),
-                        style: const TextStyle(
-                          color: Color(0xFF7D8593),
-                          fontSize: 18,
-                          height: 1.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2F66EE),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-            child: Text(
-              t('get_free'),
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 22),
           Row(
             children: [
               Container(
@@ -1500,7 +1542,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
                 child: Text(
-                  t('introduction'),
+                  'Technology',
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
                 ),
               ),
@@ -1515,43 +1557,90 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: Container(
-              width: double.infinity,
-              height: 190,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFEFD6A3), Color(0xFFD9A55E)],
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: FractionallySizedBox(
+                widthFactor: 0.85,
+                child: AspectRatio(
+                  aspectRatio: 5 / 2,
+                  child: Container(
+                    color: const Color(0xFFF4F6FB),
+                    alignment: Alignment.center,
+                    child: Image.asset(
+                      'assets/images/technology.png',
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
               ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.groups_rounded,
-                color: Colors.white,
-                size: 80,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _buildConversationList(
+            items: _technologyTopics.take(3).toList(),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TopicAllScreen(
+                    title: 'Technology',
+                    items: _technologyTopics,
+                  ),
+                ),
               ),
+              icon: const Text('Show all'),
+              label: const Icon(Icons.chevron_right_rounded),
             ),
           ),
-          const SizedBox(height: 18),
-          Text(
-            t('meeting_new_people'),
-            style: TextStyle(
-              color: Color(0xFF2E56A5),
-              fontSize: 21,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            t('meeting_new_people_desc'),
-            style: TextStyle(color: Color(0xFF525A66), height: 1.35, fontSize: 18),
-          ),
-          const SizedBox(height: 100),
+          const SizedBox(height: 80),
         ],
       ),
+    );
+  }
+
+  String _buildGreeting() {
+    final displayName = (_meUsername ?? '').trim();
+    return displayName.isEmpty ? t('hello') : '${t('hello')} $displayName';
+  }
+
+  Widget _buildConversationList({required List<String> items}) {
+    return Column(
+      children: items.map((item) {
+        return Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    item,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF323A46),
+                    ),
+                  ),
+                ),
+                const Icon(Icons.star_border_rounded, color: Color(0xFF9AA3B2)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: const [
+                Spacer(),
+                Icon(Icons.chevron_right_rounded,
+                    color: Color(0xFF8A93A3)),
+              ],
+            ),
+            const SizedBox(height: 18),
+            const Divider(height: 1, color: Color(0xFFE4E7ED)),
+            const SizedBox(height: 18),
+          ],
+        );
+      }).toList(),
     );
   }
 
