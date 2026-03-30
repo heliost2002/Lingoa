@@ -52,7 +52,7 @@ class AppStrings {
       'vocabulary_list': 'Vocabulary list',
       'one_word': '1 word',
       'continue_course': 'Continue your course:',
-      'next_speaking': 'Next speaking exercise:',
+      'current_lesson': 'Current lesson:',
       'talking_hometowns': 'Talking About Hometowns',
       'settings': 'Settings',
       'general': 'General',
@@ -141,7 +141,7 @@ class AppStrings {
       'vocabulary_list': '單字列表',
       'one_word': '1 個單字',
       'continue_course': '繼續課程：',
-      'next_speaking': '下一個口說練習：',
+      'current_lesson': '目前課程：',
       'talking_hometowns': '談談家鄉',
       'settings': '設定',
       'general': '一般',
@@ -225,7 +225,7 @@ class AppStrings {
       'vocabulary_list': '語彙リスト',
       'one_word': '1 語',
       'continue_course': 'コースを続ける：',
-      'next_speaking': '次のスピーキング練習：',
+      'current_lesson': '現在のレッスン：',
       'talking_hometowns': '故郷について話す',
       'settings': '設定',
       'general': '一般',
@@ -309,7 +309,7 @@ class AppStrings {
       'vocabulary_list': '단어 목록',
       'one_word': '1개 단어',
       'continue_course': '코스 계속:',
-      'next_speaking': '다음 말하기 연습:',
+      'current_lesson': '현재 수업:',
       'talking_hometowns': '고향 이야기',
       'settings': '설정',
       'general': '일반',
@@ -393,7 +393,7 @@ class AppStrings {
       'vocabulary_list': 'Liste de vocabulaire',
       'one_word': '1 mot',
       'continue_course': 'Continuer le cours :',
-      'next_speaking': 'Prochain exercice oral :',
+      'current_lesson': 'Leçon en cours :',
       'talking_hometowns': 'Parler de sa ville natale',
       'settings': 'Paramètres',
       'general': 'Général',
@@ -477,7 +477,7 @@ class AppStrings {
       'vocabulary_list': 'Vokabelliste',
       'one_word': '1 Wort',
       'continue_course': 'Kurs fortsetzen:',
-      'next_speaking': 'Nächste Sprechübung:',
+      'current_lesson': 'Aktuelle Lektion:',
       'talking_hometowns': 'Über Heimatstädte sprechen',
       'settings': 'Einstellungen',
       'general': 'Allgemein',
@@ -561,7 +561,7 @@ class AppStrings {
       'vocabulary_list': 'Lista de vocabulario',
       'one_word': '1 palabra',
       'continue_course': 'Continuar el curso:',
-      'next_speaking': 'Siguiente ejercicio oral:',
+      'current_lesson': 'Lección actual:',
       'talking_hometowns': 'Hablar de tu ciudad natal',
       'settings': 'Configuración',
       'general': 'General',
@@ -1231,10 +1231,12 @@ class TopicAllScreen extends StatelessWidget {
     super.key,
     required this.title,
     required this.items,
+    this.onSelect,
   });
 
   final String title;
   final List<String> items;
+  final ValueChanged<String>? onSelect;
   static const List<String> _speakerPool = [
     'Leo',
     'Anna',
@@ -1289,6 +1291,7 @@ class TopicAllScreen extends StatelessWidget {
           return InkWell(
             onTap: () {
               final speaker = _speakerForTitle(item);
+              onSelect?.call(item);
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
@@ -1479,6 +1482,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _flexibleModeLearn = true;
   bool _flexibleModeWriting = true;
   int _profileTabIndex = 1;
+  String? _currentLessonTitle;
   final List<String> _technologyTopics = const [
     'Using a Smartphone',
     'Social Media',
@@ -1835,6 +1839,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildPracticePage() {
     final greeting = _buildGreeting();
+    _currentLessonTitle ??= t('talking_hometowns');
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
@@ -1965,6 +1970,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Technology',
                     items: _technologyTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2026,6 +2033,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Entertainment',
                     items: _entertainmentTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2083,6 +2092,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Health & Fitness',
                     items: _healthTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2140,6 +2151,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Money & Finance',
                     items: _financeTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2197,6 +2210,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Relationships',
                     items: _relationshipTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2254,6 +2269,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'School & Education',
                     items: _educationTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2311,6 +2328,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Travel',
                     items: _travelTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2368,6 +2387,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Daily life',
                     items: _dailyLifeTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2425,6 +2446,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Work & Office',
                     items: _workTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2482,6 +2505,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Food & Dining',
                     items: _foodTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2539,6 +2564,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (_) => TopicAllScreen(
                     title: 'Shopping',
                     items: _shoppingTopics,
+                    onSelect: (title) =>
+                        setState(() => _currentLessonTitle = title),
                   ),
                 ),
               ),
@@ -2599,6 +2626,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openConversationDetail(String title) {
     final speaker = _speakerForTitle(title);
+    setState(() => _currentLessonTitle = title);
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) =>
@@ -3754,7 +3782,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       learnMode
                           ? t('continue_course')
-                          : t('next_speaking'),
+                          : t('current_lesson'),
                       style: TextStyle(
                         color: learnMode
                             ? const Color(0xFFFFD2E4)
@@ -3766,7 +3794,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       learnMode
                           ? t('lesson_greetings')
-                          : t('talking_hometowns'),
+                          : (_currentLessonTitle ?? t('talking_hometowns')),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
