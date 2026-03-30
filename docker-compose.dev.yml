@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: lingora-backend-dev
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://lingora:lingora@db:5432/lingora
+      JWT_SECRET: change_this_secret
+    depends_on:
+      - db
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./backend:/app
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload",
+      ]
+
+  db:
+    image: postgres:16-alpine
+    container_name: lingora-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lingora
+      POSTGRES_USER: lingora
+      POSTGRES_PASSWORD: lingora
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
