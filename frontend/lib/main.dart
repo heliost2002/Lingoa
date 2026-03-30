@@ -1283,6 +1283,158 @@ class TopicAllScreen extends StatelessWidget {
   }
 }
 
+class ConversationDetailScreen extends StatelessWidget {
+  const ConversationDetailScreen({
+    super.key,
+    required this.title,
+    required this.speaker,
+  });
+
+  final String title;
+  final String speaker;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                        color: Color(0xFF1E2A3A)),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  Expanded(
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1E2A3A),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.autorenew_rounded,
+                      color: Color(0xFF8A93A3)),
+                  const SizedBox(width: 14),
+                  const Icon(Icons.check_rounded, color: Color(0xFF8A93A3)),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      speaker,
+                      style: TextStyle(
+                        color: Color(0xFF1E2A3A),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF1F3F6),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Willkommen in der Nachbarschaft',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF1E2A3A),
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'Wie sage ich meinen Namen auf Deutsch? Und wie frage ich nach dem Namen von jemandem?',
+                            style: TextStyle(color: Color(0xFF6C7480)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: const [
+                        Icon(Icons.pause_rounded, color: Color(0xFF6C7480)),
+                        SizedBox(width: 10),
+                        Spacer(),
+                        Icon(Icons.translate_rounded,
+                            color: Color(0xFF6C7480)),
+                        SizedBox(width: 6),
+                        Text(
+                          'Translate',
+                          style: TextStyle(color: Color(0xFF6C7480)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(26, 10, 26, 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _actionCircle(
+                    icon: Icons.keyboard_rounded,
+                    filled: false,
+                  ),
+                  _actionCircle(
+                    icon: Icons.mic_rounded,
+                    filled: true,
+                  ),
+                  _actionCircle(
+                    icon: Icons.lightbulb_outline_rounded,
+                    filled: false,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _actionCircle({required IconData icon, required bool filled}) {
+    final color = filled ? const Color(0xFF2F66EE) : const Color(0xFFE6EAF0);
+    final iconColor = filled ? Colors.white : const Color(0xFF2F66EE);
+    return Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: filled
+            ? const [
+                BoxShadow(
+                  color: Color(0x332F66EE),
+                  blurRadius: 12,
+                  offset: Offset(0, 6),
+                ),
+              ]
+            : null,
+      ),
+      child: Icon(icon, color: iconColor),
+    );
+  }
+}
+
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedNav = 0;
   bool _flexibleModeLearn = true;
@@ -1472,6 +1624,23 @@ class _HomeScreenState extends State<HomeScreen> {
     'At a Bookstore',
     'Shopping at a Night Market',
     'Customer Service Help',
+  ];
+  final List<String> _speakerPool = const [
+    'Leo',
+    'Anna',
+    'Felix',
+    'Sophie',
+    'Max',
+    'Lena',
+    'Jonas',
+    'Mia',
+    'Noah',
+    'Emma',
+    'Lea',
+    'Ryan',
+    'Clara',
+    'Ben',
+    'Olivia',
   ];
   bool _reviewBeforeSend = false;
   bool _hideFeedback = false;
@@ -2361,28 +2530,24 @@ class _HomeScreenState extends State<HomeScreen> {
       children: items.map((item) {
         return Column(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF323A46),
+            InkWell(
+              onTap: () => _openConversationDetail(item),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF323A46),
+                      ),
                     ),
                   ),
-                ),
-                const Icon(Icons.star_border_rounded, color: Color(0xFF9AA3B2)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: const [
-                Spacer(),
-                Icon(Icons.chevron_right_rounded,
-                    color: Color(0xFF8A93A3)),
-              ],
+                  const Icon(Icons.chevron_right_rounded,
+                      color: Color(0xFF8A93A3)),
+                ],
+              ),
             ),
             const SizedBox(height: 18),
             const Divider(height: 1, color: Color(0xFFE4E7ED)),
@@ -2391,6 +2556,21 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }).toList(),
     );
+  }
+
+  void _openConversationDetail(String title) {
+    final speaker = _speakerForTitle(title);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) =>
+            ConversationDetailScreen(title: title, speaker: speaker),
+      ),
+    );
+  }
+
+  String _speakerForTitle(String title) {
+    final hash = title.runes.fold<int>(0, (sum, c) => sum + c);
+    return _speakerPool[hash % _speakerPool.length];
   }
 
   Widget _buildLearnPage() {
