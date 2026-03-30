@@ -18,7 +18,7 @@ class AppStrings {
       'hello': 'Hello',
       'upgrade_pro': 'Upgrade to PRO',
       'coach_tip':
-          'Start a conversation and save some words. Once you have saved at least 4 words, you can start learning them!',
+          'Every conversation is a chance to learn new words. Start talking, start learning, start growing.',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': 'Build a habit of learning new words\nevery day.',
       'get_free': 'Get free',
@@ -111,7 +111,8 @@ class AppStrings {
     'zh-Hant': {
       'hello': '你好',
       'upgrade_pro': '升級為 PRO',
-      'coach_tip': '開始對話並收藏單字。當你已收藏至少 4 個單字後，就可以開始學習它們！',
+      'coach_tip':
+          '每一次對話都是學習新單字的機會。開始說話、開始學習、開始成長。',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': '培養每天學新單字的習慣。',
       'get_free': '免費取得',
@@ -194,7 +195,8 @@ class AppStrings {
     'ja': {
       'hello': 'こんにちは',
       'upgrade_pro': 'PRO にアップグレード',
-      'coach_tip': '会話を始めて単語を保存しましょう。少なくとも 4 語を保存すると学習を開始できます！',
+      'coach_tip':
+          '会話は新しい単語を学ぶチャンスです。話し始めて、学び始めて、成長し始めましょう。',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': '毎日新しい単語を学ぶ習慣を作りましょう。',
       'get_free': '無料で取得',
@@ -277,7 +279,8 @@ class AppStrings {
     'ko': {
       'hello': '안녕하세요',
       'upgrade_pro': 'PRO로 업그레이드',
-      'coach_tip': '대화를 시작하고 단어를 저장하세요. 최소 4개 단어를 저장하면 학습을 시작할 수 있습니다.',
+      'coach_tip':
+          '모든 대화는 새로운 단어를 배울 기회입니다. 말하기를 시작하고, 배우기를 시작하고, 성장하기를 시작하세요.',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': '매일 새로운 단어를 배우는 습관을 만들어 보세요.',
       'get_free': '무료 받기',
@@ -360,7 +363,8 @@ class AppStrings {
     'fr': {
       'hello': 'Bonjour',
       'upgrade_pro': 'Passer en PRO',
-      'coach_tip': 'Commencez une conversation et enregistrez des mots. Une fois 4 mots enregistrés, vous pouvez commencer à les apprendre !',
+      'coach_tip':
+          'Chaque conversation est une chance d’apprendre de nouveaux mots. Commencez à parler, à apprendre, à grandir.',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': 'Prenez l’habitude d’apprendre de nouveaux mots chaque jour.',
       'get_free': 'Gratuit',
@@ -443,7 +447,8 @@ class AppStrings {
     'de': {
       'hello': 'Hallo',
       'upgrade_pro': 'Auf PRO upgraden',
-      'coach_tip': 'Starte ein Gespräch und speichere Wörter. Sobald du mindestens 4 Wörter gespeichert hast, kannst du sie lernen.',
+      'coach_tip':
+          'Jedes Gespräch ist eine Chance, neue Wörter zu lernen. Fang an zu sprechen, zu lernen und zu wachsen.',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': 'Gewöhne dir an, täglich neue Wörter zu lernen.',
       'get_free': 'Kostenlos',
@@ -526,7 +531,8 @@ class AppStrings {
     'es': {
       'hello': 'Hola',
       'upgrade_pro': 'Mejorar a PRO',
-      'coach_tip': 'Inicia una conversación y guarda palabras. Cuando guardes al menos 4 palabras podrás empezar a aprenderlas.',
+      'coach_tip':
+          'Cada conversación es una oportunidad para aprender palabras nuevas. Empieza a hablar, a aprender y a crecer.',
       'vocadaily': 'Vocadaily',
       'vocadaily_desc': 'Crea el hábito de aprender palabras nuevas cada día.',
       'get_free': 'Gratis',
@@ -1229,6 +1235,28 @@ class TopicAllScreen extends StatelessWidget {
 
   final String title;
   final List<String> items;
+  static const List<String> _speakerPool = [
+    'Leo',
+    'Anna',
+    'Felix',
+    'Sophie',
+    'Max',
+    'Lena',
+    'Jonas',
+    'Mia',
+    'Noah',
+    'Emma',
+    'Lea',
+    'Ryan',
+    'Clara',
+    'Ben',
+    'Olivia',
+  ];
+
+  String _speakerForTitle(String item) {
+    final hash = item.runes.fold<int>(0, (sum, c) => sum + c);
+    return _speakerPool[hash % _speakerPool.length];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1258,24 +1286,35 @@ class TopicAllScreen extends StatelessWidget {
             const Divider(height: 28, color: Color(0xFFE4E7ED)),
         itemBuilder: (context, index) {
           final item = items[index];
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  item,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF323A46),
+          return InkWell(
+            onTap: () {
+              final speaker = _speakerForTitle(item);
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      ConversationDetailScreen(title: item, speaker: speaker),
+                ),
+              );
+            },
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    item,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF323A46),
+                    ),
                   ),
                 ),
-              ),
-              const Icon(Icons.star_border_rounded, color: Color(0xFF9AA3B2)),
-              const SizedBox(width: 6),
-              const Icon(Icons.chevron_right_rounded,
-                  color: Color(0xFF8A93A3)),
-            ],
+                const Icon(Icons.star_border_rounded, color: Color(0xFF9AA3B2)),
+                const SizedBox(width: 6),
+                const Icon(Icons.chevron_right_rounded,
+                    color: Color(0xFF8A93A3)),
+              ],
+            ),
           );
         },
       ),
