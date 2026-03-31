@@ -54,6 +54,8 @@ class AppStrings {
       'continue_course': 'Continue your course:',
       'current_lesson': 'Current lesson:',
       'talking_hometowns': 'Talking About Hometowns',
+      'chat_placeholder':
+          'Enter your question or start a conversation right now, and keep learning as you talk. Every exchange helps you build fluency and confidence.',
       'settings': 'Settings',
       'general': 'General',
       'account': 'Account',
@@ -143,6 +145,7 @@ class AppStrings {
       'continue_course': '繼續課程：',
       'current_lesson': '目前課程：',
       'talking_hometowns': '談談家鄉',
+      'chat_placeholder': '輸入你的問題或立即開始對話，邊聊邊學，讓每次交流都更流利更自信。',
       'settings': '設定',
       'general': '一般',
       'account': '帳戶',
@@ -227,6 +230,8 @@ class AppStrings {
       'continue_course': 'コースを続ける：',
       'current_lesson': '現在のレッスン：',
       'talking_hometowns': '故郷について話す',
+      'chat_placeholder':
+          '質問を入力するか、今すぐ会話を始めて学び続けましょう。やり取りのたびに流暢さと自信が高まります。',
       'settings': '設定',
       'general': '一般',
       'account': 'アカウント',
@@ -311,6 +316,8 @@ class AppStrings {
       'continue_course': '코스 계속:',
       'current_lesson': '현재 수업:',
       'talking_hometowns': '고향 이야기',
+      'chat_placeholder':
+          '질문을 입력하거나 지금 대화를 시작하고 계속 배워보세요. 대화할수록 유창함과 자신감이 쌓입니다.',
       'settings': '설정',
       'general': '일반',
       'account': '계정',
@@ -395,6 +402,8 @@ class AppStrings {
       'continue_course': 'Continuer le cours :',
       'current_lesson': 'Leçon en cours :',
       'talking_hometowns': 'Parler de sa ville natale',
+      'chat_placeholder':
+          'Entrez votre question ou commencez une conversation maintenant, et continuez à apprendre. Chaque échange renforce votre aisance et votre confiance.',
       'settings': 'Paramètres',
       'general': 'Général',
       'account': 'Compte',
@@ -479,6 +488,8 @@ class AppStrings {
       'continue_course': 'Kurs fortsetzen:',
       'current_lesson': 'Aktuelle Lektion:',
       'talking_hometowns': 'Über Heimatstädte sprechen',
+      'chat_placeholder':
+          'Gib deine Frage ein oder starte jetzt eine Unterhaltung und lerne weiter. Jeder Austausch stärkt deine Flüssigkeit und dein Selbstvertrauen.',
       'settings': 'Einstellungen',
       'general': 'Allgemein',
       'account': 'Konto',
@@ -563,6 +574,8 @@ class AppStrings {
       'continue_course': 'Continuar el curso:',
       'current_lesson': 'Lección actual:',
       'talking_hometowns': 'Hablar de tu ciudad natal',
+      'chat_placeholder':
+          'Escribe tu pregunta o inicia una conversación ahora y sigue aprendiendo. Cada intercambio refuerza tu fluidez y confianza.',
       'settings': 'Configuración',
       'general': 'General',
       'account': 'Cuenta',
@@ -1232,11 +1245,13 @@ class TopicAllScreen extends StatelessWidget {
     required this.title,
     required this.items,
     this.onSelect,
+    required this.placeholder,
   });
 
   final String title;
   final List<String> items;
   final ValueChanged<String>? onSelect;
+  final String placeholder;
   static const List<String> _speakerPool = [
     'Leo',
     'Anna',
@@ -1294,8 +1309,11 @@ class TopicAllScreen extends StatelessWidget {
               onSelect?.call(item);
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      ConversationDetailScreen(title: item, speaker: speaker),
+                  builder: (_) => ConversationDetailScreen(
+                    title: item,
+                    speaker: speaker,
+                    placeholder: placeholder,
+                  ),
                 ),
               );
             },
@@ -1330,10 +1348,12 @@ class ConversationDetailScreen extends StatelessWidget {
     super.key,
     required this.title,
     required this.speaker,
+    required this.placeholder,
   });
 
   final String title;
   final String speaker;
+  final String placeholder;
 
   @override
   Widget build(BuildContext context) {
@@ -1429,22 +1449,37 @@ class ConversationDetailScreen extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(26, 10, 26, 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _actionCircle(
-                    icon: Icons.keyboard_rounded,
-                    filled: false,
-                  ),
-                  _actionCircle(
-                    icon: Icons.mic_rounded,
-                    filled: true,
-                  ),
-                  _actionCircle(
-                    icon: Icons.lightbulb_outline_rounded,
-                    filled: false,
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  final buttonSize = width < 360 ? 46.0 : 52.0;
+                  final iconSize = width < 360 ? 22.0 : 26.0;
+                  final gap = width < 360 ? 12.0 : 16.0;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _chatInputPill(placeholder, buttonSize, width),
+                      SizedBox(width: gap),
+                      _actionCircle(
+                        icon: Icons.mic_rounded,
+                        filled: false,
+                        size: buttonSize,
+                        iconSize: iconSize,
+                        background: const Color(0xFFE4E7EE),
+                        iconColor: const Color(0xFF5E6A7C),
+                      ),
+                      SizedBox(width: gap),
+                      _actionCircle(
+                        icon: Icons.lightbulb_outline_rounded,
+                        filled: false,
+                        size: buttonSize,
+                        iconSize: iconSize,
+                        background: const Color(0xFFE4E7EE),
+                        iconColor: const Color(0xFF5E6A7C),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -1453,12 +1488,70 @@ class ConversationDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _actionCircle({required IconData icon, required bool filled}) {
-    final color = filled ? const Color(0xFF2F66EE) : const Color(0xFFE6EAF0);
-    final iconColor = filled ? Colors.white : const Color(0xFF2F66EE);
+  Widget _chatInputPill(
+      String placeholder, double buttonSize, double maxWidth) {
+    final pillWidth = (maxWidth * 0.6).clamp(220.0, 320.0);
     return Container(
-      width: 56,
-      height: 56,
+      width: pillWidth,
+      height: buttonSize,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE4E7EE),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 10,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              placeholder,
+              style: const TextStyle(
+                color: Color(0xFF5E6A7C),
+                fontSize: 13,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Container(
+            width: buttonSize - 12,
+            height: buttonSize - 18,
+            decoration: BoxDecoration(
+              color: const Color(0xFF2C323B),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.arrow_forward_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionCircle({
+    required IconData icon,
+    required bool filled,
+    double size = 56,
+    double iconSize = 28,
+    Color? background,
+    Color? iconColor,
+  }) {
+    final color =
+        background ?? (filled ? const Color(0xFF2F66EE) : const Color(0xFFE6EAF0));
+    final resolvedIconColor =
+        iconColor ?? (filled ? Colors.white : const Color(0xFF2F66EE));
+    return Container(
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
@@ -1472,7 +1565,7 @@ class ConversationDetailScreen extends StatelessWidget {
               ]
             : null,
       ),
-      child: Icon(icon, color: iconColor),
+      child: Icon(icon, color: resolvedIconColor, size: iconSize),
     );
   }
 }
@@ -1972,6 +2065,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _technologyTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2035,6 +2129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _entertainmentTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2094,6 +2189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _healthTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2153,6 +2249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _financeTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2212,6 +2309,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _relationshipTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2271,6 +2369,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _educationTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2330,6 +2429,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _travelTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2389,6 +2489,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _dailyLifeTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2448,6 +2549,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _workTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2507,6 +2609,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _foodTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2566,6 +2669,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: _shoppingTopics,
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
+                    placeholder: t('chat_placeholder'),
                   ),
                 ),
               ),
@@ -2629,8 +2733,11 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _currentLessonTitle = title);
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            ConversationDetailScreen(title: title, speaker: speaker),
+        builder: (_) => ConversationDetailScreen(
+          title: title,
+          speaker: speaker,
+          placeholder: t('chat_placeholder'),
+        ),
       ),
     );
   }
