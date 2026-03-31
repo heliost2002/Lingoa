@@ -9,10 +9,29 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       JWT_SECRET: ${JWT_SECRET}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434}
+      LLM_MODEL: ${LLM_MODEL:-llama3}
     depends_on:
       - db
+      - ollama
     ports:
       - "8000:8000"
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: lingora-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    entrypoint:
+      - sh
+      - -c
+      - >
+        ollama serve & sleep 2 &&
+        ollama pull ${LLM_MODEL:-llama3} &&
+        wait
 
   db:
     image: postgres:16-alpine
@@ -27,3 +46,4 @@ services:
 
 volumes:
   pgdata:
+  ollama:

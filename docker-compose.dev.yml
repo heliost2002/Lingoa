@@ -9,6 +9,8 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://lingora:lingora@db:5432/lingora
       JWT_SECRET: change_this_secret
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://172.17.0.1:11434}
+      LLM_MODEL: ${LLM_MODEL:-llama3}
     depends_on:
       - db
     ports:
@@ -25,6 +27,8 @@ services:
         "8000",
         "--reload",
       ]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   db:
     image: postgres:16-alpine

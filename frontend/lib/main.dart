@@ -1343,7 +1343,7 @@ class TopicAllScreen extends StatelessWidget {
   }
 }
 
-class ConversationDetailScreen extends StatelessWidget {
+class ConversationDetailScreen extends StatefulWidget {
   const ConversationDetailScreen({
     super.key,
     required this.title,
@@ -1354,6 +1354,95 @@ class ConversationDetailScreen extends StatelessWidget {
   final String title;
   final String speaker;
   final String placeholder;
+
+  @override
+  State<ConversationDetailScreen> createState() =>
+      _ConversationDetailScreenState();
+}
+
+class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
+  static const _chatUrl = 'http://127.0.0.1:8001/api/v1/chat';
+
+  final TextEditingController _inputController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final List<_ChatEntry> _messages = [];
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _inputController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendMessage() async {
+    final text = _inputController.text.trim();
+    if (text.isEmpty || _sending) {
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _messages.add(_ChatEntry(role: 'user', content: text));
+    });
+    _inputController.clear();
+    _scrollToBottom();
+
+    try {
+      final history = _messages
+          .where((m) => m.role != 'user' || m.content != text)
+          .map((m) => {'role': m.role, 'content': m.content})
+          .toList();
+
+      final response = await http.post(
+        Uri.parse(_chatUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'prompt': text,
+          'history': history,
+        }),
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final reply = data['reply']?.toString() ?? '';
+        setState(() {
+          _messages.add(_ChatEntry(role: 'assistant', content: reply));
+        });
+      } else {
+        setState(() {
+          _messages.add(
+            _ChatEntry(
+              role: 'assistant',
+              content: 'Error: ${response.statusCode}',
+            ),
+          );
+        });
+      }
+    } catch (exc) {
+      setState(() {
+        _messages.add(
+          _ChatEntry(role: 'assistant', content: 'Error: $exc'),
+        );
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+      }
+      _scrollToBottom();
+    }
+  }
+
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) return;
+    Future.delayed(const Duration(milliseconds: 80), () {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent + 120,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1373,7 +1462,7 @@ class ConversationDetailScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      title,
+                      widget.title,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 18,
@@ -1392,13 +1481,14 @@ class ConversationDetailScreen extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
+                controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      speaker,
-                      style: TextStyle(
+                      widget.speaker,
+                      style: const TextStyle(
                         color: Color(0xFF1E2A3A),
                         fontWeight: FontWeight.w600,
                       ),
@@ -1443,6 +1533,8 @@ class ConversationDetailScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 16),
+                    ..._messages.map(_buildMessage),
                   ],
                 ),
               ),
@@ -1458,7 +1550,7 @@ class ConversationDetailScreen extends StatelessWidget {
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _chatInputPill(placeholder, buttonSize, width),
+                      _chatInputPill(widget.placeholder, buttonSize, width),
                       SizedBox(width: gap),
                       _actionCircle(
                         icon: Icons.mic_rounded,
@@ -1488,6 +1580,33 @@ class ConversationDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildMessage(_ChatEntry entry) {
+    final isUser = entry.role == 'user';
+    final bubbleColor = isUser ? const Color(0xFF2F66EE) : const Color(0xFFF1F3F6);
+    final textColor = isUser ? Colors.white : const Color(0xFF1E2A3A);
+    final align = isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start;
+    final margin = isUser
+        ? const EdgeInsets.only(left: 40, top: 12)
+        : const EdgeInsets.only(right: 40, top: 12);
+    return Column(
+      crossAxisAlignment: align,
+      children: [
+        Container(
+          margin: margin,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: bubbleColor,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            entry.content,
+            style: TextStyle(color: textColor),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _chatInputPill(
       String placeholder, double buttonSize, double maxWidth) {
     final pillWidth = (maxWidth * 0.6).clamp(220.0, 320.0);
@@ -1509,27 +1628,38 @@ class ConversationDetailScreen extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              placeholder,
-              style: const TextStyle(
-                color: Color(0xFF5E6A7C),
-                fontSize: 13,
+            child: TextField(
+              controller: _inputController,
+              decoration: InputDecoration(
+                hintText: placeholder,
+                hintStyle: const TextStyle(
+                  color: Color(0xFF5E6A7C),
+                  fontSize: 13,
+                ),
+                border: InputBorder.none,
+                isDense: true,
               ),
-              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Color(0xFF1E2A3A)),
+              minLines: 1,
+              maxLines: 1,
+              onSubmitted: (_) => _sendMessage(),
             ),
           ),
-          Container(
-            width: buttonSize - 12,
-            height: buttonSize - 18,
-            decoration: BoxDecoration(
-              color: const Color(0xFF2C323B),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.arrow_forward_rounded,
-              color: Colors.white,
-              size: 18,
+          InkWell(
+            onTap: _sendMessage,
+            child: Container(
+              width: buttonSize - 12,
+              height: buttonSize - 18,
+              decoration: BoxDecoration(
+                color: const Color(0xFF2C323B),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
             ),
           ),
         ],
@@ -3958,4 +4088,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+class _ChatEntry {
+  _ChatEntry({required this.role, required this.content});
+
+  final String role;
+  final String content;
 }

@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     jwt_secret: str = "change_this_secret"
     jwt_algorithm: str = "HS256"
     jwt_expires_minutes: int = 720
+    llm_base_url: str = "http://host.docker.internal:11434"
+    llm_model: str = "llama3"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
