@@ -4,6 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+const String kApiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'http://127.0.0.1:8001',
+);
+
 void main() {
   runApp(const LingoraApp());
 }
@@ -726,7 +731,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
       return;
     }
     try {
-      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/me');
+    final uri = Uri.parse('$kApiBaseUrl/api/v1/auth/me');
       final response = await http.get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
@@ -785,7 +790,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const _baseUrl = 'http://127.0.0.1:8001/api/v1/auth';
+  static const _baseUrl = '$kApiBaseUrl/api/v1/auth';
 
   bool _isLogin = true;
   bool _isLoading = false;
@@ -1003,7 +1008,7 @@ class LanguageSetupScreen extends StatefulWidget {
 }
 
 class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
-  static const _baseUrl = 'http://127.0.0.1:8001/api/v1/auth/language';
+  static const _baseUrl = '$kApiBaseUrl/api/v1/auth/language';
 
   String? _native;
   String? _target;
@@ -1367,7 +1372,7 @@ class ConversationDetailScreen extends StatefulWidget {
 }
 
 class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
-  static const _chatUrl = 'http://127.0.0.1:8001/api/v1/chat';
+  static const _chatUrl = '$kApiBaseUrl/api/v1/chat';
 
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -1999,7 +2004,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/me');
+    final uri = Uri.parse('$kApiBaseUrl/api/v1/auth/me');
       final response = await http.get(
         uri,
         headers: {'Authorization': 'Bearer $token'},
@@ -3518,7 +3523,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/change-password');
+      final uri = Uri.parse('$kApiBaseUrl/api/v1/auth/change-password');
       final response = await http.post(
         uri,
         headers: {
@@ -3597,7 +3602,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() => _deletingAccount = true);
     try {
-      final uri = Uri.parse('http://127.0.0.1:8001/api/v1/auth/delete');
+      final uri = Uri.parse('$kApiBaseUrl/api/v1/auth/delete');
       final response = await http.delete(
         uri,
         headers: {'Authorization': 'Bearer $token'},
