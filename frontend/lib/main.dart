@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -1246,12 +1247,14 @@ class TopicAllScreen extends StatelessWidget {
     required this.items,
     this.onSelect,
     required this.placeholder,
+    required this.userName,
   });
 
   final String title;
   final List<String> items;
   final ValueChanged<String>? onSelect;
   final String placeholder;
+  final String userName;
   static const List<String> _speakerPool = [
     'Leo',
     'Anna',
@@ -1313,6 +1316,7 @@ class TopicAllScreen extends StatelessWidget {
                     title: item,
                     speaker: speaker,
                     placeholder: placeholder,
+                    userName: userName,
                   ),
                 ),
               );
@@ -1349,11 +1353,13 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.title,
     required this.speaker,
     required this.placeholder,
+    required this.userName,
   });
 
   final String title;
   final String speaker;
   final String placeholder;
+  final String userName;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -1519,20 +1525,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      children: const [
-                        Icon(Icons.pause_rounded, color: Color(0xFF6C7480)),
-                        SizedBox(width: 10),
-                        Spacer(),
-                        Icon(Icons.translate_rounded,
-                            color: Color(0xFF6C7480)),
-                        SizedBox(width: 6),
-                        Text(
-                          'Translate',
-                          style: TextStyle(color: Color(0xFF6C7480)),
-                        ),
-                      ],
-                    ),
+                    const SizedBox(height: 4),
                     const SizedBox(height: 16),
                     ..._messages.map(_buildMessage),
                   ],
@@ -1582,25 +1575,53 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
-    final bubbleColor = isUser ? const Color(0xFF2F66EE) : const Color(0xFFF1F3F6);
-    final textColor = isUser ? Colors.white : const Color(0xFF1E2A3A);
-    final align = isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start;
-    final margin = isUser
-        ? const EdgeInsets.only(left: 40, top: 12)
-        : const EdgeInsets.only(right: 40, top: 12);
+    final bubbleColor = const Color(0xFFF1F3F6);
+    final textColor = const Color(0xFF1E2A3A);
+    final isMobilePlatform =
+        defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS;
+    final isMobileUi = !kIsWeb && isMobilePlatform;
+    final alignment =
+        isMobileUi ? Alignment.center : (isUser ? Alignment.centerRight : Alignment.centerLeft);
+    final name = isUser ? widget.userName : widget.speaker;
     return Column(
-      crossAxisAlignment: align,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          margin: margin,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: bubbleColor,
-            borderRadius: BorderRadius.circular(16),
+        Align(
+          alignment: alignment,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: 8,
+              left: isMobileUi ? 0 : (isUser ? 40 : 0),
+              right: isMobileUi ? 0 : (isUser ? 0 : 40),
+            ),
+            child: Text(
+              name,
+              style: const TextStyle(
+                color: Color(0xFF1E2A3A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
-          child: Text(
-            entry.content,
-            style: TextStyle(color: textColor),
+        ),
+        Align(
+          alignment: alignment,
+          child: Container(
+            margin: EdgeInsets.only(
+              top: 8,
+              left: isMobileUi ? 0 : (isUser ? 40 : 0),
+              right: isMobileUi ? 0 : (isUser ? 0 : 40),
+              bottom: 4,
+            ),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: bubbleColor,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              entry.content,
+              style: TextStyle(color: textColor),
+            ),
           ),
         ),
       ],
@@ -2196,6 +2217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2260,6 +2282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2320,6 +2343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2380,6 +2404,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2440,6 +2465,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2500,6 +2526,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2560,6 +2587,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2620,6 +2648,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2680,6 +2709,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2740,6 +2770,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2800,6 +2831,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onSelect: (title) =>
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
+                    userName: _userDisplayName(),
                   ),
                 ),
               ),
@@ -2816,6 +2848,11 @@ class _HomeScreenState extends State<HomeScreen> {
   String _buildGreeting() {
     final displayName = (_meUsername ?? '').trim();
     return displayName.isEmpty ? t('hello') : '${t('hello')} $displayName';
+  }
+
+  String _userDisplayName() {
+    final displayName = (_meUsername ?? '').trim();
+    return displayName.isEmpty ? 'You' : displayName;
   }
 
   List<String> _firstItems(List<String> items, int count) {
@@ -2867,6 +2904,7 @@ class _HomeScreenState extends State<HomeScreen> {
           title: title,
           speaker: speaker,
           placeholder: t('chat_placeholder'),
+          userName: _userDisplayName(),
         ),
       ),
     );
