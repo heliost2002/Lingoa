@@ -28,10 +28,16 @@ async def chat(payload: ChatRequest) -> ChatResponse:
     if not payload.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt is empty")
 
-    messages = [m.model_dump() for m in payload.history]
+    messages = []
+    if settings.llm_system_prompt.strip():
+        messages.append(
+            {"role": "system", "content": settings.llm_system_prompt.strip()}
+        )
+    messages.extend([m.model_dump() for m in payload.history])
     messages.append({"role": "user", "content": payload.prompt})
 
-    url = f"{settings.llm_base_url}/api/chat"
+    base_url = settings.llm_base_url.rstrip("/")
+    url = f"{base_url}/api/chat"
     body = {
         "model": settings.llm_model,
         "messages": messages,
@@ -39,13 +45,18 @@ async def chat(payload: ChatRequest) -> ChatResponse:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=60) as client:
+        async with httpx.AsyncClient(
+            timeout=settings.llm_timeout_seconds
+        ) as client:
             response = await client.post(url, json=body)
             response.raise_for_status()
             data = response.json()
     except httpx.HTTPError as exc:
+        detail = str(exc)
+        if isinstance(exc, httpx.HTTPStatusError):
+            detail = exc.response.text or str(exc)
         raise HTTPException(
-            status_code=502, detail=f"LLM error: {exc}"
+            status_code=502, detail=f"LLM error: {detail}"
         ) from exc
 
     content = (
