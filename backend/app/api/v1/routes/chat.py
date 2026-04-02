@@ -42,6 +42,7 @@ async def chat(payload: ChatRequest) -> ChatResponse:
         "model": settings.llm_model,
         "messages": messages,
         "stream": False,
+        "options": {"num_predict": settings.llm_max_tokens},
     }
 
     try:

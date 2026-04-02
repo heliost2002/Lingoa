@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     llm_model: str = "llama3"
     llm_timeout_seconds: int = 90
     llm_system_prompt: str = ""
+    llm_max_tokens: int = 256
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
