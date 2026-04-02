@@ -21,10 +21,7 @@ services:
     image: ollama/ollama:latest
     container_name: lingora-ollama
     restart: unless-stopped
-    device_requests:
-      - driver: nvidia
-        count: all
-        capabilities: [gpu]
+    gpus: "all"
     ports:
       - "11434:11434"
     volumes:
