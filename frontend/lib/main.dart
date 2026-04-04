@@ -1253,6 +1253,8 @@ class TopicAllScreen extends StatelessWidget {
     this.onSelect,
     required this.placeholder,
     required this.userName,
+    required this.nativeLanguage,
+    required this.targetLanguage,
   });
 
   final String title;
@@ -1260,6 +1262,8 @@ class TopicAllScreen extends StatelessWidget {
   final ValueChanged<String>? onSelect;
   final String placeholder;
   final String userName;
+  final String nativeLanguage;
+  final String targetLanguage;
   static const List<String> _speakerPool = [
     'Leo',
     'Anna',
@@ -1322,6 +1326,8 @@ class TopicAllScreen extends StatelessWidget {
                     speaker: speaker,
                     placeholder: placeholder,
                     userName: userName,
+                    nativeLanguage: nativeLanguage,
+                    targetLanguage: targetLanguage,
                   ),
                 ),
               );
@@ -1359,12 +1365,16 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.speaker,
     required this.placeholder,
     required this.userName,
+    required this.nativeLanguage,
+    required this.targetLanguage,
   });
 
   final String title;
   final String speaker;
   final String placeholder;
   final String userName;
+  final String nativeLanguage;
+  final String targetLanguage;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -1410,6 +1420,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         body: jsonEncode({
           'prompt': text,
           'history': history,
+          'native_language': widget.nativeLanguage,
+          'target_language': widget.targetLanguage,
         }),
       );
       if (response.statusCode == 200) {
@@ -2223,6 +2235,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2288,6 +2302,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2349,6 +2365,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2410,6 +2428,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2471,6 +2491,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2532,6 +2554,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2593,6 +2617,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2654,6 +2680,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2715,6 +2743,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2776,6 +2806,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2837,6 +2869,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => _currentLessonTitle = title),
                     placeholder: t('chat_placeholder'),
                     userName: _userDisplayName(),
+                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+                    targetLanguage: _meTargetLanguage ?? 'en',
                   ),
                 ),
               ),
@@ -2910,6 +2944,8 @@ class _HomeScreenState extends State<HomeScreen> {
           speaker: speaker,
           placeholder: t('chat_placeholder'),
           userName: _userDisplayName(),
+          nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
+          targetLanguage: _meTargetLanguage ?? 'en',
         ),
       ),
     );
@@ -4139,3 +4175,4 @@ class _ChatEntry {
   final String role;
   final String content;
 }
+

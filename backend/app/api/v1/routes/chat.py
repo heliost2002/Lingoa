@@ -8,6 +8,16 @@ from ....shared.config import settings
 
 router = APIRouter()
 
+_LANG_LABELS = {
+    "en": "English",
+    "zh-Hant": "Traditional Chinese",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "fr": "French",
+    "de": "German",
+    "es": "Spanish",
+}
+
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant", "system"]
@@ -17,6 +27,8 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     prompt: str
     history: list[ChatMessage] = []
+    native_language: str | None = None
+    target_language: str | None = None
 
 
 class ChatResponse(BaseModel):
@@ -33,6 +45,21 @@ async def chat(payload: ChatRequest) -> ChatResponse:
         messages.append(
             {"role": "system", "content": settings.llm_system_prompt.strip()}
         )
+
+    target = payload.target_language or "en"
+    native = payload.native_language or "en"
+    target_label = _LANG_LABELS.get(target, target)
+    native_label = _LANG_LABELS.get(native, native)
+    tutor_prompt = (
+        "You are a language tutor. "
+        f"The learner native language is '{native_label}'. "
+        f"The learner target language is '{target_label}'. "
+        "For every user input, always answer ONLY in the target language. "
+        "First line: rewrite the user's latest message naturally in the target language. "
+        "Second line onward: reply to the user in the target language in 1-3 concise sentences. "
+        "Do not use other languages."
+    )
+    messages.append({"role": "system", "content": tutor_prompt})
     messages.extend([m.model_dump() for m in payload.history])
     messages.append({"role": "user", "content": payload.prompt})
 
