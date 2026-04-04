@@ -1394,6 +1394,58 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   final List<_ChatEntry> _messages = [];
   bool _sending = false;
 
+  String _stripHtml(String value) {
+    var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
+    cleaned = cleaned
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'");
+    return cleaned.trim();
+  }
+
+  String _introTitle() {
+    switch (widget.targetLanguage) {
+      case 'ja':
+        return '近所でのあいさつ';
+      case 'ko':
+        return '이웃에서 인사하기';
+      case 'zh-Hant':
+        return '在鄰里打招呼';
+      case 'fr':
+        return 'Se saluer dans le quartier';
+      case 'de':
+        return 'Willkommen in der Nachbarschaft';
+      case 'es':
+        return 'Bienvenido al vecindario';
+      case 'en':
+      default:
+        return 'Welcome to the neighborhood';
+    }
+  }
+
+  String _introBody() {
+    switch (widget.targetLanguage) {
+      case 'ja':
+        return '日本語で自分の名前をどう伝えるか、そして相手の名前をどう聞くかを練習しましょう。';
+      case 'ko':
+        return '한국어로 자기 이름을 어떻게 말하고, 상대 이름을 어떻게 물어보는지 연습해 보세요.';
+      case 'zh-Hant':
+        return '練習如何用目標語言介紹自己的名字，以及如何詢問對方的名字。';
+      case 'fr':
+        return 'Entrainez-vous a dire votre nom et a demander le nom de quelqu’un dans votre langue cible.';
+      case 'de':
+        return 'Wie sage ich meinen Namen auf Deutsch? Und wie frage ich nach dem Namen von jemandem?';
+      case 'es':
+        return 'Practica como decir tu nombre y como preguntar el nombre de otra persona en tu idioma objetivo.';
+      case 'en':
+      default:
+        return 'Practice saying your name and asking someone else’s name in your target language.';
+    }
+  }
+
   @override
   void dispose() {
     _inputController.dispose();
@@ -1437,12 +1489,14 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final translatedPrompt =
-            data['translated_prompt']?.toString().trim() ?? '';
+        final translatedPrompt = _stripHtml(
+          data['translated_prompt']?.toString().trim() ?? '',
+        );
         final translatedPromptPhonetic =
-            data['translated_prompt_phonetic']?.toString().trim() ?? '';
-        final reply = data['reply']?.toString() ?? '';
-        final replyPhonetic = data['reply_phonetic']?.toString().trim() ?? '';
+            _stripHtml(data['translated_prompt_phonetic']?.toString().trim() ?? '');
+        final reply = _stripHtml(data['reply']?.toString() ?? '');
+        final replyPhonetic =
+            _stripHtml(data['reply_phonetic']?.toString().trim() ?? '');
         setState(() {
           if (_messages.isNotEmpty && translatedPrompt.isNotEmpty) {
             final last = _messages.last;
@@ -1557,18 +1611,18 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
-                            'Willkommen in der Nachbarschaft',
-                            style: TextStyle(
+                            _introTitle(),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF1E2A3A),
                             ),
                           ),
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
                           Text(
-                            'Wie sage ich meinen Namen auf Deutsch? Und wie frage ich nach dem Namen von jemandem?',
-                            style: TextStyle(color: Color(0xFF6C7480)),
+                            _introBody(),
+                            style: const TextStyle(color: Color(0xFF6C7480)),
                           ),
                         ],
                       ),
