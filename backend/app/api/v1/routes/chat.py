@@ -172,18 +172,47 @@ async def _force_native_script(text: str, target_lang: str, target_label: str) -
     if target_lang not in {"zh-Hant", "ja", "ko"}:
         return text
 
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                f"Rewrite the text in natural {target_label} native script only. "
-                "Do not use romanization. Return only the rewritten text."
-            ),
-        },
-        {"role": "user", "content": text},
-    ]
-    converted = await _ollama_chat(messages, max_tokens=min(settings.llm_max_tokens, 160))
-    return converted
+    if target_lang == "ja":
+        task_hint = (
+            "Convert romanized Japanese to natural Japanese script (kanji/kana). "
+            "Example input: watashi wa sushi ga suki desu. "
+            "Example output: 私は寿司が好きです。"
+        )
+    elif target_lang == "ko":
+        task_hint = (
+            "Convert romanized Korean to natural Hangul text. "
+            "Do not use romanization."
+        )
+    else:
+        task_hint = (
+            "Convert transliterated Chinese to natural Traditional Chinese characters. "
+            "Do not use pinyin."
+        )
+
+    attempts = 0
+    candidate = text
+    while attempts < 3:
+        attempts += 1
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    f"Rewrite the text in natural {target_label} native script only. "
+                    "Do not use romanization. "
+                    f"{task_hint} "
+                    "Return only the rewritten text."
+                ),
+            },
+            {"role": "user", "content": candidate},
+        ]
+        converted = await _ollama_chat(
+            messages, max_tokens=min(settings.llm_max_tokens, 160)
+        )
+        if _has_native_script(converted, target_lang):
+            return converted
+        candidate = converted
+
+    return text
 
 
 @router.post("/chat", response_model=ChatResponse)
