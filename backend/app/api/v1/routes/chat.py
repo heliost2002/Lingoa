@@ -22,6 +22,21 @@ _LANG_LABELS = {
     "es": "Spanish",
 }
 
+_CASUAL_STYLE_HINTS = {
+    "zh-Hant": (
+        "Use natural spoken Traditional Chinese used in daily conversation in Taiwan. "
+        "Avoid stiff or textbook phrasing."
+    ),
+    "ja": (
+        "Use natural spoken Japanese for daily conversation. "
+        "Avoid overly formal or textbook expressions."
+    ),
+    "ko": (
+        "Use natural spoken Korean for daily conversation. "
+        "Avoid overly formal or textbook expressions."
+    ),
+}
+
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant", "system"]
@@ -89,13 +104,18 @@ async def chat(
     native = user.native_language or payload.native_language or "en"
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
+    style_hint = _CASUAL_STYLE_HINTS.get(
+        target,
+        "Use natural conversational wording, not overly formal textbook style.",
+    )
     translator_messages = [
         {
             "role": "system",
             "content": (
                 "You are a translation engine. "
                 f"Translate the user's text into {target_label}. "
-                "Return only the translated sentence. No explanations."
+                f"{style_hint} "
+                "Return only one translated line. No explanations."
             ),
         },
         {"role": "user", "content": payload.prompt},
@@ -109,6 +129,7 @@ async def chat(
         f"The learner native language is '{native_label}'. "
         f"The learner target language is '{target_label}'. "
         f"Always answer only in {target_label}. "
+        f"{style_hint} "
         "Keep the reply short and natural (1-3 sentences). "
         "Do not use any other language."
     )
