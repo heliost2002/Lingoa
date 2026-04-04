@@ -23,6 +23,27 @@ _LANG_LABELS = {
     "es": "Spanish",
 }
 
+_LANG_NORMALIZE = {
+    "en": "en",
+    "english": "en",
+    "zh-hant": "zh-Hant",
+    "traditional chinese": "zh-Hant",
+    "chinese traditional": "zh-Hant",
+    "ja": "ja",
+    "japanese": "ja",
+    "ko": "ko",
+    "korean": "ko",
+    "fr": "fr",
+    "french": "fr",
+    "de": "de",
+    "german": "de",
+    "deutsch": "de",
+    "es": "es",
+    "spanish": "es",
+    "espanol": "es",
+    "español": "es",
+}
+
 _CASUAL_STYLE_HINTS = {
     "zh-Hant": (
         "Use natural spoken Traditional Chinese used in daily conversation in Taiwan. "
@@ -37,6 +58,13 @@ _CASUAL_STYLE_HINTS = {
         "Avoid overly formal or textbook expressions."
     ),
 }
+
+
+def _normalize_lang(value: str | None, default_code: str = "en") -> str:
+    if not value:
+        return default_code
+    key = value.strip().lower()
+    return _LANG_NORMALIZE.get(key, value.strip())
 
 _NATIVE_SCRIPT_HINTS = {
     "zh-Hant": (
@@ -177,8 +205,8 @@ async def chat(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    target = user.target_language or payload.target_language or "en"
-    native = user.native_language or payload.native_language or "en"
+    target = _normalize_lang(user.target_language or payload.target_language, "en")
+    native = _normalize_lang(user.native_language or payload.native_language, "en")
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
     style_hint = _CASUAL_STYLE_HINTS.get(
