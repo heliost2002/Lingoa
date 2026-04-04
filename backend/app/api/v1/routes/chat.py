@@ -51,6 +51,7 @@ class ChatRequest(BaseModel):
 
 
 class ChatResponse(BaseModel):
+    translated_prompt: str
     reply: str
 
 
@@ -138,5 +139,4 @@ async def chat(
     messages.append({"role": "user", "content": translated_user_text})
     tutor_reply = await _ollama_chat(messages, max_tokens=settings.llm_max_tokens)
 
-    final_reply = f"{translated_user_text}\n{tutor_reply}"
-    return ChatResponse(reply=final_reply)
+    return ChatResponse(translated_prompt=translated_user_text, reply=tutor_reply)

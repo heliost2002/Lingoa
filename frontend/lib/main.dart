@@ -1437,8 +1437,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final translatedPrompt =
+            data['translated_prompt']?.toString().trim() ?? '';
         final reply = data['reply']?.toString() ?? '';
         setState(() {
+          if (_messages.isNotEmpty && translatedPrompt.isNotEmpty) {
+            final last = _messages.last;
+            if (last.role == 'user') {
+              _messages[_messages.length - 1] = _ChatEntry(
+                role: 'user',
+                content: translatedPrompt,
+              );
+            }
+          }
           _messages.add(_ChatEntry(role: 'assistant', content: reply));
         });
       } else {
