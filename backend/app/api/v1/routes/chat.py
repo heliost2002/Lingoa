@@ -39,6 +39,33 @@ class ChatResponse(BaseModel):
     reply: str
 
 
+async def _ollama_chat(messages: list[dict], max_tokens: int) -> str:
+    base_url = settings.llm_base_url.rstrip("/")
+    url = f"{base_url}/api/chat"
+    body = {
+        "model": settings.llm_model,
+        "messages": messages,
+        "stream": False,
+        "options": {"num_predict": max_tokens},
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+            response = await client.post(url, json=body)
+            response.raise_for_status()
+            data = response.json()
+    except httpx.HTTPError as exc:
+        detail = str(exc)
+        if isinstance(exc, httpx.HTTPStatusError):
+            detail = exc.response.text or str(exc)
+        raise HTTPException(status_code=502, detail=f"LLM error: {detail}") from exc
+
+    content = data.get("message", {}).get("content") or data.get("response") or ""
+    if not content:
+        raise HTTPException(status_code=502, detail="Empty LLM response")
+    return content.strip()
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(
     payload: ChatRequest,
@@ -62,49 +89,33 @@ async def chat(
     native = user.native_language or payload.native_language or "en"
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
+    translator_messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a translation engine. "
+                f"Translate the user's text into {target_label}. "
+                "Return only the translated sentence. No explanations."
+            ),
+        },
+        {"role": "user", "content": payload.prompt},
+    ]
+    translated_user_text = await _ollama_chat(
+        translator_messages, max_tokens=min(settings.llm_max_tokens, 128)
+    )
+
     tutor_prompt = (
         "You are a language tutor. "
         f"The learner native language is '{native_label}'. "
         f"The learner target language is '{target_label}'. "
-        "For every user input, always answer ONLY in the target language. "
-        "First line: rewrite the user's latest message naturally in the target language. "
-        "Second line onward: reply to the user in the target language in 1-3 concise sentences. "
-        "Do not use other languages."
+        f"Always answer only in {target_label}. "
+        "Keep the reply short and natural (1-3 sentences). "
+        "Do not use any other language."
     )
     messages.append({"role": "system", "content": tutor_prompt})
     messages.extend([m.model_dump() for m in payload.history])
-    messages.append({"role": "user", "content": payload.prompt})
+    messages.append({"role": "user", "content": translated_user_text})
+    tutor_reply = await _ollama_chat(messages, max_tokens=settings.llm_max_tokens)
 
-    base_url = settings.llm_base_url.rstrip("/")
-    url = f"{base_url}/api/chat"
-    body = {
-        "model": settings.llm_model,
-        "messages": messages,
-        "stream": False,
-        "options": {"num_predict": settings.llm_max_tokens},
-    }
-
-    try:
-        async with httpx.AsyncClient(
-            timeout=settings.llm_timeout_seconds
-        ) as client:
-            response = await client.post(url, json=body)
-            response.raise_for_status()
-            data = response.json()
-    except httpx.HTTPError as exc:
-        detail = str(exc)
-        if isinstance(exc, httpx.HTTPStatusError):
-            detail = exc.response.text or str(exc)
-        raise HTTPException(
-            status_code=502, detail=f"LLM error: {detail}"
-        ) from exc
-
-    content = (
-        data.get("message", {}).get("content")
-        or data.get("response")
-        or ""
-    )
-    if not content:
-        raise HTTPException(status_code=502, detail="Empty LLM response")
-
-    return ChatResponse(reply=content)
+    final_reply = f"{translated_user_text}\n{tutor_reply}"
+    return ChatResponse(reply=final_reply)
