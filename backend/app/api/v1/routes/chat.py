@@ -52,7 +52,9 @@ class ChatRequest(BaseModel):
 
 class ChatResponse(BaseModel):
     translated_prompt: str
+    translated_prompt_phonetic: str
     reply: str
+    reply_phonetic: str
 
 
 async def _ollama_chat(messages: list[dict], max_tokens: int) -> str:
@@ -80,6 +82,31 @@ async def _ollama_chat(messages: list[dict], max_tokens: int) -> str:
     if not content:
         raise HTTPException(status_code=502, detail="Empty LLM response")
     return content.strip()
+
+
+async def _to_phonetic(text: str, target_lang: str, target_label: str) -> str:
+    if target_lang not in {"zh-Hant", "ja", "ko"}:
+        return ""
+
+    if target_lang == "zh-Hant":
+        scheme = "Hanyu Pinyin with tone marks"
+    elif target_lang == "ja":
+        scheme = "romaji"
+    else:
+        scheme = "Revised Romanization"
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a transliteration engine. "
+                f"Convert {target_label} text into {scheme}. "
+                "Return only transliteration text in one line. No explanations."
+            ),
+        },
+        {"role": "user", "content": text},
+    ]
+    return await _ollama_chat(messages, max_tokens=min(settings.llm_max_tokens, 128))
 
 
 @router.post("/chat", response_model=ChatResponse)
@@ -139,4 +166,14 @@ async def chat(
     messages.append({"role": "user", "content": translated_user_text})
     tutor_reply = await _ollama_chat(messages, max_tokens=settings.llm_max_tokens)
 
-    return ChatResponse(translated_prompt=translated_user_text, reply=tutor_reply)
+    translated_prompt_phonetic = await _to_phonetic(
+        translated_user_text, target, target_label
+    )
+    reply_phonetic = await _to_phonetic(tutor_reply, target, target_label)
+
+    return ChatResponse(
+        translated_prompt=translated_user_text,
+        translated_prompt_phonetic=translated_prompt_phonetic,
+        reply=tutor_reply,
+        reply_phonetic=reply_phonetic,
+    )

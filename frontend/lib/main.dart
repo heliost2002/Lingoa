@@ -1439,7 +1439,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final translatedPrompt =
             data['translated_prompt']?.toString().trim() ?? '';
+        final translatedPromptPhonetic =
+            data['translated_prompt_phonetic']?.toString().trim() ?? '';
         final reply = data['reply']?.toString() ?? '';
+        final replyPhonetic = data['reply_phonetic']?.toString().trim() ?? '';
         setState(() {
           if (_messages.isNotEmpty && translatedPrompt.isNotEmpty) {
             final last = _messages.last;
@@ -1447,10 +1450,17 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               _messages[_messages.length - 1] = _ChatEntry(
                 role: 'user',
                 content: translatedPrompt,
+                phonetic: translatedPromptPhonetic,
               );
             }
           }
-          _messages.add(_ChatEntry(role: 'assistant', content: reply));
+          _messages.add(
+            _ChatEntry(
+              role: 'assistant',
+              content: reply,
+              phonetic: replyPhonetic,
+            ),
+          );
         });
       } else {
         setState(() {
@@ -1657,9 +1667,25 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               color: bubbleColor,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
-              entry.content,
-              style: TextStyle(color: textColor),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.content,
+                  style: TextStyle(color: textColor),
+                ),
+                if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    entry.phonetic!,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF6B7280),
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),
@@ -4204,10 +4230,11 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _ChatEntry {
-  _ChatEntry({required this.role, required this.content});
+  _ChatEntry({required this.role, required this.content, this.phonetic});
 
   final String role;
   final String content;
+  final String? phonetic;
 }
 
 
