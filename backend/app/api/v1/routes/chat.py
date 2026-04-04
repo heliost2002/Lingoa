@@ -1,4 +1,5 @@
 from typing import Literal
+import re
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -124,6 +125,39 @@ async def _to_phonetic(text: str, target_lang: str, target_label: str) -> str:
     return await _ollama_chat(messages, max_tokens=min(settings.llm_max_tokens, 128))
 
 
+def _has_native_script(text: str, target_lang: str) -> bool:
+    if target_lang == "ja":
+        # Hiragana/Katakana/Kanji
+        return bool(re.search(r"[\u3040-\u30FF\u4E00-\u9FFF]", text))
+    if target_lang == "ko":
+        # Hangul
+        return bool(re.search(r"[\uAC00-\uD7AF\u1100-\u11FF]", text))
+    if target_lang == "zh-Hant":
+        # CJK ideographs
+        return bool(re.search(r"[\u4E00-\u9FFF]", text))
+    return True
+
+
+async def _force_native_script(text: str, target_lang: str, target_label: str) -> str:
+    if _has_native_script(text, target_lang):
+        return text
+    if target_lang not in {"zh-Hant", "ja", "ko"}:
+        return text
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                f"Rewrite the text in natural {target_label} native script only. "
+                "Do not use romanization. Return only the rewritten text."
+            ),
+        },
+        {"role": "user", "content": text},
+    ]
+    converted = await _ollama_chat(messages, max_tokens=min(settings.llm_max_tokens, 160))
+    return converted
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat(
     payload: ChatRequest,
@@ -168,6 +202,9 @@ async def chat(
     translated_user_text = await _ollama_chat(
         translator_messages, max_tokens=min(settings.llm_max_tokens, 128)
     )
+    translated_user_text = await _force_native_script(
+        translated_user_text, target, target_label
+    )
 
     tutor_prompt = (
         "You are a language tutor. "
@@ -183,6 +220,7 @@ async def chat(
     messages.extend([m.model_dump() for m in payload.history])
     messages.append({"role": "user", "content": translated_user_text})
     tutor_reply = await _ollama_chat(messages, max_tokens=settings.llm_max_tokens)
+    tutor_reply = await _force_native_script(tutor_reply, target, target_label)
 
     translated_prompt_phonetic = await _to_phonetic(
         translated_user_text, target, target_label
