@@ -37,6 +37,21 @@ _CASUAL_STYLE_HINTS = {
     ),
 }
 
+_NATIVE_SCRIPT_HINTS = {
+    "zh-Hant": (
+        "The main output must use Traditional Chinese characters. "
+        "Do not use pinyin in the main output."
+    ),
+    "ja": (
+        "The main output must use Japanese script (kanji/kana). "
+        "Do not use romaji in the main output."
+    ),
+    "ko": (
+        "The main output must use Hangul. "
+        "Do not use romanization in the main output."
+    ),
+}
+
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant", "system"]
@@ -136,6 +151,7 @@ async def chat(
         target,
         "Use natural conversational wording, not overly formal textbook style.",
     )
+    script_hint = _NATIVE_SCRIPT_HINTS.get(target, "")
     translator_messages = [
         {
             "role": "system",
@@ -143,6 +159,7 @@ async def chat(
                 "You are a translation engine. "
                 f"Translate the user's text into {target_label}. "
                 f"{style_hint} "
+                f"{script_hint} "
                 "Return only one translated line. No explanations."
             ),
         },
@@ -158,6 +175,7 @@ async def chat(
         f"The learner target language is '{target_label}'. "
         f"Always answer only in {target_label}. "
         f"{style_hint} "
+        f"{script_hint} "
         "Keep the reply short and natural (1-3 sentences). "
         "Do not use any other language."
     )
