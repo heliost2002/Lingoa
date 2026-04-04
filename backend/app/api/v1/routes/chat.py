@@ -1,10 +1,14 @@
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
+from ....modules.auth.infrastructure.repo_sql import SqlUserRepository
+from ....shared.auth import get_current_user
 from ....shared.config import settings
+from ....shared.db.session import get_db
 
 router = APIRouter()
 
@@ -36,7 +40,11 @@ class ChatResponse(BaseModel):
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(payload: ChatRequest) -> ChatResponse:
+async def chat(
+    payload: ChatRequest,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ChatResponse:
     if not payload.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt is empty")
 
@@ -46,8 +54,12 @@ async def chat(payload: ChatRequest) -> ChatResponse:
             {"role": "system", "content": settings.llm_system_prompt.strip()}
         )
 
-    target = payload.target_language or "en"
-    native = payload.native_language or "en"
+    user = SqlUserRepository(db).get_by_username(current_user)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    target = user.target_language or payload.target_language or "en"
+    native = user.native_language or payload.native_language or "en"
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
     tutor_prompt = (

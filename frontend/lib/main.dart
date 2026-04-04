@@ -1255,6 +1255,7 @@ class TopicAllScreen extends StatelessWidget {
     required this.userName,
     required this.nativeLanguage,
     required this.targetLanguage,
+    required this.token,
   });
 
   final String title;
@@ -1264,6 +1265,7 @@ class TopicAllScreen extends StatelessWidget {
   final String userName;
   final String nativeLanguage;
   final String targetLanguage;
+  final String? token;
   static const List<String> _speakerPool = [
     'Leo',
     'Anna',
@@ -1328,6 +1330,7 @@ class TopicAllScreen extends StatelessWidget {
                     userName: userName,
                     nativeLanguage: nativeLanguage,
                     targetLanguage: targetLanguage,
+                    token: token,
                   ),
                 ),
               );
@@ -1367,6 +1370,7 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.userName,
     required this.nativeLanguage,
     required this.targetLanguage,
+    required this.token,
   });
 
   final String title;
@@ -1375,6 +1379,7 @@ class ConversationDetailScreen extends StatefulWidget {
   final String userName;
   final String nativeLanguage;
   final String targetLanguage;
+  final String? token;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -1414,9 +1419,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
           .map((m) => {'role': m.role, 'content': m.content})
           .toList();
 
+      final headers = <String, String>{'Content-Type': 'application/json'};
+      final token = widget.token;
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+
       final response = await http.post(
         Uri.parse(_chatUrl),
-        headers: {'Content-Type': 'application/json'},
+        headers: headers,
         body: jsonEncode({
           'prompt': text,
           'history': history,
@@ -2237,6 +2248,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2304,6 +2316,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2367,6 +2380,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2430,6 +2444,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2493,6 +2508,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2556,6 +2572,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2619,6 +2636,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2682,6 +2700,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2745,6 +2764,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2808,6 +2828,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2871,6 +2892,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     userName: _userDisplayName(),
                     nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
                     targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
                   ),
                 ),
               ),
@@ -2946,6 +2968,7 @@ class _HomeScreenState extends State<HomeScreen> {
           userName: _userDisplayName(),
           nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
           targetLanguage: _meTargetLanguage ?? 'en',
+                    token: widget.token,
         ),
       ),
     );
@@ -4175,4 +4198,5 @@ class _ChatEntry {
   final String role;
   final String content;
 }
+
 
