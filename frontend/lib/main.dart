@@ -4,10 +4,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-const String kApiBaseUrl = String.fromEnvironment(
+const String _kApiBaseUrlFromEnv = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://127.0.0.1:8001',
+  defaultValue: '',
 );
+
+String _defaultApiBaseUrl() {
+  if (kIsWeb) {
+    return 'http://127.0.0.1:8001';
+  }
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return 'http://10.0.2.2:8001';
+  }
+  return 'http://127.0.0.1:8001';
+}
+
+final String kApiBaseUrl =
+    _kApiBaseUrlFromEnv.isNotEmpty ? _kApiBaseUrlFromEnv : _defaultApiBaseUrl();
 
 void main() {
   runApp(const LingoraApp());
@@ -790,7 +803,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static const _baseUrl = '$kApiBaseUrl/api/v1/auth';
+  static final _baseUrl = '$kApiBaseUrl/api/v1/auth';
 
   bool _isLogin = true;
   bool _isLoading = false;
@@ -1008,7 +1021,7 @@ class LanguageSetupScreen extends StatefulWidget {
 }
 
 class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
-  static const _baseUrl = '$kApiBaseUrl/api/v1/auth/language';
+  static final _baseUrl = '$kApiBaseUrl/api/v1/auth/language';
 
   String? _native;
   String? _target;
@@ -1387,7 +1400,7 @@ class ConversationDetailScreen extends StatefulWidget {
 }
 
 class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
-  static const _chatUrl = '$kApiBaseUrl/api/v1/chat';
+  static final _chatUrl = '$kApiBaseUrl/api/v1/chat';
 
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();

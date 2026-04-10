@@ -20,6 +20,16 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value):
+        if not isinstance(value, str):
+            return value
+        normalized = value.strip().strip('"').strip("'")
+        if normalized.startswith("postgresql://"):
+            return "postgresql+psycopg://" + normalized[len("postgresql://") :]
+        return normalized
+
     @field_validator("debug", mode="before")
     @classmethod
     def _coerce_debug(cls, value):
