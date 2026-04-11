@@ -1,11 +1,8 @@
-﻿part of lingora_frontend;
-
-class AppStrings {
+﻿class AppStrings {
   static String of(String lang, String key) {
     final table = _strings[lang] ?? _strings['en']!;
     return table[key] ?? _strings['en']![key] ?? key;
   }
-
   static const Map<String, Map<String, String>> _strings = {
     'en': {
       'hello': 'Hello',

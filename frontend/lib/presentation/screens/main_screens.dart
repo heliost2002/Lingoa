@@ -1,5 +1,13 @@
-﻿part of lingora_frontend;
-
+﻿import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/presentation/widgets/common/common.dart';
+import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/academic/academic_tab_page.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/conversation/conversation_tab_page.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/general/general_tab_page.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/learn/learn_tab_page.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/revised/revised_tab_page.dart';
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -433,8 +441,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
-    final bubbleColor = const Color(0xFFF1F3F6);
-    final textColor = const Color(0xFF1E2A3A);
     final isMobilePlatform =
         defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS;
@@ -473,7 +479,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             ),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: bubbleColor,
+              color: isUser ? const Color(0xFFE4E7EE) : const Color(0xFFF1F3F6),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -481,7 +487,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               children: [
                 Text(
                   entry.content,
-                  style: TextStyle(color: textColor),
+                  style: TextStyle(color: isUser ? const Color(0xFF1E2A3A) : const Color(0xFF6C7480)),
                 ),
                 if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -598,252 +604,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
   int _selectedNav = 0;
-  bool _flexibleModeLearn = true;
-  bool _flexibleModeWriting = true;
-  int _profileTabIndex = 1;
   String? _currentLessonTitle;
-  final List<String> _technologyTopics = const [
-    'Using a Smartphone',
-    'Social Media',
-    'Online Safety',
-    'Passwords & Security',
-    'Email Communication',
-    'Apps and Downloads',
-    'Troubleshooting',
-    'Computer Basics',
-    'AI and Chatbots',
-    'Online Learning Tools',
-    'Gaming',
-    'Tech Support',
-    'Internet Problems',
-    'Cloud Storage',
-    'Digital Payments',
-  ];
-  final List<String> _entertainmentTopics = const [
-    'Watching Movies',
-    'TV Shows',
-    'Listening to Music',
-    'Playing Games',
-    'Going to Concerts',
-    'Talking About Hobbies',
-    'Reading Books',
-    'Watching YouTube',
-    'Social Events',
-    'Festivals',
-    'Outdoor Activities',
-    'Photography',
-    'Art and Culture',
-    'Sports Events',
-    'Nightlife',
-  ];
-  final List<String> _healthTopics = const [
-    'Visiting a Doctor',
-    'Describing Symptoms',
-    'Buying Medicine',
-    'Exercise Routine',
-    'Going to the Gym',
-    'Healthy Lifestyle',
-    'Mental Health',
-    'Sleeping Well',
-    'Diet Plans',
-    'Injuries',
-    'Emergency Situations',
-    'Yoga & Relaxation',
-    'Stress Relief',
-    'Health Checkups',
-    'Talking About Illness',
-  ];
-  final List<String> _financeTopics = const [
-    'Credit Cards',
-    'Banking',
-    'Saving Money',
-    'Budgeting',
-    'Paying Bills',
-    'Online Payments',
-    'Investing Basics',
-    'Currency Exchange',
-    'Shopping Budget',
-    'Financial Planning',
-    'E-wallets',
-    'ATM Use',
-    'Fraud Awareness',
-  ];
-  final List<String> _relationshipTopics = const [
-    'Making Friends',
-    'Introducing Yourself',
-    'Family Members',
-    'Dating',
-    'Talking About Feelings',
-    'Giving Advice',
-    'Apologizing',
-    'Invitations',
-    'Celebrations',
-    'Conflicts',
-    'Compliments',
-    'Social Etiquette',
-    'Networking',
-    'Keeping in Touch',
-    'Saying Goodbye',
-  ];
-  final List<String> _educationTopics = const [
-    'Classroom',
-    'Asking Questions',
-    'Doing Homework',
-    'Taking Exams',
-    'Group Projects',
-    'Talking to Teachers',
-    'School Subjects',
-    'Giving Presentations',
-    'Online Learning',
-    'Study Plans',
-    'Library Use',
-    'School Rules',
-    'Note Taking',
-    'Academic Writing',
-    'Graduation',
-  ];
-  final List<String> _travelTopics = const [
-    'At the Airport',
-    'Booking a Flight',
-    'Checking into a Hotel',
-    'Asking for Directions',
-    'Using Public Transport',
-    'Lost Passport',
-    'At Immigration',
-    'Renting a Car',
-    'Packing Luggage',
-    'Travel Problems',
-    'Visiting Tourist Spots',
-    'Buying Tickets',
-    'Taking a Taxi',
-    'Travel Planning',
-    'Travel Insurance',
-  ];
-  final List<String> _dailyLifeTopics = const [
-    'Morning Routine',
-    'Going to Work/School',
-    'Doing Housework',
-    'Making Phone Calls',
-    'Sending Messages',
-    'Time Management',
-    'Shopping for Essentials',
-    'Watching TV',
-    'Using Social Media',
-    'Weekend Activities',
-    'Running Errands',
-    'Sleeping Habits',
-    'Personal Hygiene',
-    'Talking About Weather',
-    'Daily Schedule',
-  ];
-  final List<String> _workTopics = const [
-    'Job Interviews',
-    'Writing Emails',
-    'Office Conversations',
-    'Meetings',
-    'Making Presentations',
-    'Asking for Help',
-    'Deadlines',
-    'Teamwork',
-    'Office Equipment',
-    'Remote Work',
-    'Talking with Boss',
-    'Business Trips',
-    'Problem Solving',
-    'Work Stress',
-    'Career Planning',
-  ];
-  final List<String> _foodTopics = const [
-    'Ordering at a Restaurant',
-    'Fast Food Ordering',
-    'Making Reservations',
-    'Talking About Food Preferences',
-    'At a Café',
-    'Street Food',
-    'Cooking at Home',
-    'Reading a Menu',
-    'Paying the Bill',
-    'Complaining About Food',
-    'Healthy Eating',
-    'Ordering Delivery',
-    'Buffet Dining',
-    'Special Diets',
-    'Dining Etiquette',
-  ];
-  final List<String> _shoppingTopics = const [
-    'At the Supermarket',
-    'Buying Clothes',
-    'Asking for Discounts',
-    'Online Shopping',
-    'Returning Items',
-    'Paying at the Counter',
-    'Shopping for Groceries',
-    'At a Convenience Store',
-    'Comparing Prices',
-    'Buying Electronics',
-    'Shopping for Gifts',
-    'Asking for Sizes',
-    'At a Bookstore',
-    'Shopping at a Night Market',
-    'Customer Service Help',
-  ];
-  final List<String> _speakerPool = const [
-    'Leo',
-    'Anna',
-    'Felix',
-    'Sophie',
-    'Max',
-    'Lena',
-    'Jonas',
-    'Mia',
-    'Noah',
-    'Emma',
-    'Lea',
-    'Ryan',
-    'Clara',
-    'Ben',
-    'Olivia',
-  ];
-  bool _reviewBeforeSend = false;
-  bool _hideFeedback = false;
-  bool _tutorial = false;
-  bool _showResetPassword = false;
-  bool _changingPassword = false;
-  bool _deletingAccount = false;
-  String? _changePasswordError;
-  String? _changePasswordSuccess;
-  bool _meLoading = false;
-  String? _meUsername;
-  String? _meEmail;
-  String? _meNativeLanguage;
-  String? _meTargetLanguage;
-  String? _meError;
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
-
-  String? _languageLabel(String? code) {
-    if (code == null || code.isEmpty) {
-      return null;
-    }
-    switch (code) {
-      case 'en':
-        return t('lang_english');
-      case 'zh-Hant':
-        return t('lang_zh_hant');
-      case 'ja':
-        return t('lang_japanese');
-      case 'ko':
-        return t('lang_korean');
-      case 'fr':
-        return t('lang_french');
-      case 'de':
-        return t('lang_german');
-      case 'es':
-        return t('lang_spanish');
-      default:
-        return code;
-    }
-  }
 
   final _oldPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
@@ -868,27 +631,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (token == null || token.isEmpty) {
       return;
     }
-    setState(() {
-      _meLoading = true;
-      _meError = null;
-    });
 
     try {
-      final data = await _repository.getMyProfile(token);
-      setState(() {
-        _meUsername = data['username']?.toString();
-        _meEmail = data['email']?.toString();
-        _meNativeLanguage = data['native_language']?.toString();
-        _meTargetLanguage = data['target_language']?.toString();
-      });
-    } on ApiException catch (exc) {
-      setState(() => _meError = exc.message);
-    } catch (exc) {
-      setState(() => _meError = exc.toString());
-    } finally {
-      if (mounted) {
-        setState(() => _meLoading = false);
-      }
+      // Just load profile to verify token and get language, the profile data will be cached in repository and used by later API calls, so we don't need to save it in state here.
+      await _repository.getMyProfile(token);
+    }catch (exc) {
+      // Ignore load profile error, it will be caught by later API calls and show error message there.
     }
   }
 
@@ -897,16 +645,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: SafeArea(
         child: _selectedNav == 1
-            ? AcademicTabPage(state: this)
+            ? const AcademicTabPage()
             : _selectedNav == 2
-            ? LearnTabPage(state: this)
-            : _selectedNav == 3
-                ? WritingTabPage(state: this)
-                : _selectedNav == 4
-                    ? RevisedTabPage(state: this)
-                    : _selectedNav == 5
-                        ? GeneralTabPage(state: this)
-                        : ConversationTabPage(state: this),
+            ? LearnTabPage(nativeLanguage: widget.nativeLanguage)
+            :_selectedNav == 3
+                    ? RevisedTabPage(nativeLanguage: widget.nativeLanguage)
+                    : _selectedNav == 4
+                        ? GeneralTabPage(
+                            nativeLanguage: widget.nativeLanguage,
+                            onLogout: widget.onLogout,
+                          )
+                        : ConversationTabPage(
+                            nativeLanguage: widget.nativeLanguage,
+                            onLessonSelected: (title) {
+                              setState(() => _currentLessonTitle = title);
+                            },
+                          ),
       ),
       bottomNavigationBar: HomeBottomNavigation(
         currentIndex: _selectedNav,

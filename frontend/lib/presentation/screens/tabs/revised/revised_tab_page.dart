@@ -1,16 +1,18 @@
-﻿part of lingora_frontend;
+import 'package:flutter/material.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
 
 class RevisedTabPage extends StatelessWidget {
-  const RevisedTabPage({super.key, required this.state});
+  const RevisedTabPage({
+    super.key,
+    required this.nativeLanguage,
+  });
 
-  final _HomeScreenState state;
+  final String nativeLanguage;
+
+  String t(String key) => AppStrings.of(nativeLanguage, key);
 
   @override
-  Widget build(BuildContext context) => state._buildRevisedPage();
-}
-
-extension _RevisedTabMethods on _HomeScreenState {
-Widget _buildRevisedPage() {
+  Widget build(BuildContext context) {
     return Container(
       color: Colors.white,
       child: SingleChildScrollView(
@@ -18,7 +20,6 @@ Widget _buildRevisedPage() {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 8),
             Row(
               children: [
                 _revisedCard(
@@ -46,16 +47,15 @@ Widget _buildRevisedPage() {
               ),
             ),
             const SizedBox(height: 10),
-            _revisedListRow(
-              title: 'router',
-              subtitle: 'router',
-            ),
+            _revisedListRow(title: 'router', subtitle: 'router'),
             const Divider(height: 26, color: Color(0xFFE6E8EF)),
             _revisedListRow(
               title: t('one_word'),
               subtitle: '',
-              trailing: const Icon(Icons.chevron_right_rounded,
-                  color: Color(0xFF9AA3B2)),
+              trailing: const Icon(
+                Icons.chevron_right_rounded,
+                color: Color(0xFF9AA3B2),
+              ),
             ),
           ],
         ),

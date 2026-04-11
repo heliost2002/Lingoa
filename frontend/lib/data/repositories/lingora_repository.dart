@@ -1,4 +1,6 @@
-part of lingora_frontend;
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:lingora_frontend/core/constants/api_constants.dart';
 
 class ApiException implements Exception {
   ApiException(this.message, {this.statusCode});

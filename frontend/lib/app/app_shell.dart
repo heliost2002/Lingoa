@@ -1,4 +1,6 @@
-﻿part of lingora_frontend;
+﻿import 'package:flutter/material.dart';
+import 'package:lingora_frontend/presentation/screens/main_screens.dart';
+import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
 class LingoraApp extends StatelessWidget {
   const LingoraApp({super.key});
@@ -98,14 +100,19 @@ class _OnboardingGateState extends State<OnboardingGate> {
       return;
     }
     try {
-      final data = await _repository.getMyProfile(token);
+      final data = await _repository
+          .getMyProfile(token)
+          .timeout(const Duration(seconds: 12));
       if (mounted) {
         final native = data['native_language']?.toString() ?? 'en';
         widget.onLanguageReady(native);
         setState(() => _needsSetup = _forceSetup);
       }
     } catch (_) {
-      // ignore
+      // Fall back to existing language and continue, so the app never blocks on loading.
+      if (mounted) {
+        widget.onLanguageReady(widget.nativeLanguage);
+      }
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -133,7 +140,6 @@ class _OnboardingGateState extends State<OnboardingGate> {
         },
       );
     }
-
     return HomeScreen(
       token: widget.token,
       onLogout: widget.onLogout,

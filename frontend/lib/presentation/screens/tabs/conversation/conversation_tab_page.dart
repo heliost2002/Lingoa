@@ -1,18 +1,305 @@
-﻿part of lingora_frontend;
+import 'package:flutter/material.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
 
-class ConversationTabPage extends StatelessWidget {
-  const ConversationTabPage({super.key, required this.state});
+const List<String> _technologyTopics = [
+  'Using a Smartphone',
+  'Social Media',
+  'Online Safety',
+  'Passwords & Security',
+  'Email Communication',
+  'Apps and Downloads',
+  'Troubleshooting',
+  'Computer Basics',
+  'AI and Chatbots',
+  'Online Learning Tools',
+  'Gaming',
+  'Tech Support',
+  'Internet Problems',
+  'Cloud Storage',
+  'Digital Payments',
+];
 
-  final _HomeScreenState state;
+const List<String> _entertainmentTopics = [
+  'Watching Movies',
+  'TV Shows',
+  'Listening to Music',
+  'Playing Games',
+  'Going to Concerts',
+  'Talking About Hobbies',
+  'Reading Books',
+  'Watching YouTube',
+  'Social Events',
+  'Festivals',
+  'Outdoor Activities',
+  'Photography',
+  'Art and Culture',
+  'Sports Events',
+  'Nightlife',
+];
+
+const List<String> _healthTopics = [
+  'Visiting a Doctor',
+  'Describing Symptoms',
+  'Buying Medicine',
+  'Exercise Routine',
+  'Going to the Gym',
+  'Healthy Lifestyle',
+  'Mental Health',
+  'Sleeping Well',
+  'Diet Plans',
+  'Injuries',
+  'Emergency Situations',
+  'Yoga & Relaxation',
+  'Stress Relief',
+  'Health Checkups',
+  'Talking About Illness',
+];
+
+const List<String> _financeTopics = [
+  'Credit Cards',
+  'Banking',
+  'Saving Money',
+  'Budgeting',
+  'Paying Bills',
+  'Online Payments',
+  'Investing Basics',
+  'Currency Exchange',
+  'Shopping Budget',
+  'Financial Planning',
+  'E-wallets',
+  'ATM Use',
+  'Fraud Awareness',
+];
+
+const List<String> _relationshipTopics = [
+  'Making Friends',
+  'Introducing Yourself',
+  'Family Members',
+  'Dating',
+  'Talking About Feelings',
+  'Giving Advice',
+  'Apologizing',
+  'Invitations',
+  'Celebrations',
+  'Conflicts',
+  'Compliments',
+  'Social Etiquette',
+  'Networking',
+  'Keeping in Touch',
+  'Saying Goodbye',
+];
+
+const List<String> _educationTopics = [
+  'Classroom',
+  'Asking Questions',
+  'Doing Homework',
+  'Taking Exams',
+  'Group Projects',
+  'Talking to Teachers',
+  'School Subjects',
+  'Giving Presentations',
+  'Online Learning',
+  'Study Plans',
+  'Library Use',
+  'School Rules',
+  'Note Taking',
+  'Academic Writing',
+  'Graduation',
+];
+
+const List<String> _travelTopics = [
+  'At the Airport',
+  'Booking a Flight',
+  'Checking into a Hotel',
+  'Asking for Directions',
+  'Using Public Transport',
+  'Lost Passport',
+  'At Immigration',
+  'Renting a Car',
+  'Packing Luggage',
+  'Travel Problems',
+  'Visiting Tourist Spots',
+  'Buying Tickets',
+  'Taking a Taxi',
+  'Travel Planning',
+  'Travel Insurance',
+];
+
+const List<String> _dailyLifeTopics = [
+  'Morning Routine',
+  'Going to Work/School',
+  'Doing Housework',
+  'Making Phone Calls',
+  'Sending Messages',
+  'Time Management',
+  'Shopping for Essentials',
+  'Watching TV',
+  'Using Social Media',
+  'Weekend Activities',
+  'Running Errands',
+  'Sleeping Habits',
+  'Personal Hygiene',
+  'Talking About Weather',
+  'Daily Schedule',
+];
+
+const List<String> _workTopics = [
+  'Job Interviews',
+  'Writing Emails',
+  'Office Conversations',
+  'Meetings',
+  'Making Presentations',
+  'Asking for Help',
+  'Deadlines',
+  'Teamwork',
+  'Office Equipment',
+  'Remote Work',
+  'Talking with Boss',
+  'Business Trips',
+  'Problem Solving',
+  'Work Stress',
+  'Career Planning',
+];
+
+const List<String> _foodTopics = [
+  'Ordering at a Restaurant',
+  'Fast Food Ordering',
+  'Making Reservations',
+  'Talking About Food Preferences',
+  'At a Café',
+  'Street Food',
+  'Cooking at Home',
+  'Reading a Menu',
+  'Paying the Bill',
+  'Complaining About Food',
+  'Healthy Eating',
+  'Ordering Delivery',
+  'Buffet Dining',
+  'Special Diets',
+  'Dining Etiquette',
+];
+
+const List<String> _shoppingTopics = [
+  'At the Supermarket',
+  'Buying Clothes',
+  'Asking for Discounts',
+  'Online Shopping',
+  'Returning Items',
+  'Paying at the Counter',
+  'Shopping for Groceries',
+  'At a Convenience Store',
+  'Comparing Prices',
+  'Buying Electronics',
+  'Shopping for Gifts',
+  'Asking for Sizes',
+  'At a Bookstore',
+  'Shopping at a Night Market',
+  'Customer Service Help',
+];
+
+const String _defaultTopicImage = 'assets/images/technology.png';
+
+class ConversationTabPage extends StatefulWidget {
+  const ConversationTabPage({
+    super.key,
+    required this.nativeLanguage,
+    this.onLessonSelected,
+  });
+
+  final String nativeLanguage;
+  final ValueChanged<String>? onLessonSelected;
 
   @override
-  Widget build(BuildContext context) => state._buildPracticePage();
+  State<ConversationTabPage> createState() => _ConversationTabPageState();
 }
 
-extension _ConversationTabMethods on _HomeScreenState {
-Widget _buildPracticePage() {
-    final greeting = _buildGreeting();
-    _currentLessonTitle ??= t('talking_hometowns');
+class _ConversationTabPageState extends State<ConversationTabPage> {
+  String? _selectedLesson;
+  String _selectedTopicImage = _defaultTopicImage;
+
+  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedLesson = _technologyTopics.first;
+    _selectedTopicImage = _imageForTopic(_selectedLesson);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _selectedLesson == null) {
+        return;
+      }
+      widget.onLessonSelected?.call(_selectedLesson!);
+    });
+  }
+
+  void _selectLesson(String title, {String? imagePath}) {
+    setState(() {
+      _selectedLesson = title;
+      _selectedTopicImage = imagePath ?? _imageForTopic(title);
+    });
+    widget.onLessonSelected?.call(title);
+  }
+
+  void _openAllTopics(String sectionTitle, List<String> topics) {
+    final String sectionImage =
+        _imageForTopic(topics.isEmpty ? null : topics.first);
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _AllTopicsPage(
+          sectionTitle: sectionTitle,
+          topics: topics,
+          onTopicSelected: (topic) =>
+              _selectLesson(topic, imagePath: sectionImage),
+        ),
+      ),
+    );
+  }
+
+  String _imageForTopic(String? topic) {
+    if (topic == null) {
+      return _defaultTopicImage;
+    }
+
+    if (_technologyTopics.contains(topic)) {
+      return 'assets/images/technology.png';
+    }
+    if (_entertainmentTopics.contains(topic)) {
+      return 'assets/images/entertainment.jpg';
+    }
+    if (_travelTopics.contains(topic)) {
+      return 'assets/images/travel.jpg';
+    }
+    if (_healthTopics.contains(topic)) {
+      return 'assets/images/health_fitness.png';
+    }
+    if (_financeTopics.contains(topic)) {
+      return 'assets/images/money_finance.png';
+    }
+    if (_relationshipTopics.contains(topic)) {
+      return 'assets/images/relationships.png';
+    }
+    if (_educationTopics.contains(topic)) {
+      return 'assets/images/education.jpg';
+    }
+    if (_dailyLifeTopics.contains(topic)) {
+      return 'assets/images/daily_life.jpg';
+    }
+    if (_workTopics.contains(topic)) {
+      return 'assets/images/work_office.png';
+    }
+    if (_foodTopics.contains(topic)) {
+      return 'assets/images/food_dining.png';
+    }
+    if (_shoppingTopics.contains(topic)) {
+      return 'assets/images/shopping.png';
+    }
+
+    return _defaultTopicImage;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
@@ -20,866 +307,176 @@ Widget _buildPracticePage() {
         children: [
           Row(
             children: [
-              Text(greeting, style: const TextStyle(fontSize: 24)),
-              const SizedBox(width: 10),
-              const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFA335), Color(0xFFFF6231)],
-                  ),
-                ),
-                child: Text(
-                  t('upgrade_pro'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                  ),
-                ),
-              ),
+              Text(t('hello'), style: const TextStyle(fontSize: 24)),
             ],
           ),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFD4EEF9),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    t('coach_tip'),
-                    style: const TextStyle(
-                      color: Color(0xFF27333C),
-                      fontSize: 18,
-                      height: 1.45,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFF55C8F5), Color(0xFF1B85D7)],
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: Colors.white,
-                      size: 64,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: Text(
-                  'Technology',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                t('progress_1_15'),
-                style: TextStyle(
-                  color: Color(0xFF5E6470),
-                  fontSize: 24,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/technology.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
+          const SizedBox(height: 12),
+          Text(
+            _selectedLesson ?? '-',
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1E2A3A),
             ),
           ),
           const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_technologyTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Technology',
-                    items: _technologyTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.asset(
+              _selectedTopicImage,
+              width: double.infinity,
+              height: 170,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  width: double.infinity,
+                  height: 170,
+                  color: const Color(0xFFEFF3FA),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.image_not_supported_outlined,
+                    size: 28,
+                    color: Color(0xFF718096),
                   ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
+                );
+              },
             ),
           ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Entertainment',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/entertainment.jpg',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_entertainmentTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Entertainment',
-                    items: _entertainmentTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Health & Fitness',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/health_fitness.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_healthTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Health & Fitness',
-                    items: _healthTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Money & Finance',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/money_finance.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_financeTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Money & Finance',
-                    items: _financeTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Relationships',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/relationships.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_relationshipTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Relationships',
-                    items: _relationshipTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'School & Education',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/education.jpg',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_educationTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'School & Education',
-                    items: _educationTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Travel',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/travel.jpg',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_travelTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Travel',
-                    items: _travelTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Daily life',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/daily_life.jpg',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_dailyLifeTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Daily life',
-                    items: _dailyLifeTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Work & Office',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/work_office.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_workTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Work & Office',
-                    items: _workTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Food & Dining',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/food_dining.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_foodTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Food & Dining',
-                    items: _foodTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EAEC),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                child: const Text(
-                  'Shopping',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: FractionallySizedBox(
-                widthFactor: 0.85,
-                child: AspectRatio(
-                  aspectRatio: 5 / 2,
-                  child: Container(
-                    color: const Color(0xFFF4F6FB),
-                    alignment: Alignment.center,
-                    child: Image.asset(
-                      'assets/images/shopping.png',
-                      width: double.infinity,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          _buildConversationList(
-            items: _firstItems(_shoppingTopics, 3),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => TopicAllScreen(
-                    title: 'Shopping',
-                    items: _shoppingTopics,
-                    onSelect: (title) =>
-                        updateState(() => _currentLessonTitle = title),
-                    placeholder: t('chat_placeholder'),
-                    userName: _userDisplayName(),
-                    nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-                    targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-                  ),
-                ),
-              ),
-              icon: const Text('Show all'),
-              label: const Icon(Icons.chevron_right_rounded),
-            ),
-          ),
+          const SizedBox(height: 16),
+          _topicSection('Technology', _technologyTopics),
+          const SizedBox(height: 20),
+          _topicSection('Entertainment', _entertainmentTopics),
+          const SizedBox(height: 20),
+          _topicSection('Travel', _travelTopics),
+          const SizedBox(height: 20),
+          _topicSection('Health', _healthTopics),
+          const SizedBox(height: 20),
+          _topicSection('Finance', _financeTopics),
+          const SizedBox(height: 20),
+          _topicSection('Relationships', _relationshipTopics),
+          const SizedBox(height: 20),
+          _topicSection('Education', _educationTopics),
+          const SizedBox(height: 20),
+          _topicSection('Daily Life', _dailyLifeTopics),
+          const SizedBox(height: 20),
+          _topicSection('Work', _workTopics),
+          const SizedBox(height: 20),
+          _topicSection('Food', _foodTopics),
+          const SizedBox(height: 20),
+          _topicSection('Shopping', _shoppingTopics),
           const SizedBox(height: 80),
         ],
       ),
     );
   }
 
-  String _buildGreeting() {
-    final displayName = (_meUsername ?? '').trim();
-    return displayName.isEmpty ? t('hello') : '${t('hello')} $displayName';
-  }
+  Widget _topicSection(String title, List<String> topics) {
+    final List<String> previewTopics = topics.take(3).toList();
+    final String sectionImage =
+        _imageForTopic(topics.isEmpty ? null : topics.first);
 
-  String _userDisplayName() {
-    final displayName = (_meUsername ?? '').trim();
-    return displayName.isEmpty ? 'You' : displayName;
-  }
-
-  List<String> _firstItems(List<String> items, int count) {
-    if (items.length <= count) {
-      return items;
-    }
-    return items.sublist(0, count);
-  }
-
-  Widget _buildConversationList({required List<String> items}) {
-    return Column(
-      children: items.map((item) {
-        return Column(
-          children: [
-            InkWell(
-              onTap: () => _openConversationDetail(item),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      item,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF323A46),
-                      ),
-                    ),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF6F8FC),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE4E8F1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A3443),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: Color(0xFF8A93A3)),
-                ],
+                ),
               ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  sectionImage,
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 52,
+                      height: 52,
+                      color: const Color(0xFFE8EEF8),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.image_not_supported_outlined,
+                        size: 18,
+                        color: Color(0xFF718096),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Divider(height: 1, color: Color(0xFFE4E8F1)),
+          const SizedBox(height: 10),
+          ...previewTopics.map(
+            (topic) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(topic),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _selectLesson(topic, imagePath: sectionImage),
             ),
-            const SizedBox(height: 18),
-            const Divider(height: 1, color: Color(0xFFE4E7ED)),
-            const SizedBox(height: 18),
-          ],
-        );
-      }).toList(),
-    );
-  }
-
-  void _openConversationDetail(String title) {
-    final speaker = _speakerForTitle(title);
-    updateState(() => _currentLessonTitle = title);
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => ConversationDetailScreen(
-          title: title,
-          speaker: speaker,
-          placeholder: t('chat_placeholder'),
-          userName: _userDisplayName(),
-          nativeLanguage: _meNativeLanguage ?? widget.nativeLanguage,
-          targetLanguage: _meTargetLanguage ?? 'en',
-                    token: widget.token,
-        ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => _openAllTopics(title, topics),
+              child: const Text('View all'),
+            ),
+          ),
+        ],
       ),
     );
   }
-
-  String _speakerForTitle(String title) {
-    final hash = title.runes.fold<int>(0, (sum, c) => sum + c);
-    return _speakerPool[hash % _speakerPool.length];
-  }
 }
 
+class _AllTopicsPage extends StatelessWidget {
+  const _AllTopicsPage({
+    required this.sectionTitle,
+    required this.topics,
+    required this.onTopicSelected,
+  });
 
+  final String sectionTitle;
+  final List<String> topics;
+  final ValueChanged<String> onTopicSelected;
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(sectionTitle)),
+      body: ListView.builder(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+        itemCount: topics.length,
+        itemBuilder: (context, index) {
+          final String topic = topics[index];
+          return Card(
+            child: ListTile(
+              title: Text(topic),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () {
+                onTopicSelected(topic);
+                Navigator.of(context).pop();
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

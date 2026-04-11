@@ -1,28 +1,37 @@
-﻿part of lingora_frontend;
+import 'package:flutter/material.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 
-class LearnTabPage extends StatelessWidget {
-  const LearnTabPage({super.key, required this.state});
+class LearnTabPage extends StatefulWidget {
+  const LearnTabPage({
+    super.key,
+    required this.nativeLanguage,
+  });
 
-  final _HomeScreenState state;
+  final String nativeLanguage;
 
   @override
-  Widget build(BuildContext context) => state._buildLearnPage();
+  State<LearnTabPage> createState() => _LearnTabPageState();
 }
 
-extension _LearnTabMethods on _HomeScreenState {
-Widget _buildLearnPage() {
+class _LearnTabPageState extends State<LearnTabPage> {
+  bool _flexibleMode = true;
+
+  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  @override
+  Widget build(BuildContext context) {
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 180),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 12),
           Center(
             child: Text(
               t('lesson_list'),
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xFF133F8A),
-                fontSize: 50 / 2,
+                fontSize: 25,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -35,53 +44,23 @@ Widget _buildLearnPage() {
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: const Color(0xFFE5E5E8)),
             ),
-            child: Column(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 18),
-                      child: Icon(
-                        Icons.menu_book_rounded,
-                        color: Color(0xFFE32E34),
-                        size: 92,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        t('lesson_card_desc'),
-                        style: const TextStyle(
-                          color: Color(0xFF454951),
-                          fontSize: 24,
-                          height: 1.34,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  t('flexible_mode'),
+                  style: const TextStyle(
+                    color: Color(0xFF0E3F8D),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      t('flexible_mode'),
-                      style: TextStyle(
-                        color: Color(0xFF0E3F8D),
-                        fontSize: 24 / 1.3,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Switch(
-                      value: _flexibleModeLearn,
-                      activeTrackColor: const Color(0xFF17479B),
-                      activeThumbColor: Colors.white,
-                      onChanged: (value) =>
-                          updateState(() => _flexibleModeLearn = value),
-                    ),
-                  ],
+                const SizedBox(width: 12),
+                Switch(
+                  value: _flexibleMode,
+                  activeTrackColor: const Color(0xFF17479B),
+                  activeThumbColor: Colors.white,
+                  onChanged: (value) => setState(() => _flexibleMode = value),
                 ),
               ],
             ),
@@ -104,36 +83,28 @@ Widget _buildLearnPage() {
             ),
           ),
           const SizedBox(height: 20),
-            lessonItem(
-              number: '1',
-              title: t('lesson_greetings'),
-              desc:
-                  t('lesson_greetings_desc'),
-              active: true,
-            ),
+          lessonItem(
+            number: '1',
+            title: t('lesson_greetings'),
+            desc: t('lesson_greetings_desc'),
+            active: true,
+          ),
           const Divider(height: 28, color: Color(0xFFE3E5E8)),
-            lessonItem(
-              number: '2',
-              title: t('lesson_pronouns'),
-              desc:
-                  t('lesson_pronouns_desc'),
-              active: true,
-            ),
+          lessonItem(
+            number: '2',
+            title: t('lesson_pronouns'),
+            desc: t('lesson_pronouns_desc'),
+            active: true,
+          ),
           const Divider(height: 28, color: Color(0xFFE3E5E8)),
-            lessonItem(
-              number: '3',
-              title: t('lesson_verbs'),
-              desc:
-                  t('lesson_verbs_desc'),
-              active: false,
-            ),
+          lessonItem(
+            number: '3',
+            title: t('lesson_verbs'),
+            desc: t('lesson_verbs_desc'),
+            active: false,
+          ),
         ],
       ),
     );
   }
 }
-
-
-
-
-

@@ -1,4 +1,4 @@
-part of lingora_frontend;
+import 'package:flutter/material.dart';
 
 class HomeBottomNavigation extends StatelessWidget {
   const HomeBottomNavigation({
@@ -95,11 +95,6 @@ class HomeBottomNavigation extends StatelessWidget {
                   icon: const Icon(Icons.person_outline),
                   activeIcon: const Icon(Icons.person),
                   label: translate('tab_learn'),
-                ),
-                BottomNavigationBarItem(
-                  icon: const Icon(Icons.menu_book_outlined),
-                  activeIcon: const Icon(Icons.menu_book),
-                  label: translate('tab_writing'),
                 ),
                 BottomNavigationBarItem(
                   icon: const Icon(Icons.auto_fix_high_outlined),

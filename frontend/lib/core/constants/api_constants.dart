@@ -1,4 +1,4 @@
-﻿part of lingora_frontend;
+﻿import 'package:flutter/foundation.dart';
 
 const String _kApiBaseUrlFromEnv = String.fromEnvironment(
   'API_BASE_URL',
