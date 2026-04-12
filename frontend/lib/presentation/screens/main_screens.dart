@@ -652,7 +652,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         body: SafeArea(
           child: _selectedNav == 1
-              ? const AcademicTabPage()
+              ? AcademicTabPage(nativeLanguage: widget.nativeLanguage)
               : _selectedNav == 2
                   ? LearnTabPage(nativeLanguage: widget.nativeLanguage)
                   : _selectedNav == 3

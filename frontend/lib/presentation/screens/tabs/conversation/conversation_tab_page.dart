@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/core/providers/me_provider.dart';
+import 'package:provider/provider.dart';
 
 const List<String> _technologyTopics = [
   'Using a Smartphone',
@@ -300,23 +302,25 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
 
   @override
   Widget build(BuildContext context) {
+    final me = context.watch<MeController>();
+    final cs = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(t('hello'), style: const TextStyle(fontSize: 24)),
-            ],
-          ),
+          Text(t('hello') + (me.username ?? t('loading')),
+              style: TextStyle(
+                fontSize: 22,
+                color: cs.onSurface,
+              )),
           const SizedBox(height: 12),
           Text(
             _selectedLesson ?? '-',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E2A3A),
+              color: cs.onSurface,
             ),
           ),
           const SizedBox(height: 14),
@@ -331,12 +335,12 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
                 return Container(
                   width: double.infinity,
                   height: 170,
-                  color: const Color(0xFFEFF3FA),
+                  color: cs.surfaceContainerHighest,
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.image_not_supported_outlined,
                     size: 28,
-                    color: Color(0xFF718096),
+                    color: cs.onSurfaceVariant,
                   ),
                 );
               },
@@ -371,6 +375,7 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
   }
 
   Widget _topicSection(String title, List<String> topics) {
+    final cs = Theme.of(context).colorScheme;
     final List<String> previewTopics = topics.take(3).toList();
     final String sectionImage =
         _imageForTopic(topics.isEmpty ? null : topics.first);
@@ -378,9 +383,16 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F8FC),
+        color: cs.surfaceContainer,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE4E8F1)),
+        border: Border.all(color: cs.outlineVariant),
+        boxShadow: [
+          BoxShadow(
+            color: cs.shadow.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,10 +402,10 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF2A3443),
+                    color: cs.onSurface,
                   ),
                 ),
               ),
@@ -408,12 +420,12 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
                     return Container(
                       width: 52,
                       height: 52,
-                      color: const Color(0xFFE8EEF8),
+                      color: cs.surfaceContainerHighest,
                       alignment: Alignment.center,
-                      child: const Icon(
+                      child: Icon(
                         Icons.image_not_supported_outlined,
                         size: 18,
-                        color: Color(0xFF718096),
+                        color: cs.onSurfaceVariant,
                       ),
                     );
                   },
@@ -422,13 +434,19 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
             ],
           ),
           const SizedBox(height: 8),
-          const Divider(height: 1, color: Color(0xFFE4E8F1)),
+          Divider(height: 1, color: cs.outlineVariant),
           const SizedBox(height: 10),
           ...previewTopics.map(
             (topic) => ListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(topic),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              title: Text(
+                topic,
+                style: TextStyle(color: cs.onSurfaceVariant),
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: cs.onSurfaceVariant,
+              ),
               onTap: () => _selectLesson(topic, imagePath: sectionImage),
             ),
           ),
@@ -436,7 +454,10 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () => _openAllTopics(title, topics),
-              child: const Text('View all'),
+              child: Text(
+                t('view_all'),
+                style: TextStyle(color: cs.primary),
+              ),
             ),
           ),
         ],
@@ -458,6 +479,7 @@ class _AllTopicsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(sectionTitle)),
       body: ListView.builder(
@@ -466,9 +488,17 @@ class _AllTopicsPage extends StatelessWidget {
         itemBuilder: (context, index) {
           final String topic = topics[index];
           return Card(
+            color: cs.surfaceContainer,
+            surfaceTintColor: Colors.transparent,
             child: ListTile(
-              title: Text(topic),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              title: Text(
+                topic,
+                style: TextStyle(color: cs.onSurface),
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: cs.onSurfaceVariant,
+              ),
               onTap: () {
                 onTopicSelected(topic);
                 Navigator.of(context).pop();

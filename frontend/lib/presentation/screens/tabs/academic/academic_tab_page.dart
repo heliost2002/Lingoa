@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
 
 class AcademicTabPage extends StatefulWidget {
-  const AcademicTabPage({super.key});
-
+  const AcademicTabPage({super.key, required this.nativeLanguage});
+  final String nativeLanguage;
   @override
   State<AcademicTabPage> createState() => _AcademicTabPageState();
 }
 
 class _AcademicTabPageState extends State<AcademicTabPage> {
-  final List<String> _items = const [
-    'Academic Writing',
-    'Research Methods',
-    'Presentation Skills',
+  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+  final List<String> _itemKeys = const [
+    'academic_writing',
+    'research_methods',
+    'presentation_skills',
   ];
 
   @override
@@ -30,7 +32,7 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
             child: Text(
-              'Academic',
+              t('tab_academic'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 20,
@@ -39,11 +41,11 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
             ),
           ),
           const SizedBox(height: 16),
-          ..._items.map(
-            (title) => ListTile(
+          ..._itemKeys.map(
+            (key) => ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(
-                title,
+                t(key),
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: cs.onSurface,

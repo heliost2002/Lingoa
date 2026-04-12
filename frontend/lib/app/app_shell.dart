@@ -1,16 +1,11 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:lingora_frontend/presentation/screens/main_screens.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
+import 'package:lingora_frontend/core/providers/theme_provider.dart';
 
-class LingoraApp extends StatefulWidget {
+class LingoraApp extends StatelessWidget {
   const LingoraApp({super.key});
-
-  @override
-  State<LingoraApp> createState() => _LingoraAppState();
-}
-
-class _LingoraAppState extends State<LingoraApp> {
-  ThemeMode _themeMode = ThemeMode.system;
 
   ThemeData _buildTheme(Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
@@ -43,15 +38,24 @@ class _LingoraAppState extends State<LingoraApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Lingora',
-      themeMode: _themeMode,
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      home: AuthGate(
-        themeMode: _themeMode,
-        onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+    return ChangeNotifierProvider(
+      create: (_) => ThemeController()..load(),
+      child: Consumer<ThemeController>(
+        builder: (context, themeController, _) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Lingora',
+            themeMode: themeController.themeMode,
+            theme: _buildTheme(Brightness.light),
+            darkTheme: _buildTheme(Brightness.dark),
+            home: AuthGate(
+              themeMode: themeController.themeMode,
+              onThemeModeChanged: (mode) {
+                themeController.setThemeMode(mode);
+              },
+            ),
+          );
+        },
       ),
     );
   }
