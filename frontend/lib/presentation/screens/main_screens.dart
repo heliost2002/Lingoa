@@ -1,8 +1,10 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
+import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/academic/academic_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/conversation/conversation_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/general/general_tab_page.dart';
@@ -14,11 +16,13 @@ class HomeScreen extends StatefulWidget {
     this.token,
     required this.onLogout,
     required this.nativeLanguage,
+    required this.onNativeLanguageChanged,
   });
 
   final String? token;
   final VoidCallback onLogout;
   final String nativeLanguage;
+  final ValueChanged<String> onNativeLanguageChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -603,6 +607,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
 class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
+  late final MeController _meController;
   int _selectedNav = 0;
   String? _currentLessonTitle;
 
@@ -615,58 +620,56 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadMe();
+    _meController = MeController(repository: _repository);
+    _meController.ensureLoaded(widget.token);
   }
 
   @override
   void dispose() {
+    _meController.dispose();
     _oldPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadMe() async {
-    final token = widget.token;
-    if (token == null || token.isEmpty) {
-      return;
-    }
-
-    try {
-      // Just load profile to verify token and get language, the profile data will be cached in repository and used by later API calls, so we don't need to save it in state here.
-      await _repository.getMyProfile(token);
-    }catch (exc) {
-      // Ignore load profile error, it will be caught by later API calls and show error message there.
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: _selectedNav == 1
-            ? const AcademicTabPage()
-            : _selectedNav == 2
-            ? LearnTabPage(nativeLanguage: widget.nativeLanguage)
-            :_selectedNav == 3
-                    ? RevisedTabPage(nativeLanguage: widget.nativeLanguage)
-                    : _selectedNav == 4
-                        ? GeneralTabPage(
-                            nativeLanguage: widget.nativeLanguage,
-                            onLogout: widget.onLogout,
-                          )
-                        : ConversationTabPage(
-                            nativeLanguage: widget.nativeLanguage,
-                            onLessonSelected: (title) {
-                              setState(() => _currentLessonTitle = title);
-                            },
-                          ),
-      ),
-      bottomNavigationBar: HomeBottomNavigation(
-        currentIndex: _selectedNav,
-        onTap: (i) => setState(() => _selectedNav = i),
-        translate: t,
-        currentLessonTitle: _currentLessonTitle,
+    _meController.ensureLoaded(widget.token);
+
+    return ChangeNotifierProvider<MeController>.value(
+      value: _meController,
+      child: Scaffold(
+        body: SafeArea(
+          child: _selectedNav == 1
+              ? const AcademicTabPage()
+              : _selectedNav == 2
+                  ? LearnTabPage(nativeLanguage: widget.nativeLanguage)
+                  : _selectedNav == 3
+                      ? RevisedTabPage(nativeLanguage: widget.nativeLanguage)
+                      : _selectedNav == 4
+                          ? GeneralTabPage(
+                              token: widget.token,
+                              nativeLanguage: widget.nativeLanguage,
+                              onLogout: widget.onLogout,
+                              onOpenLearnTab: () =>
+                                  setState(() => _selectedNav = 2),
+                              onNativeLanguageChanged:
+                                widget.onNativeLanguageChanged,
+                            )
+                          : ConversationTabPage(
+                              nativeLanguage: widget.nativeLanguage,
+                              onLessonSelected: (title) {
+                                setState(() => _currentLessonTitle = title);
+                              },
+                            ),
+        ),
+        bottomNavigationBar: HomeBottomNavigation(
+          currentIndex: _selectedNav,
+          onTap: (i) => setState(() => _selectedNav = i),
+          translate: t,
+          currentLessonTitle: _currentLessonTitle,
+        ),
       ),
     );
   }

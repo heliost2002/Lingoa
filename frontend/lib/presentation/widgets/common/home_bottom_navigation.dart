@@ -17,6 +17,7 @@ class HomeBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final learnMode = currentIndex == 2 || currentIndex == 3;
+    final isGeneralTab = currentIndex == 4;
 
     return Container(
       decoration: const BoxDecoration(
@@ -28,50 +29,51 @@ class HomeBottomNavigation extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-              child: Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
-                    colors: learnMode
-                        ? const [Color(0xFFE04378), Color(0xFFBF004A)]
-                        : const [Color(0xFF3169EA), Color(0xFF1E50C5)],
+            if (!isGeneralTab)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                child: Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    gradient: LinearGradient(
+                      colors: learnMode
+                          ? const [Color(0xFFE04378), Color(0xFFBF004A)]
+                          : const [Color(0xFF3169EA), Color(0xFF1E50C5)],
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        learnMode
+                            ? translate('continue_course')
+                            : translate('current_lesson'),
+                        style: TextStyle(
+                          color: learnMode
+                              ? const Color(0xFFFFD2E4)
+                              : const Color(0xFFBBCCFF),
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        learnMode
+                            ? translate('lesson_greetings')
+                            : (currentLessonTitle ??
+                                translate('talking_hometowns')),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      learnMode
-                          ? translate('continue_course')
-                          : translate('current_lesson'),
-                      style: TextStyle(
-                        color: learnMode
-                            ? const Color(0xFFFFD2E4)
-                            : const Color(0xFFBBCCFF),
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      learnMode
-                          ? translate('lesson_greetings')
-                          : (currentLessonTitle ??
-                              translate('talking_hometowns')),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
-                ),
               ),
-            ),
             BottomNavigationBar(
               currentIndex: currentIndex,
               onTap: onTap,

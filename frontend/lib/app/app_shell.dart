@@ -144,6 +144,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
       token: widget.token,
       onLogout: widget.onLogout,
       nativeLanguage: widget.nativeLanguage,
+      onNativeLanguageChanged: widget.onLanguageReady,
     );
   }
 }
