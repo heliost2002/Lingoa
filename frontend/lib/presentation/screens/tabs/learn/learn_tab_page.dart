@@ -21,6 +21,8 @@ class _LearnTabPageState extends State<LearnTabPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 180),
       child: Column(
@@ -29,8 +31,8 @@ class _LearnTabPageState extends State<LearnTabPage> {
           Center(
             child: Text(
               t('lesson_list'),
-              style: const TextStyle(
-                color: Color(0xFF133F8A),
+              style: TextStyle(
+                color: cs.primary,
                 fontSize: 25,
                 fontWeight: FontWeight.w700,
               ),
@@ -40,17 +42,17 @@ class _LearnTabPageState extends State<LearnTabPage> {
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F1F2),
+              color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFE5E5E8)),
+              border: Border.all(color: cs.outlineVariant),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
                   t('flexible_mode'),
-                  style: const TextStyle(
-                    color: Color(0xFF0E3F8D),
+                  style: TextStyle(
+                    color: cs.primary,
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
                   ),
@@ -58,8 +60,6 @@ class _LearnTabPageState extends State<LearnTabPage> {
                 const SizedBox(width: 12),
                 Switch(
                   value: _flexibleMode,
-                  activeTrackColor: const Color(0xFF17479B),
-                  activeThumbColor: Colors.white,
                   onChanged: (value) => setState(() => _flexibleMode = value),
                 ),
               ],
@@ -68,36 +68,39 @@ class _LearnTabPageState extends State<LearnTabPage> {
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F2F3),
+              color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: const Color(0xFFE3E4E7)),
+              border: Border.all(color: cs.outlineVariant),
             ),
             child: Row(
               children: [
-                levelTab('A1', t('level_novice'), true),
-                levelTab('A2', t('level_elementary'), false),
-                levelTab('B1', t('level_intermediate'), false),
-                levelTab('B2', t('level_upper_intermediate'), false),
-                levelTab('C1', t('level_advanced'), false),
+                levelTab(context, 'A1', t('level_novice'), true),
+                levelTab(context, 'A2', t('level_elementary'), false),
+                levelTab(context, 'B1', t('level_intermediate'), false),
+                levelTab(context, 'B2', t('level_upper_intermediate'), false),
+                levelTab(context, 'C1', t('level_advanced'), false),
               ],
             ),
           ),
           const SizedBox(height: 20),
           lessonItem(
+            context: context,
             number: '1',
             title: t('lesson_greetings'),
             desc: t('lesson_greetings_desc'),
             active: true,
           ),
-          const Divider(height: 28, color: Color(0xFFE3E5E8)),
+          Divider(height: 28, color: cs.outlineVariant),
           lessonItem(
+            context: context,
             number: '2',
             title: t('lesson_pronouns'),
             desc: t('lesson_pronouns_desc'),
             active: true,
           ),
-          const Divider(height: 28, color: Color(0xFFE3E5E8)),
+          Divider(height: 28, color: cs.outlineVariant),
           lessonItem(
+            context: context,
             number: '3',
             title: t('lesson_verbs'),
             desc: t('lesson_verbs_desc'),

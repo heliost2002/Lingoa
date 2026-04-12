@@ -18,11 +18,12 @@ class HomeBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final learnMode = currentIndex == 2 || currentIndex == 3;
     final isGeneralTab = currentIndex == 4;
+    final cs = Theme.of(context).colorScheme;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE5E8EE))),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(top: BorderSide(color: cs.outlineVariant)),
       ),
       child: SafeArea(
         top: false,
@@ -79,8 +80,9 @@ class HomeBottomNavigation extends StatelessWidget {
               onTap: onTap,
               type: BottomNavigationBarType.fixed,
               showUnselectedLabels: true,
-              selectedItemColor: const Color(0xFF2F66EE),
-              unselectedItemColor: const Color(0xFF8D9098),
+              selectedItemColor: cs.primary,
+              unselectedItemColor: cs.onSurfaceVariant,
+              backgroundColor: cs.surface,
               elevation: 0,
               items: [
                 BottomNavigationBarItem(

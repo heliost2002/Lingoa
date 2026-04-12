@@ -1,11 +1,13 @@
 ﻿import 'package:flutter/material.dart';
 
-Widget levelTab(String level, String label, bool selected) {
+Widget levelTab(BuildContext context, String level, String label, bool selected) {
+  final cs = Theme.of(context).colorScheme;
+
   return Expanded(
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
-        color: selected ? const Color(0xFF1232B6) : Colors.transparent,
+        color: selected ? cs.primary : Colors.transparent,
         borderRadius: BorderRadius.circular(24),
       ),
       child: Column(
@@ -13,7 +15,7 @@ Widget levelTab(String level, String label, bool selected) {
           Text(
             level,
             style: TextStyle(
-              color: selected ? Colors.white : Colors.black,
+              color: selected ? cs.onPrimary : cs.onSurface,
               fontSize: 24 / 1.2,
               fontWeight: FontWeight.w700,
             ),
@@ -22,8 +24,7 @@ Widget levelTab(String level, String label, bool selected) {
           Text(
             label,
             style: TextStyle(
-              color:
-                  selected ? const Color(0xFFDDE5FF) : const Color(0xFF1A1D23),
+              color: selected ? cs.onPrimary.withValues(alpha: 0.85) : cs.onSurface,
               fontSize: 19,
             ),
           ),
@@ -34,13 +35,15 @@ Widget levelTab(String level, String label, bool selected) {
 }
 
 Widget lessonItem({
+  required BuildContext context,
   required String number,
   required String title,
   required String desc,
   required bool active,
 }) {
-  final titleColor = active ? const Color(0xFF1550B0) : const Color(0xFF8D9097);
-  final bodyColor = active ? const Color(0xFF21262D) : const Color(0xFFB6B9BF);
+  final cs = Theme.of(context).colorScheme;
+  final titleColor = active ? cs.primary : cs.onSurfaceVariant;
+  final bodyColor = active ? cs.onSurface : cs.onSurfaceVariant;
 
   return Row(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,14 +53,14 @@ Widget lessonItem({
         height: 40,
         margin: const EdgeInsets.only(top: 4),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF1352BB) : const Color(0xFFA9ADB4),
+          color: active ? cs.primary : cs.outline,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
         child: Text(
           number,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: cs.onPrimary,
             fontWeight: FontWeight.w700,
             fontSize: 20,
           ),

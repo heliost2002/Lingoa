@@ -17,12 +17,16 @@ class HomeScreen extends StatefulWidget {
     required this.onLogout,
     required this.nativeLanguage,
     required this.onNativeLanguageChanged,
+    required this.themeMode,
+    required this.onThemeModeChanged,
   });
 
   final String? token;
   final VoidCallback onLogout;
   final String nativeLanguage;
   final ValueChanged<String> onNativeLanguageChanged;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -74,22 +78,26 @@ class TopicAllScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: cs.surface,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Color(0xFF1E2A3A)),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: cs.onSurface,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: Color(0xFF1E2A3A),
+            color: cs.onSurface,
           ),
         ),
       ),
@@ -97,7 +105,7 @@ class TopicAllScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         itemCount: items.length,
         separatorBuilder: (_, __) =>
-            const Divider(height: 28, color: Color(0xFFE4E7ED)),
+          Divider(height: 28, color: cs.outlineVariant),
         itemBuilder: (context, index) {
           final item = items[index];
           return InkWell(
@@ -124,17 +132,16 @@ class TopicAllScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF323A46),
+                      color: cs.onSurface,
                     ),
                   ),
                 ),
-                const Icon(Icons.star_border_rounded, color: Color(0xFF9AA3B2)),
+                Icon(Icons.star_border_rounded, color: cs.onSurfaceVariant),
                 const SizedBox(width: 6),
-                const Icon(Icons.chevron_right_rounded,
-                    color: Color(0xFF8A93A3)),
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
               ],
             ),
           );
@@ -322,8 +329,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -332,26 +341,27 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Color(0xFF1E2A3A)),
+                    icon: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: cs.onSurface,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   Expanded(
                     child: Text(
                       widget.title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E2A3A),
+                        color: cs.onSurface,
                       ),
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.autorenew_rounded,
-                      color: Color(0xFF8A93A3)),
+                  Icon(Icons.autorenew_rounded, color: cs.onSurfaceVariant),
                   const SizedBox(width: 14),
-                  const Icon(Icons.check_rounded, color: Color(0xFF8A93A3)),
+                  Icon(Icons.check_rounded, color: cs.onSurfaceVariant),
                 ],
               ),
             ),
@@ -364,8 +374,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   children: [
                     Text(
                       widget.speaker,
-                      style: const TextStyle(
-                        color: Color(0xFF1E2A3A),
+                      style: TextStyle(
+                        color: cs.onSurface,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -373,7 +383,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F3F6),
+                        color: cs.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -381,15 +391,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         children: [
                           Text(
                             _introTitle(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF1E2A3A),
+                              color: cs.onSurface,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             _introBody(),
-                            style: const TextStyle(color: Color(0xFF6C7480)),
+                            style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -420,8 +430,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         filled: false,
                         size: buttonSize,
                         iconSize: iconSize,
-                        background: const Color(0xFFE4E7EE),
-                        iconColor: const Color(0xFF5E6A7C),
+                        background: cs.surfaceContainerHighest,
+                        iconColor: cs.onSurfaceVariant,
                       ),
                       SizedBox(width: gap),
                       _actionCircle(
@@ -429,8 +439,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         filled: false,
                         size: buttonSize,
                         iconSize: iconSize,
-                        background: const Color(0xFFE4E7EE),
-                        iconColor: const Color(0xFF5E6A7C),
+                        background: cs.surfaceContainerHighest,
+                        iconColor: cs.onSurfaceVariant,
                       ),
                     ],
                   );
@@ -656,6 +666,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                   setState(() => _selectedNav = 2),
                               onNativeLanguageChanged:
                                 widget.onNativeLanguageChanged,
+                                themeMode: widget.themeMode,
+                                onThemeModeChanged: widget.onThemeModeChanged,
                             )
                           : ConversationTabPage(
                               nativeLanguage: widget.nativeLanguage,

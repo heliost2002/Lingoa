@@ -16,6 +16,8 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
       child: Column(
@@ -23,13 +25,17 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
         children: [
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFE9EAEC),
+              color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(18),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-            child: const Text(
+            child: Text(
               'Academic',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                color: cs.onSurface,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -38,9 +44,15 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
               contentPadding: EdgeInsets.zero,
               title: Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface,
+                ),
               ),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: cs.onSurfaceVariant,
+              ),
               onTap: () {},
             ),
           ),

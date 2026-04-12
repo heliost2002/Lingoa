@@ -12,6 +12,8 @@ class GeneralTabPage extends StatefulWidget {
     required this.onLogout,
     required this.onOpenLearnTab,
     required this.onNativeLanguageChanged,
+    required this.themeMode,
+    required this.onThemeModeChanged,
   });
 
   final String? token;
@@ -19,6 +21,8 @@ class GeneralTabPage extends StatefulWidget {
   final VoidCallback onLogout;
   final VoidCallback onOpenLearnTab;
   final ValueChanged<String> onNativeLanguageChanged;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   State<GeneralTabPage> createState() => _GeneralTabPageState();
@@ -42,13 +46,19 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final horizontal = width < 360 ? 14.0 : width < 480 ? 18.0 : 24.0;
+        final horizontal = width < 360
+            ? 14.0
+            : width < 480
+                ? 18.0
+                : 24.0;
 
         return Container(
-          color: Colors.white,
+          color: cs.surface,
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 140),
             child: Column(
@@ -61,7 +71,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                _tabIndex == 1 ?  _accountTab() : _generalTab(),
+                _tabIndex == 1 ? _accountTab() : _generalTab(),
               ],
             ),
           ),
@@ -83,8 +93,75 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     );
 
     if (selectedNative != null && mounted) {
-      await context.read<MeController>().ensureLoaded(widget.token, force: true);
+      await context
+          .read<MeController>()
+          .ensureLoaded(widget.token, force: true);
       widget.onNativeLanguageChanged(selectedNative);
+    }
+  }
+
+  String _themeModeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return t('theme_light');
+      case ThemeMode.dark:
+        return t('theme_dark');
+      case ThemeMode.system:
+        return t('theme_system');
+    }
+  }
+
+  String _voiceSpeedLabel(String speed) {
+    switch (speed) {
+      case 'slow':
+        return t('voice_slow');
+      case 'fast':
+        return t('voice_fast');
+      case 'normal':
+      default:
+        return t('voice_normal');
+    }
+  }
+
+  Future<void> _openThemeModePicker() async {
+    final selected = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final current = widget.themeMode;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(t('theme_system')),
+                trailing: current == ThemeMode.system
+                    ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                    : null,
+                onTap: () => Navigator.of(context).pop(ThemeMode.system),
+              ),
+              ListTile(
+                title: Text(t('theme_light')),
+                trailing: current == ThemeMode.light
+                    ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                    : null,
+                onTap: () => Navigator.of(context).pop(ThemeMode.light),
+              ),
+              ListTile(
+                title: Text(t('theme_dark')),
+                trailing: current == ThemeMode.dark
+                    ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                    : null,
+                onTap: () => Navigator.of(context).pop(ThemeMode.dark),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected != null && selected != widget.themeMode) {
+      widget.onThemeModeChanged(selected);
     }
   }
 
@@ -99,8 +176,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               label,
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color:
-                    selected ? const Color(0xFF2B66D9) : const Color(0xFF8C95A5),
+                color: selected
+                    ? const Color(0xFF2B66D9)
+                    : const Color(0xFF8C95A5),
               ),
             ),
             const SizedBox(height: 8),
@@ -117,6 +195,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       ),
     );
   }
+
   // Account Tab settings
   Widget _accountTab() {
     final me = context.watch<MeController>();
@@ -165,7 +244,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 color: const Color(0xFF2C7CFF),
                 title: t('reset_password'),
                 subtitle: t('reset_password_desc'),
-                onTap: () =>{
+                onTap: () => {
                   // TODO: implement password reset
                 },
               ),
@@ -175,7 +254,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 color: const Color(0xFFE04A4A),
                 title: t('delete_account'),
                 subtitle: t('delete_account_desc'),
-                onTap:()=> {
+                onTap: () => {
                   // TODO: implement account deletion
                 },
               ),
@@ -214,9 +293,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E2A3A),
+                    color: color,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -232,24 +311,23 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       ),
     );
   }
+
   Widget _profileSectionCard({
     required BuildContext context,
     required String title,
     required Widget child,
   }) {
-    final width = MediaQuery.of(context).size.width;
-    final padding = width < 360 ? 12.0 : 16.0;
-    final titleSize = width < 360 ? 16.0 : 18.0;
     return Container(
-      padding: EdgeInsets.all(padding),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FB),
+        color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x0F000000),
+            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.08),
             blurRadius: 10,
-            offset: Offset(0, 6),
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -259,9 +337,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           Text(
             title,
             style: TextStyle(
-              fontSize: titleSize,
+              fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E2A3A),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 12),
@@ -270,25 +348,27 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       ),
     );
   }
+
   Widget _profileTextField(BuildContext context, String value) {
-    final width = MediaQuery.of(context).size.width;
-    final horizontal = width < 360 ? 10.0 : 14.0;
-    final fontSize = width < 360 ? 13.0 : 14.0;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: 250,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE0E4EC)),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Text(
         value,
-        maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: const Color(0xFF1E2A3A), fontSize: fontSize),
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: 14,
+        ),
       ),
     );
   }
+
   // Gernal Tab settings
   Widget _generalTab() {
     final me = context.watch<MeController>();
@@ -305,26 +385,38 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           label: t('you_are_studying'),
           value: targetLabel,
           onTap: openLanguageSelection,
-          trailing: const Icon(Icons.chevron_right_rounded,
-              color: Color(0xFF9AA3B2)),
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
           label: t('main_language'),
           value: nativeLabel,
           onTap: openLanguageSelection,
-          trailing: const Icon(Icons.chevron_right_rounded,
-              color: Color(0xFF9AA3B2)),
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
           label: t('language_level'),
           value: t('level_a1'),
           onTap: widget.onOpenLearnTab,
-          trailing: const Icon(Icons.chevron_right_rounded,
-              color: Color(0xFF9AA3B2)),
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
           label: t('voice_speed'),
-          customTrailing: _voiceSpeedControl(),
+          value: _voiceSpeedLabel(me.voiceSpeed),
+          onTap: () {
+            _showSpeedPicker(context, me);
+          },
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
+        ),
+        _settingsRow(
+          label: t('theme_mode'),
+          value: _themeModeLabel(widget.themeMode),
+          onTap: _openThemeModePicker,
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsToggleRow(
           label: t('hide_feedback'),
@@ -339,24 +431,24 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         const SizedBox(height: 14),
         _settingsRow(
           label: t('support'),
-          trailing: const Icon(Icons.open_in_new_rounded,
-              color: Color(0xFF9AA3B2)),
+          trailing:
+              const Icon(Icons.open_in_new_rounded, color: Color(0xFF9AA3B2)),
         ),
       ],
     );
   }
-  Widget _settingsRow({
-    required String label,
-    String? value,
-    VoidCallback? onTap,
-    Widget? trailing,
-    Widget? customTrailing,
-  }) {
+
+  Widget _settingsRow(
+      {required String label,
+      String? value,
+      VoidCallback? onTap,
+      Widget? trailing}) {
     final row = Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE9ECF2)),
+          bottom:
+              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
       ),
       child: Row(
@@ -364,8 +456,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF2B323A),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 15,
               ),
             ),
@@ -377,12 +469,15 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 value,
                 textAlign: TextAlign.right,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF8C95A5)),
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
           ],
-          if (customTrailing != null) customTrailing,
-          if (customTrailing == null && trailing != null) trailing,
+          if (trailing != null) ...[
+            const SizedBox(width: 8),
+            trailing,
+          ],
         ],
       ),
     );
@@ -400,9 +495,10 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE9ECF2)),
+          bottom:
+              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
       ),
       child: Row(
@@ -410,8 +506,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF2B323A),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 15,
               ),
             ),
@@ -426,44 +522,29 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       ),
     );
   }
-  Widget _voiceSpeedControl() {
-    return Row(
-      children: [
-        Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1F4EA8),
-            borderRadius: BorderRadius.circular(7),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.chevron_left_rounded,
-            color: Colors.white,
-            size: 18,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          t('voice_normal'),
-          style: const TextStyle(color: Color(0xFF2B323A)),
-        ),
-        const SizedBox(width: 10),
-        Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1F4EA8),
-            borderRadius: BorderRadius.circular(7),
-          ),
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.chevron_right_rounded,
-            color: Colors.white,
-            size: 18,
-          ),
-        ),
-      ],
+
+  void _showSpeedPicker(BuildContext context, MeController me) {
+    final current = me.voiceSpeed;
+
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (_) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: ['slow', 'normal', 'fast'].map((e) {
+            final selected = current == e;
+            return ListTile(
+              title: Text(_voiceSpeedLabel(e)),
+              trailing: selected ? const Icon(Icons.check, color: Color(0xFF2F66EE)) : null,
+              onTap: () {
+                me.setVoiceSpeed(e);
+                Navigator.pop(context);
+              },
+            );
+          }).toList(),
+        );
+      },
     );
   }
 }

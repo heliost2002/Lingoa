@@ -2,22 +2,70 @@
 import 'package:lingora_frontend/presentation/screens/main_screens.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
-class LingoraApp extends StatelessWidget {
+class LingoraApp extends StatefulWidget {
   const LingoraApp({super.key});
+
+  @override
+  State<LingoraApp> createState() => _LingoraAppState();
+}
+
+class _LingoraAppState extends State<LingoraApp> {
+  ThemeMode _themeMode = ThemeMode.system;
+
+  ThemeData _buildTheme(Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF2F66EE),
+      brightness: brightness,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: scheme.onSurface,
+      ),
+      cardColor: scheme.surfaceContainerHighest,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerHighest,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Lingora',
-      theme: ThemeData(scaffoldBackgroundColor: const Color(0xFFF6F6F7)),
-      home: const AuthGate(),
+      themeMode: _themeMode,
+      theme: _buildTheme(Brightness.light),
+      darkTheme: _buildTheme(Brightness.dark),
+      home: AuthGate(
+        themeMode: _themeMode,
+        onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+      ),
     );
   }
 }
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key});
+  const AuthGate({
+    super.key,
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
+
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -56,6 +104,8 @@ class _AuthGateState extends State<AuthGate> {
       onLanguageReady: (lang) => setState(() => _nativeLanguage = lang),
       nativeLanguage: _nativeLanguage,
       forceSetup: _forceOnboarding,
+      themeMode: widget.themeMode,
+      onThemeModeChanged: widget.onThemeModeChanged,
     );
   }
 }
@@ -68,6 +118,8 @@ class OnboardingGate extends StatefulWidget {
     required this.onLanguageReady,
     required this.nativeLanguage,
     required this.forceSetup,
+    required this.themeMode,
+    required this.onThemeModeChanged,
   });
 
   final String? token;
@@ -75,6 +127,8 @@ class OnboardingGate extends StatefulWidget {
   final ValueChanged<String> onLanguageReady;
   final String nativeLanguage;
   final bool forceSetup;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   State<OnboardingGate> createState() => _OnboardingGateState();
@@ -145,6 +199,8 @@ class _OnboardingGateState extends State<OnboardingGate> {
       onLogout: widget.onLogout,
       nativeLanguage: widget.nativeLanguage,
       onNativeLanguageChanged: widget.onLanguageReady,
+      themeMode: widget.themeMode,
+      onThemeModeChanged: widget.onThemeModeChanged,
     );
   }
 }
@@ -208,26 +264,29 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Lingora',
-                style: TextStyle(
+                style: theme.textTheme.headlineMedium?.copyWith(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF1E2A3A),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 _isLogin ? 'Sign in to continue' : 'Create your account',
-                style: const TextStyle(color: Color(0xFF6B7280)),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 26),
               Row(
@@ -250,7 +309,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 12),
                 Text(
                   _error!,
-                  style: const TextStyle(color: Color(0xFFE04A4A)),
+                  style: TextStyle(color: cs.error),
                 ),
               ],
               const SizedBox(height: 20),
@@ -259,7 +318,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2F66EE),
+                    backgroundColor: cs.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -286,20 +345,22 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _authTab(String label, bool selected, VoidCallback onTap) {
+    final cs = Theme.of(context).colorScheme;
+
     return Expanded(
       child: InkWell(
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF2F66EE) : const Color(0xFFEFF2F8),
+            color: selected ? cs.primary : cs.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(12),
           ),
           alignment: Alignment.center,
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : const Color(0xFF2B323A),
+              color: selected ? cs.onPrimary : cs.onSurface,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -314,31 +375,24 @@ class _LoginScreenState extends State<LoginScreen> {
     bool obscure = false,
     TextInputType keyboard = TextInputType.text,
   }) {
+    final theme = Theme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(color: Color(0xFF6B7280)),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           obscureText: obscure,
           keyboardType: keyboard,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: const Color(0xFFF7F8FB),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE0E4EC)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE0E4EC)),
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: const InputDecoration(
+            contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           ),
         ),
       ],
@@ -413,8 +467,10 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
@@ -424,13 +480,12 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
               child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Center(
+              Center(
                 child: Text(
                   'I want to learn...',
-                  style: TextStyle(
+                  style: theme.textTheme.headlineSmall?.copyWith(
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E2A3A),
                   ),
                 ),
               ),
@@ -440,13 +495,12 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                 onSelected: (v) => setState(() => _target = v),
               ),
               const SizedBox(height: 24),
-              const Center(
+              Center(
                 child: Text(
                   'My native language...',
-                  style: TextStyle(
+                  style: theme.textTheme.titleLarge?.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1E2A3A),
                   ),
                 ),
               ),
@@ -459,7 +513,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                 const SizedBox(height: 12),
                 Text(
                   _error!,
-                  style: const TextStyle(color: Color(0xFFE04A4A)),
+                  style: TextStyle(color: cs.error),
                 ),
               ],
               const SizedBox(height: 20),
@@ -468,7 +522,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                 child: ElevatedButton(
                   onPressed: _saving ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2F66EE),
+                    backgroundColor: cs.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -521,17 +575,22 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
               child: Container(
                 height: tileHeight,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: isSelected ? const Color(0xFF2F66EE) : const Color(0xFFE3E7EF),
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.outlineVariant,
                     width: 2,
                   ),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x0D000000),
+                      color: Theme.of(context)
+                          .colorScheme
+                          .shadow
+                          .withValues(alpha: 0.08),
                       blurRadius: 10,
-                      offset: Offset(0, 6),
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -542,7 +601,8 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                       width: flagSize,
                       height: flagSize,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F5F9),
+                        color:
+                            Theme.of(context).colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       alignment: Alignment.center,
@@ -556,7 +616,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                       child: Text(
                         label,
                         style: TextStyle(
-                          color: const Color(0xFF2B323A),
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w600,
                           fontSize: fontSize,
                         ),

@@ -106,14 +106,16 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(t('general')),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1E2A3A),
+        backgroundColor: cs.surface,
+        foregroundColor: cs.onSurface,
         elevation: 0,
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: cs.surface,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
@@ -135,7 +137,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                     .map(
                       (code) => RadioListTile<String>(
                         value: code,
-                        activeColor: const Color(0xFF2F66EE),
+                        activeColor: cs.primary,
                         title: Text(_labelFor(code)),
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -161,7 +163,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                     .map(
                       (code) => RadioListTile<String>(
                         value: code,
-                        activeColor: const Color(0xFF2F66EE),
+                        activeColor: cs.primary,
                         title: Text(_labelFor(code)),
                         contentPadding: EdgeInsets.zero,
                       ),
@@ -173,7 +175,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
               const SizedBox(height: 8),
               Text(
                 _error!,
-                style: const TextStyle(color: Color(0xFFE04A4A)),
+                style: TextStyle(color: cs.error),
               ),
             ],
             const SizedBox(height: 14),
@@ -183,7 +185,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                 onPressed: _saving ? null : _save,
                 style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white,
-                  backgroundColor: const Color(0xFF2F66EE),
+                  backgroundColor: cs.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 child: Text(_saving ? t('saving') : t('confirm')),

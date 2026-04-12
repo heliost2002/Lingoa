@@ -11,6 +11,7 @@ class MeController extends ChangeNotifier {
   bool _loading = false;
   bool _hideFeedback = false;
   bool _tutorial = false;
+  String _voiceSpeed = 'normal';
   String? _token;
   String? _username;
   String? _email;
@@ -20,6 +21,7 @@ class MeController extends ChangeNotifier {
   bool get loading => _loading;
   bool get hideFeedback => _hideFeedback;
   bool get tutorial => _tutorial;
+  String get voiceSpeed => _voiceSpeed;
   String? get username => _username;
   String? get email => _email;
   String? get nativeLanguage => _nativeLanguage;
@@ -66,6 +68,16 @@ class MeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setVoiceSpeed(String value) {
+    const allowed = {'slow', 'normal', 'fast'};
+    final next = allowed.contains(value) ? value : 'normal';
+    if (_voiceSpeed == next) {
+      return;
+    }
+    _voiceSpeed = next;
+    notifyListeners();
+  }
+
   Future<void> ensureLoaded(String? token, {bool force = false}) async {
     if (token == null || token.isEmpty) {
       clear();
@@ -91,6 +103,12 @@ class MeController extends ChangeNotifier {
       _targetLanguage = data['target_language']?.toString();
       _hideFeedback = data['hide_feedback'] == true;
       _tutorial = data['tutorial'] == true;
+      final rawVoiceSpeed = data['voice_speed']?.toString();
+      _voiceSpeed = (rawVoiceSpeed == 'slow' ||
+              rawVoiceSpeed == 'normal' ||
+              rawVoiceSpeed == 'fast')
+          ? rawVoiceSpeed!
+          : 'normal';
     } finally {
       _loading = false;
       notifyListeners();
@@ -102,6 +120,7 @@ class MeController extends ChangeNotifier {
     _loading = false;
     _hideFeedback = false;
     _tutorial = false;
+    _voiceSpeed = 'normal';
     _username = null;
     _email = null;
     _nativeLanguage = null;

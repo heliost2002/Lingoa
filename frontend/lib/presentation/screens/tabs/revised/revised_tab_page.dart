@@ -13,8 +13,10 @@ class RevisedTabPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Container(
-      color: Colors.white,
+      color: cs.surface,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 140),
         child: Column(
@@ -23,6 +25,7 @@ class RevisedTabPage extends StatelessWidget {
             Row(
               children: [
                 _revisedCard(
+                  context: context,
                   title: t('quick_answer'),
                   subtitle: t('multiple_choice'),
                   icon: Icons.help_outline_rounded,
@@ -30,6 +33,7 @@ class RevisedTabPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
                 _revisedCard(
+                  context: context,
                   title: t('flashcards'),
                   subtitle: t('spelling_practice'),
                   icon: Icons.keyboard_rounded,
@@ -40,21 +44,26 @@ class RevisedTabPage extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               t('vocabulary_list'),
-              style: const TextStyle(
-                color: Color(0xFF6B7280),
+              style: TextStyle(
+                color: cs.onSurfaceVariant,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 10),
-            _revisedListRow(title: 'router', subtitle: 'router'),
-            const Divider(height: 26, color: Color(0xFFE6E8EF)),
             _revisedListRow(
+              context: context,
+              title: 'router',
+              subtitle: 'router',
+            ),
+            Divider(height: 26, color: cs.outlineVariant),
+            _revisedListRow(
+              context: context,
               title: t('one_word'),
               subtitle: '',
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF9AA3B2),
+                color: cs.onSurfaceVariant,
               ),
             ),
           ],
@@ -64,6 +73,7 @@ class RevisedTabPage extends StatelessWidget {
   }
 
   Widget _revisedCard({
+    required BuildContext context,
     required String title,
     required String subtitle,
     required IconData icon,
@@ -85,8 +95,8 @@ class RevisedTabPage extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(
-                color: Color(0xFF1E2A3A),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w700,
               ),
               textAlign: TextAlign.center,
@@ -94,7 +104,10 @@ class RevisedTabPage extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -104,6 +117,7 @@ class RevisedTabPage extends StatelessWidget {
   }
 
   Widget _revisedListRow({
+    required BuildContext context,
     required String title,
     required String subtitle,
     Widget? trailing,
@@ -116,8 +130,8 @@ class RevisedTabPage extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Color(0xFF2F66EE),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -127,7 +141,9 @@ class RevisedTabPage extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     subtitle,
-                    style: const TextStyle(color: Color(0xFF8C95A5)),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
             ],
