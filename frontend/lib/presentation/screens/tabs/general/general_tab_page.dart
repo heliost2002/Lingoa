@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/general/language_selection_page.dart';
 
 class GeneralTabPage extends StatefulWidget {
@@ -31,8 +32,27 @@ class GeneralTabPage extends StatefulWidget {
 class _GeneralTabPageState extends State<GeneralTabPage> {
   int _tabIndex = 0;
   bool _didLoadMe = false;
+  final _repository = LingoraRepository();
+
+  final _oldPasswordController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  bool _showResetPassword = false;
+  bool _changingPassword = false;
+  bool _deletingAccount = false;
+  String? _changePasswordError;
+  String? _changePasswordSuccess;
 
   String uiT(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  @override
+  void dispose() {
+    _oldPasswordController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
 
   @override
   void didChangeDependencies() {
@@ -214,7 +234,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 style: const TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(context, me.loading ? uiT('loading') : username),
+              _profileTextField(
+                  context, me.loading ? uiT('loading') : username),
               const SizedBox(height: 14),
               Text(
                 uiT('email_cannot_change'),
@@ -244,19 +265,25 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 color: const Color(0xFF2C7CFF),
                 title: uiT('reset_password'),
                 subtitle: uiT('reset_password_desc'),
-                onTap: () => {
-                  // TODO: implement password reset
+                onTap: () {
+                  setState(() {
+                    _showResetPassword = !_showResetPassword;
+                    _changePasswordError = null;
+                    _changePasswordSuccess = null;
+                  });
                 },
               ),
+              if (_showResetPassword) ...[
+                const SizedBox(height: 14),
+                _buildResetPasswordForm(),
+              ],
               const Divider(height: 24, color: Color(0xFFE6E8EF)),
               _profileRowItem(
                 icon: Icons.delete_forever_rounded,
                 color: const Color(0xFFE04A4A),
                 title: uiT('delete_account'),
                 subtitle: uiT('delete_account_desc'),
-                onTap: () => {
-                  // TODO: implement account deletion
-                },
+                onTap: _confirmDeleteAccount,
               ),
             ],
           ),
@@ -367,6 +394,210 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         ),
       ),
     );
+  }
+
+  Widget _buildResetPasswordForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _oldPasswordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: uiT('current_password'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _newPasswordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: uiT('new_password'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _confirmPasswordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: uiT('confirm_new_password'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        if (_changePasswordError != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _changePasswordError!,
+            style: const TextStyle(color: Color(0xFFD73A49)),
+          ),
+        ],
+        if (_changePasswordSuccess != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _changePasswordSuccess!,
+            style: const TextStyle(color: Color(0xFF2E7D32)),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            OutlinedButton(
+              onPressed: _changingPassword
+                  ? null
+                  : () {
+                      setState(() {
+                        _showResetPassword = false;
+                        _changePasswordError = null;
+                        _changePasswordSuccess = null;
+                      });
+                    },
+              child: Text(uiT('cancel')),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: _changingPassword ? null : _submitChangePassword,
+                child: _changingPassword
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(uiT('change_password')),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _submitChangePassword() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      setState(() => _changePasswordError = uiT('not_authenticated'));
+      return;
+    }
+    if (_newPasswordController.text != _confirmPasswordController.text) {
+      setState(() => _changePasswordError = uiT('password_mismatch'));
+      return;
+    }
+
+    setState(() {
+      _changingPassword = true;
+      _changePasswordError = null;
+      _changePasswordSuccess = null;
+    });
+
+    try {
+      await _repository.changePassword(
+        token: token,
+        currentPassword: _oldPasswordController.text,
+        newPassword: _newPasswordController.text,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _changePasswordSuccess = uiT('password_updated');
+        _oldPasswordController.clear();
+        _newPasswordController.clear();
+        _confirmPasswordController.clear();
+        _showResetPassword = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiT('password_updated'))),
+      );
+    } on ApiException catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _changePasswordError = exc.message);
+    } catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _changePasswordError = exc.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _changingPassword = false);
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    if (_deletingAccount) {
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(uiT('delete_account_title')),
+          content: Text(uiT('delete_account_message')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(uiT('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE04A4A),
+              ),
+              child: Text(uiT('confirm_delete'),style: const TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await _deleteAccount();
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiT('not_authenticated'))),
+      );
+      return;
+    }
+
+    setState(() => _deletingAccount = true);
+    try {
+      await _repository.deleteAccount(token);
+      if (!mounted) {
+        return;
+      }
+      widget.onLogout();
+    } on ApiException catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(exc.message)),
+      );
+    } catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(exc.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _deletingAccount = false);
+      }
+    }
   }
 
   // Gernal Tab settings
@@ -536,7 +767,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
             final selected = current == e;
             return ListTile(
               title: Text(_voiceSpeedLabel(e)),
-              trailing: selected ? const Icon(Icons.check, color: Color(0xFF2F66EE)) : null,
+              trailing: selected
+                  ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                  : null,
               onTap: () {
                 me.setVoiceSpeed(e);
                 Navigator.pop(context);
