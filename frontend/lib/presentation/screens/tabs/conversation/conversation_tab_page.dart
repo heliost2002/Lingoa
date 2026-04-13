@@ -265,11 +265,13 @@ class ConversationTabPage extends StatefulWidget {
     required this.nativeLanguage,
     required this.targetLanguage,
     this.onLessonSelected,
+    this.onOpenTopicChat,
   });
 
   final String nativeLanguage;
   final String targetLanguage;
   final ValueChanged<String>? onLessonSelected;
+  final ValueChanged<String>? onOpenTopicChat;
 
   @override
   State<ConversationTabPage> createState() => _ConversationTabPageState();
@@ -303,6 +305,11 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     widget.onLessonSelected?.call(topicT(topicKey));
   }
 
+  void _openTopicChat(String topicKey, {String? imagePath}) {
+    _selectLesson(topicKey, imagePath: imagePath);
+    widget.onOpenTopicChat?.call(topicT(topicKey));
+  }
+
   void _openAllTopics(_TopicGroupData group) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -310,8 +317,8 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
           sectionTitle: topicT(group.sectionTitleKey),
           topicKeys: group.topicKeys,
           translateTopic: topicT,
-          onTopicSelected: (topicKey) =>
-              _selectLesson(topicKey, imagePath: group.imageAsset),
+          onTopicTapped: (topicKey) =>
+              _openTopicChat(topicKey, imagePath: group.imageAsset),
         ),
       ),
     );
@@ -459,7 +466,8 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
                 Icons.chevron_right_rounded,
                 color: cs.onSurfaceVariant,
               ),
-              onTap: () => _selectLesson(topicKey, imagePath: group.imageAsset),
+              onTap: () =>
+                  _openTopicChat(topicKey, imagePath: group.imageAsset),
             ),
           ),
           Align(
@@ -483,13 +491,13 @@ class _AllTopicsPage extends StatelessWidget {
     required this.sectionTitle,
     required this.topicKeys,
     required this.translateTopic,
-    required this.onTopicSelected,
+    required this.onTopicTapped,
   });
 
   final String sectionTitle;
   final List<String> topicKeys;
   final String Function(String key) translateTopic;
-  final ValueChanged<String> onTopicSelected;
+  final ValueChanged<String> onTopicTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -514,7 +522,7 @@ class _AllTopicsPage extends StatelessWidget {
                 color: cs.onSurfaceVariant,
               ),
               onTap: () {
-                onTopicSelected(topicKey);
+                onTopicTapped(topicKey);
                 Navigator.of(context).pop();
               },
             ),

@@ -1,5 +1,4 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
@@ -238,10 +237,46 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   void dispose() {
     _inputController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _confirmResetConversation() async {
+    if (_messages.isEmpty || _sending) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Reset conversation?'),
+          content: const Text('This will clear all messages in this chat.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(AppStrings.of(widget.nativeLanguage, 'cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(AppStrings.of(widget.nativeLanguage, 'confirm')),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      setState(() {
+        _messages.clear();
+      });
+    }
   }
 
   Future<void> _sendMessage() async {
@@ -258,7 +293,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
     try {
       final history = _messages
-          .where((m) => m.role != 'user' || m.content != text)
+          .take(_messages.length - 1)
           .map((m) => {'role': m.role, 'content': m.content})
           .toList();
       final data = await _repository.sendChat(
@@ -290,7 +325,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         _messages.add(
           _ChatEntry(
             role: 'assistant',
-            content: reply,
+            content: reply.isEmpty ? '...' : reply,
             phonetic: replyPhonetic,
           ),
         );
@@ -359,10 +394,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Icon(Icons.autorenew_rounded, color: cs.onSurfaceVariant),
-                  const SizedBox(width: 14),
-                  Icon(Icons.check_rounded, color: cs.onSurfaceVariant),
+                  IconButton(
+                    tooltip: 'Reset conversation',
+                    onPressed: _confirmResetConversation,
+                    icon: Icon(
+                      Icons.autorenew_rounded,
+                      color: _messages.isEmpty || _sending
+                          ? cs.outline
+                          : cs.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -406,47 +447,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const SizedBox(height: 4),
                     const SizedBox(height: 16),
                     ..._messages.map(_buildMessage),
+                    if (_sending) _buildTypingIndicator(),
                   ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(26, 10, 26, 24),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  final buttonSize = width < 360 ? 46.0 : 52.0;
-                  final iconSize = width < 360 ? 22.0 : 26.0;
-                  final gap = width < 360 ? 12.0 : 16.0;
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _chatInputPill(widget.placeholder, buttonSize, width),
-                      SizedBox(width: gap),
-                      _actionCircle(
-                        icon: Icons.mic_rounded,
-                        filled: false,
-                        size: buttonSize,
-                        iconSize: iconSize,
-                        background: cs.surfaceContainerHighest,
-                        iconColor: cs.onSurfaceVariant,
-                      ),
-                      SizedBox(width: gap),
-                      _actionCircle(
-                        icon: Icons.lightbulb_outline_rounded,
-                        filled: false,
-                        size: buttonSize,
-                        iconSize: iconSize,
-                        background: cs.surfaceContainerHighest,
-                        iconColor: cs.onSurfaceVariant,
-                      ),
-                    ],
-                  );
-                },
-              ),
+            EnhancedChatInputWidget(
+              textController: _inputController,
+              onSendMessage: _sendMessage,
+              hintText: widget.placeholder,
+              enabled: !_sending,
+              isSending: _sending,
             ),
           ],
         ),
@@ -456,13 +469,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
-    final isMobilePlatform = defaultTargetPlatform == TargetPlatform.android ||
-        defaultTargetPlatform == TargetPlatform.iOS;
-    final isMobileUi = !kIsWeb && isMobilePlatform;
-    final alignment = isMobileUi
-        ? Alignment.center
-        : (isUser ? Alignment.centerRight : Alignment.centerLeft);
+    final alignment = isUser ? Alignment.centerRight : Alignment.centerLeft;
     final name = isUser ? widget.userName : widget.speaker;
+    final cs = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -471,14 +481,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
           child: Padding(
             padding: EdgeInsets.only(
               top: 8,
-              left: isMobileUi ? 0 : (isUser ? 40 : 0),
-              right: isMobileUi ? 0 : (isUser ? 0 : 40),
+              left: isUser ? 44 : 0,
+              right: isUser ? 0 : 44,
             ),
             child: Text(
               name,
-              style: const TextStyle(
-                color: Color(0xFF1E2A3A),
+              style: TextStyle(
+                color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
+                fontSize: 12,
               ),
             ),
           ),
@@ -487,15 +498,22 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
           alignment: alignment,
           child: Container(
             margin: EdgeInsets.only(
-              top: 8,
-              left: isMobileUi ? 0 : (isUser ? 40 : 0),
-              right: isMobileUi ? 0 : (isUser ? 0 : 40),
+              top: 6,
+              left: isUser ? 44 : 0,
+              right: isUser ? 0 : 44,
               bottom: 4,
             ),
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: isUser ? const Color(0xFFE4E7EE) : const Color(0xFFF1F3F6),
-              borderRadius: BorderRadius.circular(16),
+              color: isUser ? cs.primaryContainer : cs.surfaceContainerHighest,
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(16),
+                topRight: const Radius.circular(16),
+                bottomLeft: Radius.circular(isUser ? 16 : 4),
+                bottomRight: Radius.circular(isUser ? 4 : 16),
+              ),
+              border:
+                  Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,17 +521,17 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 Text(
                   entry.content,
                   style: TextStyle(
-                      color: isUser
-                          ? const Color(0xFF1E2A3A)
-                          : const Color(0xFF6C7480)),
+                    color: isUser ? cs.onPrimaryContainer : cs.onSurface,
+                    height: 1.35,
+                  ),
                 ),
                 if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(
                     entry.phonetic!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF6B7280),
+                      color: cs.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -526,95 +544,39 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     );
   }
 
-  Widget _chatInputPill(
-      String placeholder, double buttonSize, double maxWidth) {
-    final pillWidth = (maxWidth * 0.6).clamp(220.0, 320.0);
-    return Container(
-      width: pillWidth,
-      height: buttonSize,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE4E7EE),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x22000000),
-            blurRadius: 10,
-            offset: Offset(0, 6),
+  Widget _buildTypingIndicator() {
+    final cs = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(top: 8, right: 44, bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerHighest,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+            bottomLeft: Radius.circular(4),
+            bottomRight: Radius.circular(16),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _inputController,
-              decoration: InputDecoration(
-                hintText: placeholder,
-                hintStyle: const TextStyle(
-                  color: Color(0xFF5E6A7C),
-                  fontSize: 13,
-                ),
-                border: InputBorder.none,
-                isDense: true,
-              ),
-              style: const TextStyle(color: Color(0xFF1E2A3A)),
-              minLines: 1,
-              maxLines: 1,
-              onSubmitted: (_) => _sendMessage(),
-            ),
-          ),
-          InkWell(
-            onTap: _sendMessage,
-            child: Container(
-              width: buttonSize - 12,
-              height: buttonSize - 18,
-              decoration: BoxDecoration(
-                color: const Color(0xFF2C323B),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.arrow_forward_rounded,
-                color: Colors.white,
-                size: 18,
+          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.bolt_rounded, size: 14, color: cs.primary),
+            const SizedBox(width: 6),
+            Text(
+              'AI is typing...',
+              style: TextStyle(
+                color: cs.onSurfaceVariant,
+                fontSize: 12,
+                fontStyle: FontStyle.italic,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
-
-  Widget _actionCircle({
-    required IconData icon,
-    required bool filled,
-    double size = 56,
-    double iconSize = 28,
-    Color? background,
-    Color? iconColor,
-  }) {
-    final color = background ??
-        (filled ? const Color(0xFF2F66EE) : const Color(0xFFE6EAF0));
-    final resolvedIconColor =
-        iconColor ?? (filled ? Colors.white : const Color(0xFF2F66EE));
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        boxShadow: filled
-            ? const [
-                BoxShadow(
-                  color: Color(0x332F66EE),
-                  blurRadius: 12,
-                  offset: Offset(0, 6),
-                ),
-              ]
-            : null,
-      ),
-      child: Icon(icon, color: resolvedIconColor, size: iconSize),
     );
   }
 }
@@ -624,8 +586,30 @@ class _HomeScreenState extends State<HomeScreen> {
   late final MeController _meController;
   int _selectedNav = 0;
   String? _currentLessonTitle;
+  static const List<String> _speakerPool = [
+    'Leo',
+    'Anna',
+    'Felix',
+    'Sophie',
+    'Max',
+    'Lena',
+    'Jonas',
+    'Mia',
+    'Noah',
+    'Emma',
+    'Lea',
+    'Ryan',
+    'Clara',
+    'Ben',
+    'Olivia',
+  ];
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  String _speakerForTitle(String item) {
+    final hash = item.runes.fold<int>(0, (sum, c) => sum + c);
+    return _speakerPool[hash % _speakerPool.length];
+  }
 
   final _oldPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
@@ -679,6 +663,24 @@ class _HomeScreenState extends State<HomeScreen> {
                                   _meController.targetLanguage ?? 'en',
                               onLessonSelected: (title) {
                                 setState(() => _currentLessonTitle = title);
+                              },
+                              onOpenTopicChat: (title) {
+                                setState(() => _currentLessonTitle = title);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ConversationDetailScreen(
+                                      title: title,
+                                      speaker: _speakerForTitle(title),
+                                      placeholder: t('chat_placeholder'),
+                                      userName: _meController.username ??
+                                          t('loading'),
+                                      nativeLanguage: widget.nativeLanguage,
+                                      targetLanguage:
+                                          _meController.targetLanguage ?? 'en',
+                                      token: widget.token,
+                                    ),
+                                  ),
+                                );
                               },
                             ),
         ),
