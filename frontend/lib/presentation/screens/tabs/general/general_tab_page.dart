@@ -1,0 +1,783 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:lingora_frontend/core/providers/me_provider.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/general/language_selection_page.dart';
+
+class GeneralTabPage extends StatefulWidget {
+  const GeneralTabPage({
+    super.key,
+    required this.token,
+    required this.nativeLanguage,
+    required this.onLogout,
+    required this.onOpenLearnTab,
+    required this.onNativeLanguageChanged,
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
+
+  final String? token;
+  final String nativeLanguage;
+  final VoidCallback onLogout;
+  final VoidCallback onOpenLearnTab;
+  final ValueChanged<String> onNativeLanguageChanged;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+
+  @override
+  State<GeneralTabPage> createState() => _GeneralTabPageState();
+}
+
+class _GeneralTabPageState extends State<GeneralTabPage> {
+  int _tabIndex = 0;
+  bool _didLoadMe = false;
+  final _repository = LingoraRepository();
+
+  final _oldPasswordController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  bool _showResetPassword = false;
+  bool _changingPassword = false;
+  bool _deletingAccount = false;
+  String? _changePasswordError;
+  String? _changePasswordSuccess;
+
+  String uiT(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  @override
+  void dispose() {
+    _oldPasswordController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didLoadMe) {
+      return;
+    }
+    _didLoadMe = true;
+    context.read<MeController>().ensureLoaded(widget.token);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final horizontal = width < 360
+            ? 14.0
+            : width < 480
+                ? 18.0
+                : 24.0;
+
+        return Container(
+          color: cs.surface,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 140),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _profileTab(uiT('general'), 0),
+                    _profileTab(uiT('account'), 1),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                _tabIndex == 1 ? _accountTab() : _generalTab(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openLanguageSelection(MeController me) async {
+    final selectedNative = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => LanguageSelectionPage(
+          token: widget.token,
+          displayLanguage: widget.nativeLanguage,
+          initialNative: me.nativeLanguage,
+          initialTarget: me.targetLanguage,
+        ),
+      ),
+    );
+
+    if (selectedNative != null && mounted) {
+      await context
+          .read<MeController>()
+          .ensureLoaded(widget.token, force: true);
+      widget.onNativeLanguageChanged(selectedNative);
+    }
+  }
+
+  String _themeModeLabel(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light:
+        return uiT('theme_light');
+      case ThemeMode.dark:
+        return uiT('theme_dark');
+      case ThemeMode.system:
+        return uiT('theme_system');
+    }
+  }
+
+  String _voiceSpeedLabel(String speed) {
+    switch (speed) {
+      case 'slow':
+        return uiT('voice_slow');
+      case 'fast':
+        return uiT('voice_fast');
+      case 'normal':
+      default:
+        return uiT('voice_normal');
+    }
+  }
+
+  Future<void> _openThemeModePicker() async {
+    final selected = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final current = widget.themeMode;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(uiT('theme_system')),
+                trailing: current == ThemeMode.system
+                    ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                    : null,
+                onTap: () => Navigator.of(context).pop(ThemeMode.system),
+              ),
+              ListTile(
+                title: Text(uiT('theme_light')),
+                trailing: current == ThemeMode.light
+                    ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                    : null,
+                onTap: () => Navigator.of(context).pop(ThemeMode.light),
+              ),
+              ListTile(
+                title: Text(uiT('theme_dark')),
+                trailing: current == ThemeMode.dark
+                    ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                    : null,
+                onTap: () => Navigator.of(context).pop(ThemeMode.dark),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected != null && selected != widget.themeMode) {
+      widget.onThemeModeChanged(selected);
+    }
+  }
+
+  Widget _profileTab(String label, int index) {
+    final selected = _tabIndex == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _tabIndex = index),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: selected
+                    ? const Color(0xFF2B66D9)
+                    : const Color(0xFF8C95A5),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              height: 3,
+              width: 44,
+              decoration: BoxDecoration(
+                color: selected ? const Color(0xFF2B66D9) : Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Account Tab settings
+  Widget _accountTab() {
+    final me = context.watch<MeController>();
+    final username = me.username ?? uiT('loading');
+    final email = me.email ?? uiT('loading');
+    return Column(
+      children: [
+        _profileSectionCard(
+          context: context,
+          title: uiT('personal_info'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                uiT('username'),
+                style: const TextStyle(color: Color(0xFF5A6575)),
+              ),
+              const SizedBox(height: 8),
+              _profileTextField(
+                  context, me.loading ? uiT('loading') : username),
+              const SizedBox(height: 14),
+              Text(
+                uiT('email_cannot_change'),
+                style: const TextStyle(color: Color(0xFF5A6575)),
+              ),
+              const SizedBox(height: 8),
+              _profileTextField(context, me.loading ? uiT('loading') : email),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _profileSectionCard(
+          context: context,
+          title: uiT('security'),
+          child: Column(
+            children: [
+              _profileRowItem(
+                icon: Icons.logout_rounded,
+                color: const Color(0xFF2C7CFF),
+                title: uiT('logout'),
+                subtitle: uiT('logout_desc'),
+                onTap: widget.onLogout,
+              ),
+              const Divider(height: 24, color: Color(0xFFE6E8EF)),
+              _profileRowItem(
+                icon: Icons.lock_reset_rounded,
+                color: const Color(0xFF2C7CFF),
+                title: uiT('reset_password'),
+                subtitle: uiT('reset_password_desc'),
+                onTap: () {
+                  setState(() {
+                    _showResetPassword = !_showResetPassword;
+                    _changePasswordError = null;
+                    _changePasswordSuccess = null;
+                  });
+                },
+              ),
+              if (_showResetPassword) ...[
+                const SizedBox(height: 14),
+                _buildResetPasswordForm(),
+              ],
+              const Divider(height: 24, color: Color(0xFFE6E8EF)),
+              _profileRowItem(
+                icon: Icons.delete_forever_rounded,
+                color: const Color(0xFFE04A4A),
+                title: uiT('delete_account'),
+                subtitle: uiT('delete_account_desc'),
+                onTap: _confirmDeleteAccount,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _profileRowItem({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, color: color),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Color(0xFF7C8594)),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A93A3)),
+        ],
+      ),
+    );
+  }
+
+  Widget _profileSectionCard({
+    required BuildContext context,
+    required String title,
+    required Widget child,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _profileTextField(BuildContext context, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: 250,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Text(
+        value,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResetPasswordForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          controller: _oldPasswordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: uiT('current_password'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _newPasswordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: uiT('new_password'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _confirmPasswordController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: uiT('confirm_new_password'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+          ),
+        ),
+        if (_changePasswordError != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _changePasswordError!,
+            style: const TextStyle(color: Color(0xFFD73A49)),
+          ),
+        ],
+        if (_changePasswordSuccess != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _changePasswordSuccess!,
+            style: const TextStyle(color: Color(0xFF2E7D32)),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            OutlinedButton(
+              onPressed: _changingPassword
+                  ? null
+                  : () {
+                      setState(() {
+                        _showResetPassword = false;
+                        _changePasswordError = null;
+                        _changePasswordSuccess = null;
+                      });
+                    },
+              child: Text(uiT('cancel')),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ElevatedButton(
+                onPressed: _changingPassword ? null : _submitChangePassword,
+                child: _changingPassword
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(uiT('change_password')),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _submitChangePassword() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      setState(() => _changePasswordError = uiT('not_authenticated'));
+      return;
+    }
+    if (_newPasswordController.text != _confirmPasswordController.text) {
+      setState(() => _changePasswordError = uiT('password_mismatch'));
+      return;
+    }
+
+    setState(() {
+      _changingPassword = true;
+      _changePasswordError = null;
+      _changePasswordSuccess = null;
+    });
+
+    try {
+      await _repository.changePassword(
+        token: token,
+        currentPassword: _oldPasswordController.text,
+        newPassword: _newPasswordController.text,
+      );
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _changePasswordSuccess = uiT('password_updated');
+        _oldPasswordController.clear();
+        _newPasswordController.clear();
+        _confirmPasswordController.clear();
+        _showResetPassword = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiT('password_updated'))),
+      );
+    } on ApiException catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _changePasswordError = exc.message);
+    } catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _changePasswordError = exc.toString());
+    } finally {
+      if (mounted) {
+        setState(() => _changingPassword = false);
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    if (_deletingAccount) {
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(uiT('delete_account_title')),
+          content: Text(uiT('delete_account_message')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(uiT('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE04A4A),
+              ),
+              child: Text(uiT('confirm_delete'),style: const TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await _deleteAccount();
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final token = widget.token;
+    if (token == null || token.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(uiT('not_authenticated'))),
+      );
+      return;
+    }
+
+    setState(() => _deletingAccount = true);
+    try {
+      await _repository.deleteAccount(token);
+      if (!mounted) {
+        return;
+      }
+      widget.onLogout();
+    } on ApiException catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(exc.message)),
+      );
+    } catch (exc) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(exc.toString())),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _deletingAccount = false);
+      }
+    }
+  }
+
+  // Gernal Tab settings
+  Widget _generalTab() {
+    final me = context.watch<MeController>();
+    final targetLabel = me.languageLabel(me.targetLanguage) ?? uiT('loading');
+    final nativeLabel = me.languageLabel(me.nativeLanguage) ?? uiT('loading');
+
+    void openLanguageSelection() {
+      _openLanguageSelection(me);
+    }
+
+    return Column(
+      children: [
+        _settingsRow(
+          label: uiT('you_are_studying'),
+          value: targetLabel,
+          onTap: openLanguageSelection,
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
+        ),
+        _settingsRow(
+          label: uiT('main_language'),
+          value: nativeLabel,
+          onTap: openLanguageSelection,
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
+        ),
+        _settingsRow(
+          label: uiT('language_level'),
+          value: uiT('level_a1'),
+          onTap: widget.onOpenLearnTab,
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
+        ),
+        _settingsRow(
+          label: uiT('voice_speed'),
+          value: _voiceSpeedLabel(me.voiceSpeed),
+          onTap: () {
+            _showSpeedPicker(context, me);
+          },
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
+        ),
+        _settingsRow(
+          label: uiT('theme_mode'),
+          value: _themeModeLabel(widget.themeMode),
+          onTap: _openThemeModePicker,
+          trailing:
+              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
+        ),
+        _settingsToggleRow(
+          label: uiT('hide_feedback'),
+          value: me.hideFeedback,
+          onChanged: me.setHideFeedback,
+        ),
+        _settingsToggleRow(
+          label: uiT('tutorial'),
+          value: me.tutorial,
+          onChanged: me.setTutorial,
+        ),
+        const SizedBox(height: 14),
+        _settingsRow(
+          label: uiT('support'),
+          trailing:
+              const Icon(Icons.open_in_new_rounded, color: Color(0xFF9AA3B2)),
+        ),
+      ],
+    );
+  }
+
+  Widget _settingsRow(
+      {required String label,
+      String? value,
+      VoidCallback? onTap,
+      Widget? trailing}) {
+    final row = Container(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom:
+              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontSize: 15,
+              ),
+            ),
+          ),
+          if (value != null) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ],
+          if (trailing != null) ...[
+            const SizedBox(width: 8),
+            trailing,
+          ],
+        ],
+      ),
+    );
+
+    if (onTap == null) {
+      return row;
+    }
+    return InkWell(onTap: onTap, child: row);
+  }
+
+  Widget _settingsToggleRow({
+    required String label,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom:
+              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
+                fontSize: 15,
+              ),
+            ),
+          ),
+          Switch(
+            value: value,
+            activeTrackColor: const Color(0xFF1F4EA8),
+            activeThumbColor: Colors.white,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showSpeedPicker(BuildContext context, MeController me) {
+    final current = me.voiceSpeed;
+
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (_) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: ['slow', 'normal', 'fast'].map((e) {
+            final selected = current == e;
+            return ListTile(
+              title: Text(_voiceSpeedLabel(e)),
+              trailing: selected
+                  ? const Icon(Icons.check, color: Color(0xFF2F66EE))
+                  : null,
+              onTap: () {
+                me.setVoiceSpeed(e);
+                Navigator.pop(context);
+              },
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+}
