@@ -17,7 +17,7 @@ Lingora/
 ## 1) Run PostgreSQL
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d
+docker compose up -d
 ```
 
 PostgreSQL config:
