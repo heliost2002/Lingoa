@@ -10,6 +10,7 @@ import 'package:lingora_frontend/presentation/screens/tabs/conversation/conversa
 import 'package:lingora_frontend/presentation/screens/tabs/general/general_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/learn/learn_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/revised/revised_tab_page.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -105,7 +106,7 @@ class TopicAllScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         itemCount: items.length,
         separatorBuilder: (_, __) =>
-          Divider(height: 28, color: cs.outlineVariant),
+            Divider(height: 28, color: cs.outlineVariant),
         itemBuilder: (context, index) {
           final item = items[index];
           return InkWell(
@@ -270,8 +271,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       final translatedPrompt = _stripHtml(
         data['translated_prompt']?.toString().trim() ?? '',
       );
-      final translatedPromptPhonetic =
-          _stripHtml(data['translated_prompt_phonetic']?.toString().trim() ?? '');
+      final translatedPromptPhonetic = _stripHtml(
+          data['translated_prompt_phonetic']?.toString().trim() ?? '');
       final reply = _stripHtml(data['reply']?.toString() ?? '');
       final replyPhonetic =
           _stripHtml(data['reply_phonetic']?.toString().trim() ?? '');
@@ -455,12 +456,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
-    final isMobilePlatform =
-        defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS;
+    final isMobilePlatform = defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS;
     final isMobileUi = !kIsWeb && isMobilePlatform;
-    final alignment =
-        isMobileUi ? Alignment.center : (isUser ? Alignment.centerRight : Alignment.centerLeft);
+    final alignment = isMobileUi
+        ? Alignment.center
+        : (isUser ? Alignment.centerRight : Alignment.centerLeft);
     final name = isUser ? widget.userName : widget.speaker;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -501,7 +502,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               children: [
                 Text(
                   entry.content,
-                  style: TextStyle(color: isUser ? const Color(0xFF1E2A3A) : const Color(0xFF6C7480)),
+                  style: TextStyle(
+                      color: isUser
+                          ? const Color(0xFF1E2A3A)
+                          : const Color(0xFF6C7480)),
                 ),
                 if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -590,8 +594,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     Color? background,
     Color? iconColor,
   }) {
-    final color =
-        background ?? (filled ? const Color(0xFF2F66EE) : const Color(0xFFE6EAF0));
+    final color = background ??
+        (filled ? const Color(0xFF2F66EE) : const Color(0xFFE6EAF0));
     final resolvedIconColor =
         iconColor ?? (filled ? Colors.white : const Color(0xFF2F66EE));
     return Container(
@@ -665,12 +669,14 @@ class _HomeScreenState extends State<HomeScreen> {
                               onOpenLearnTab: () =>
                                   setState(() => _selectedNav = 2),
                               onNativeLanguageChanged:
-                                widget.onNativeLanguageChanged,
-                                themeMode: widget.themeMode,
-                                onThemeModeChanged: widget.onThemeModeChanged,
+                                  widget.onNativeLanguageChanged,
+                              themeMode: widget.themeMode,
+                              onThemeModeChanged: widget.onThemeModeChanged,
                             )
                           : ConversationTabPage(
                               nativeLanguage: widget.nativeLanguage,
+                              targetLanguage:
+                                  _meController.targetLanguage ?? 'en',
                               onLessonSelected: (title) {
                                 setState(() => _currentLessonTitle = title);
                               },
@@ -698,9 +704,3 @@ class _ChatEntry {
   final String content;
   final String? phonetic;
 }
-
-
-
-
-
-

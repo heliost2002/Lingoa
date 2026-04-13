@@ -32,7 +32,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   int _tabIndex = 0;
   bool _didLoadMe = false;
 
-  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+  String uiT(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   @override
   void didChangeDependencies() {
@@ -66,8 +66,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               children: [
                 Row(
                   children: [
-                    _profileTab(t('general'), 0),
-                    _profileTab(t('account'), 1),
+                    _profileTab(uiT('general'), 0),
+                    _profileTab(uiT('account'), 1),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -103,23 +103,23 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   String _themeModeLabel(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.light:
-        return t('theme_light');
+        return uiT('theme_light');
       case ThemeMode.dark:
-        return t('theme_dark');
+        return uiT('theme_dark');
       case ThemeMode.system:
-        return t('theme_system');
+        return uiT('theme_system');
     }
   }
 
   String _voiceSpeedLabel(String speed) {
     switch (speed) {
       case 'slow':
-        return t('voice_slow');
+        return uiT('voice_slow');
       case 'fast':
-        return t('voice_fast');
+        return uiT('voice_fast');
       case 'normal':
       default:
-        return t('voice_normal');
+        return uiT('voice_normal');
     }
   }
 
@@ -134,21 +134,21 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                title: Text(t('theme_system')),
+                title: Text(uiT('theme_system')),
                 trailing: current == ThemeMode.system
                     ? const Icon(Icons.check, color: Color(0xFF2F66EE))
                     : null,
                 onTap: () => Navigator.of(context).pop(ThemeMode.system),
               ),
               ListTile(
-                title: Text(t('theme_light')),
+                title: Text(uiT('theme_light')),
                 trailing: current == ThemeMode.light
                     ? const Icon(Icons.check, color: Color(0xFF2F66EE))
                     : null,
                 onTap: () => Navigator.of(context).pop(ThemeMode.light),
               ),
               ListTile(
-                title: Text(t('theme_dark')),
+                title: Text(uiT('theme_dark')),
                 trailing: current == ThemeMode.dark
                     ? const Icon(Icons.check, color: Color(0xFF2F66EE))
                     : null,
@@ -199,51 +199,51 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   // Account Tab settings
   Widget _accountTab() {
     final me = context.watch<MeController>();
-    final username = me.username ?? t('loading');
-    final email = me.email ?? t('loading');
+    final username = me.username ?? uiT('loading');
+    final email = me.email ?? uiT('loading');
     return Column(
       children: [
         _profileSectionCard(
           context: context,
-          title: t('personal_info'),
+          title: uiT('personal_info'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                t('username'),
+                uiT('username'),
                 style: const TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(context, me.loading ? t('loading') : username),
+              _profileTextField(context, me.loading ? uiT('loading') : username),
               const SizedBox(height: 14),
               Text(
-                t('email_cannot_change'),
+                uiT('email_cannot_change'),
                 style: const TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
-              _profileTextField(context, me.loading ? t('loading') : email),
+              _profileTextField(context, me.loading ? uiT('loading') : email),
             ],
           ),
         ),
         const SizedBox(height: 16),
         _profileSectionCard(
           context: context,
-          title: t('security'),
+          title: uiT('security'),
           child: Column(
             children: [
               _profileRowItem(
                 icon: Icons.logout_rounded,
                 color: const Color(0xFF2C7CFF),
-                title: t('logout'),
-                subtitle: t('logout_desc'),
+                title: uiT('logout'),
+                subtitle: uiT('logout_desc'),
                 onTap: widget.onLogout,
               ),
               const Divider(height: 24, color: Color(0xFFE6E8EF)),
               _profileRowItem(
                 icon: Icons.lock_reset_rounded,
                 color: const Color(0xFF2C7CFF),
-                title: t('reset_password'),
-                subtitle: t('reset_password_desc'),
+                title: uiT('reset_password'),
+                subtitle: uiT('reset_password_desc'),
                 onTap: () => {
                   // TODO: implement password reset
                 },
@@ -252,8 +252,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               _profileRowItem(
                 icon: Icons.delete_forever_rounded,
                 color: const Color(0xFFE04A4A),
-                title: t('delete_account'),
-                subtitle: t('delete_account_desc'),
+                title: uiT('delete_account'),
+                subtitle: uiT('delete_account_desc'),
                 onTap: () => {
                   // TODO: implement account deletion
                 },
@@ -372,8 +372,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   // Gernal Tab settings
   Widget _generalTab() {
     final me = context.watch<MeController>();
-    final targetLabel = me.languageLabel(me.targetLanguage) ?? t('loading');
-    final nativeLabel = me.languageLabel(me.nativeLanguage) ?? t('loading');
+    final targetLabel = me.languageLabel(me.targetLanguage) ?? uiT('loading');
+    final nativeLabel = me.languageLabel(me.nativeLanguage) ?? uiT('loading');
 
     void openLanguageSelection() {
       _openLanguageSelection(me);
@@ -382,28 +382,28 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     return Column(
       children: [
         _settingsRow(
-          label: t('you_are_studying'),
+          label: uiT('you_are_studying'),
           value: targetLabel,
           onTap: openLanguageSelection,
           trailing:
               const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: t('main_language'),
+          label: uiT('main_language'),
           value: nativeLabel,
           onTap: openLanguageSelection,
           trailing:
               const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: t('language_level'),
-          value: t('level_a1'),
+          label: uiT('language_level'),
+          value: uiT('level_a1'),
           onTap: widget.onOpenLearnTab,
           trailing:
               const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: t('voice_speed'),
+          label: uiT('voice_speed'),
           value: _voiceSpeedLabel(me.voiceSpeed),
           onTap: () {
             _showSpeedPicker(context, me);
@@ -412,25 +412,25 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: t('theme_mode'),
+          label: uiT('theme_mode'),
           value: _themeModeLabel(widget.themeMode),
           onTap: _openThemeModePicker,
           trailing:
               const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsToggleRow(
-          label: t('hide_feedback'),
+          label: uiT('hide_feedback'),
           value: me.hideFeedback,
           onChanged: me.setHideFeedback,
         ),
         _settingsToggleRow(
-          label: t('tutorial'),
+          label: uiT('tutorial'),
           value: me.tutorial,
           onChanged: me.setTutorial,
         ),
         const SizedBox(height: 14),
         _settingsRow(
-          label: t('support'),
+          label: uiT('support'),
           trailing:
               const Icon(Icons.open_in_new_rounded, color: Color(0xFF9AA3B2)),
         ),
