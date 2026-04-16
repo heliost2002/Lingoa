@@ -113,10 +113,18 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     );
 
     if (selectedNative != null && mounted) {
-      await context
-          .read<MeController>()
-          .ensureLoaded(widget.token, force: true);
+      await AppStrings.ensureLanguageLoaded(selectedNative);
+      if (!mounted) {
+        return;
+      }
       widget.onNativeLanguageChanged(selectedNative);
+      try {
+        await context
+            .read<MeController>()
+            .ensureLoaded(widget.token, force: true);
+      } catch (_) {
+        // Keep current UI language switched even if profile refresh fails.
+      }
     }
   }
 
@@ -551,7 +559,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE04A4A),
               ),
-              child: Text(uiT('confirm_delete'),style: const TextStyle(color: Colors.white)),
+              child: Text(uiT('confirm_delete'),
+                  style: const TextStyle(color: Colors.white)),
             ),
           ],
         );

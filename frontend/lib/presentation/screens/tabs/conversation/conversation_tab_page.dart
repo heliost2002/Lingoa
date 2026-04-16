@@ -202,7 +202,7 @@ const List<String> _shoppingTopicKeys = [
 const List<_TopicGroupData> _topicGroups = [
   _TopicGroupData(
     sectionTitleKey: 'conv_section_technology',
-    imageAsset: 'assets/images/technology.png',
+    imageAsset: 'assets/images/technology.jpg',
     topicKeys: _technologyTopicKeys,
   ),
   _TopicGroupData(
@@ -217,17 +217,17 @@ const List<_TopicGroupData> _topicGroups = [
   ),
   _TopicGroupData(
     sectionTitleKey: 'conv_section_health',
-    imageAsset: 'assets/images/health_fitness.png',
+    imageAsset: 'assets/images/health_fitness.jpg',
     topicKeys: _healthTopicKeys,
   ),
   _TopicGroupData(
     sectionTitleKey: 'conv_section_finance',
-    imageAsset: 'assets/images/money_finance.png',
+    imageAsset: 'assets/images/money_finance.jpg',
     topicKeys: _financeTopicKeys,
   ),
   _TopicGroupData(
     sectionTitleKey: 'conv_section_relationships',
-    imageAsset: 'assets/images/relationships.png',
+    imageAsset: 'assets/images/relationships.jpg',
     topicKeys: _relationshipTopicKeys,
   ),
   _TopicGroupData(
@@ -242,22 +242,22 @@ const List<_TopicGroupData> _topicGroups = [
   ),
   _TopicGroupData(
     sectionTitleKey: 'conv_section_work',
-    imageAsset: 'assets/images/work_office.png',
+    imageAsset: 'assets/images/work_office.jpg',
     topicKeys: _workTopicKeys,
   ),
   _TopicGroupData(
     sectionTitleKey: 'conv_section_food',
-    imageAsset: 'assets/images/food_dining.png',
+    imageAsset: 'assets/images/food_dining.jpg',
     topicKeys: _foodTopicKeys,
   ),
   _TopicGroupData(
     sectionTitleKey: 'conv_section_shopping',
-    imageAsset: 'assets/images/shopping.png',
+    imageAsset: 'assets/images/shopping.jpg',
     topicKeys: _shoppingTopicKeys,
   ),
 ];
 
-const String _defaultTopicImage = 'assets/images/technology.png';
+const String _defaultTopicImage = 'assets/images/technology.jpg';
 
 class ConversationTabPage extends StatefulWidget {
   const ConversationTabPage({
