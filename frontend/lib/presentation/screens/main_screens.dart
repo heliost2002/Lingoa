@@ -1,5 +1,8 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
@@ -185,6 +188,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   bool _sending = false;
   String? _selectionMode;
   bool _toolLoading = false;
+  bool _vocabMode = false;
+
+  final FlutterTts _flutterTts = FlutterTts();
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  bool _isListening = false;
+  bool _speechAvailable = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -201,15 +210,67 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   String _tLang(String key) => AppStrings.of(widget.targetLanguage, key);
   String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
 
+  static const _ttsLangMap = {
+    'en': 'en-US',
+    'ja': 'ja-JP',
+    'ko': 'ko-KR',
+    'zh-Hant': 'zh-TW',
+    'fr': 'fr-FR',
+    'de': 'de-DE',
+    'es': 'es-ES',
+  };
+
   @override
   void initState() {
     super.initState();
+    _initTts();
+    _initSpeech();
+  }
+
+  Future<void> _initTts() async {
+    await _flutterTts.setSpeechRate(0.45);
+    await _flutterTts.setVolume(1.0);
+  }
+
+  Future<void> _initSpeech() async {
+    _speechAvailable = await _speech.initialize();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _speak(String text) async {
+    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+    await _flutterTts.setLanguage(lang);
+    await _flutterTts.speak(text);
+  }
+
+  Future<void> _toggleListening() async {
+    if (_isListening) {
+      await _speech.stop();
+      setState(() => _isListening = false);
+      return;
+    }
+    if (!_speechAvailable) return;
+
+    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+    setState(() => _isListening = true);
+    await _speech.listen(
+      localeId: lang,
+      onResult: (result) {
+        if (result.finalResult && result.recognizedWords.isNotEmpty) {
+          _inputController.text = result.recognizedWords;
+          setState(() => _isListening = false);
+          _sendMessage();
+        }
+      },
+    );
   }
 
   @override
   void dispose() {
     _inputController.dispose();
     _scrollController.dispose();
+    _flutterTts.stop();
+    _speech.stop();
     super.dispose();
   }
 
@@ -546,6 +607,24 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: _tNative('mic_button'),
+                    onPressed: _sending ? null : _toggleListening,
+                    icon: Icon(
+                      _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                      size: 20,
+                      color: _isListening ? cs.error : cs.onSurfaceVariant,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: _tNative('vocab_button'),
+                    onPressed: _sending ? null : () => setState(() => _vocabMode = !_vocabMode),
+                    icon: Icon(
+                      Icons.translate_rounded,
+                      size: 20,
+                      color: _vocabMode ? cs.primary : cs.onSurfaceVariant,
+                    ),
+                  ),
+                  IconButton(
                     tooltip: _tNative('grammar_button'),
                     onPressed: _sending ? null : _toggleGrammarMode,
                     icon: Icon(
@@ -570,6 +649,31 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ],
               ),
             ),
+            if (_isListening)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: cs.errorContainer,
+                child: Row(
+                  children: [
+                    Icon(Icons.mic_rounded, size: 16, color: cs.onErrorContainer),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _tNative('listening'),
+                        style: TextStyle(
+                          color: cs.onErrorContainer,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _toggleListening,
+                      child: Text(_tNative('exit_selection_mode')),
+                    ),
+                  ],
+                ),
+              ),
             if (_selectionMode == 'grammar')
               Container(
                 width: double.infinity,
@@ -744,7 +848,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTappableText(entry.content, textColor),
+                  if (_vocabMode)
+                    _buildTappableText(entry.content, textColor)
+                  else
+                    Text(
+                      entry.content,
+                      style: TextStyle(color: textColor, height: 1.35),
+                    ),
                   if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
@@ -757,28 +867,41 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     ),
                   ],
                   const SizedBox(height: 8),
-                  GestureDetector(
-                    onTap: entry.isTranslating ? null : () => _translateMessage(entry),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.g_translate_rounded,
-                          size: 14,
-                          color: cs.primary,
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => _speak(entry.content),
+                        child: Icon(
+                          Icons.volume_up_rounded,
+                          size: 18,
+                          color: cs.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          entry.isTranslating
-                              ? _tNative('translating')
-                              : _tNative('translate_sentence'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: cs.primary,
-                          ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: entry.isTranslating ? null : () => _translateMessage(entry),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.g_translate_rounded,
+                              size: 14,
+                              color: cs.primary,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              entry.isTranslating
+                                  ? _tNative('translating')
+                                  : _tNative('translate_sentence'),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: cs.primary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                   if (entry.translatedContent != null) ...[
                     const SizedBox(height: 6),
@@ -961,16 +1084,35 @@ class _DictionarySheet extends StatefulWidget {
 }
 
 class _DictionarySheetState extends State<_DictionarySheet> {
+  final FlutterTts _tts = FlutterTts();
   bool _loading = true;
   String _translation = '';
   String _pos = '';
   List<Map<String, String>> _examples = [];
   String? _error;
 
+  static const _ttsLangMap = {
+    'en': 'en-US', 'ja': 'ja-JP', 'ko': 'ko-KR',
+    'zh-Hant': 'zh-TW', 'fr': 'fr-FR', 'de': 'de-DE', 'es': 'es-ES',
+  };
+
+  Future<void> _speak(String text) async {
+    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+    await _tts.setLanguage(lang);
+    await _tts.setSpeechRate(0.45);
+    await _tts.speak(text);
+  }
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _tts.stop();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -1073,13 +1215,24 @@ class _DictionarySheetState extends State<_DictionarySheet> {
             ],
           ),
           const Divider(height: 20),
-          Text(
-            widget.word,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: cs.onSurface,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.word,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              IconButton(
+                onPressed: () => _speak(widget.word),
+                icon: Icon(Icons.volume_up_rounded, size: 22, color: cs.primary),
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
           ),
           if (_pos.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -1123,21 +1276,37 @@ class _DictionarySheetState extends State<_DictionarySheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    ex['sentence'] ?? '',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: cs.primary,
-                      height: 1.4,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () => _speak(ex['sentence'] ?? ''),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 2, right: 6),
+                          child: Icon(Icons.volume_up_rounded, size: 16, color: cs.primary),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          ex['sentence'] ?? '',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: cs.primary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    ex['translation'] ?? '',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: cs.onSurfaceVariant,
-                      height: 1.4,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 22),
+                    child: Text(
+                      ex['translation'] ?? '',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurfaceVariant,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
