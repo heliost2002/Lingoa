@@ -196,45 +196,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     return cleaned.trim();
   }
 
-  String _introTitle() {
-    switch (widget.targetLanguage) {
-      case 'ja':
-        return '近所でのあいさつ';
-      case 'ko':
-        return '이웃에서 인사하기';
-      case 'zh-Hant':
-        return '在鄰里打招呼';
-      case 'fr':
-        return 'Se saluer dans le quartier';
-      case 'de':
-        return 'Willkommen in der Nachbarschaft';
-      case 'es':
-        return 'Bienvenido al vecindario';
-      case 'en':
-      default:
-        return 'Welcome to the neighborhood';
-    }
-  }
-
-  String _introBody() {
-    switch (widget.targetLanguage) {
-      case 'ja':
-        return '日本語で自分の名前をどう伝えるか、そして相手の名前をどう聞くかを練習しましょう。';
-      case 'ko':
-        return '한국어로 자기 이름을 어떻게 말하고, 상대 이름을 어떻게 물어보는지 연습해 보세요.';
-      case 'zh-Hant':
-        return '練習如何用目標語言介紹自己的名字，以及如何詢問對方的名字。';
-      case 'fr':
-        return 'Entrainez-vous a dire votre nom et a demander le nom de quelqu’un dans votre langue cible.';
-      case 'de':
-        return 'Wie sage ich meinen Namen auf Deutsch? Und wie frage ich nach dem Namen von jemandem?';
-      case 'es':
-        return 'Practica como decir tu nombre y como preguntar el nombre de otra persona en tu idioma objetivo.';
-      case 'en':
-      default:
-        return 'Practice saying your name and asking someone else’s name in your target language.';
-    }
-  }
+  String _tLang(String key) => AppStrings.of(widget.targetLanguage, key);
+  String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   @override
   void initState() {
@@ -256,8 +219,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Reset conversation?'),
-          content: const Text('This will clear all messages in this chat.'),
+          title: Text(_tNative('reset_conversation_title')),
+          content: Text(_tNative('reset_conversation_message')),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
@@ -395,7 +358,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Reset conversation',
+                    tooltip: _tNative('reset_conversation'),
                     onPressed: _confirmResetConversation,
                     icon: Icon(
                       Icons.autorenew_rounded,
@@ -432,7 +395,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _introTitle(),
+                            _tLang('conv_intro_title'),
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: cs.onSurface,
@@ -440,7 +403,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            _introBody(),
+                            _tLang('conv_intro_body'),
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         ],
@@ -567,7 +530,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             Icon(Icons.bolt_rounded, size: 14, color: cs.primary),
             const SizedBox(width: 6),
             Text(
-              'AI is typing...',
+              _tNative('ai_typing'),
               style: TextStyle(
                 color: cs.onSurfaceVariant,
                 fontSize: 12,
@@ -585,34 +548,13 @@ class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
   late final MeController _meController;
   int _selectedNav = 0;
-  static const List<String> _speakerPool = [
-    'Leo',
-    'Anna',
-    'Felix',
-    'Sophie',
-    'Max',
-    'Lena',
-    'Jonas',
-    'Mia',
-    'Noah',
-    'Emma',
-    'Lea',
-    'Ryan',
-    'Clara',
-    'Ben',
-    'Olivia',
-  ];
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   String _speakerForTitle(String item) {
     final hash = item.runes.fold<int>(0, (sum, c) => sum + c);
-    return _speakerPool[hash % _speakerPool.length];
+    return TopicAllScreen._speakerPool[hash % TopicAllScreen._speakerPool.length];
   }
-
-  final _oldPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
 
   @override
   void initState() {
@@ -632,9 +574,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _meController.dispose();
-    _oldPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -697,9 +636,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void updateState(VoidCallback updater) {
-    setState(updater);
-  }
 }
 
 class _ChatEntry {

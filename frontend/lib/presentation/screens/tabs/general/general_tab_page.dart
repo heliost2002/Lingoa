@@ -617,7 +617,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     }
   }
 
-  // Gernal Tab settings
+  // General Tab settings
   Widget _generalTab() {
     final me = context.watch<MeController>();
     final targetLabel = me.languageLabel(me.targetLanguage) ?? uiT('loading');

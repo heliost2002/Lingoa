@@ -54,7 +54,7 @@ class HomeBottomNavigation extends StatelessWidget {
                           0 => currentLessonTitle ?? translate('current_lesson'),
                           1 => academicTabTitle ?? translate('tab_academic'),
                           2 => learnTabTitle ?? translate('tab_learn'),
-                          _ => 'no title',
+                          _ => '',
                         },
                         style: const TextStyle(
                           color: Colors.white,

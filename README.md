@@ -60,3 +60,35 @@ Frontend UI in `frontend/lib/main.dart` was implemented to match the provided sc
 - Vocadaily card
 - lesson intro section
 - bottom CTA + tab bar
+
+## CI/CD (GitHub Actions)
+
+This repository now includes:
+- `.github/workflows/ci.yml`:
+  - backend dependency install + syntax/import smoke checks
+  - frontend `flutter analyze` + web release build
+  - docker compose config validation (`dev` and `prod`)
+- `.github/workflows/cd.yml`:
+  - deploy backend to EC2 via SSH
+  - build frontend web release
+  - upload and deploy static files to Nginx web root
+
+### Required GitHub Secrets
+
+Set these in **Settings -> Secrets and variables -> Actions -> Secrets**:
+- `EC2_HOST`: EC2 public IP or domain
+- `EC2_USER`: SSH user (for example `ubuntu`)
+- `EC2_SSH_KEY`: private key content (PEM)
+- `EC2_PORT`: SSH port (`22`)
+
+### Optional GitHub Variables
+
+Set these in **Settings -> Secrets and variables -> Actions -> Variables**:
+- `APP_DIR`: project path on EC2 (default `/home/ubuntu/Lingora`)
+- `WEB_ROOT`: Nginx static root (default `/var/www/lingora-web`)
+- `API_BASE_URL`: frontend API endpoint for build-time define (default `https://lingoalearn.com`)
+
+### Branch Trigger
+
+- CI runs on push/PR
+- CD runs on push to `main` and manual run (`workflow_dispatch`)
