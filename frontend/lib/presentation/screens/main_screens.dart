@@ -1192,6 +1192,7 @@ class _DictionarySheetState extends State<_DictionarySheet> {
   String _pos = '';
   List<Map<String, String>> _examples = [];
   String? _error;
+  bool _saved = false;
 
   static const _ttsLangMap = {
     'en': 'en-US', 'ja': 'ja-JP', 'ko': 'ko-KR',
@@ -1204,6 +1205,23 @@ class _DictionarySheetState extends State<_DictionarySheet> {
     await _tts.setSpeechRate(0.5);
     await _tts.setPitch(1.0);
     await _tts.speak(text);
+  }
+
+  Future<void> _saveWord() async {
+    if (_saved) return;
+    try {
+      await widget.repository.saveWord(
+        word: widget.word,
+        translation: _translation,
+        partOfSpeech: _pos,
+        exampleSentence: _examples.isNotEmpty ? _examples[0]['sentence'] : null,
+        exampleTranslation: _examples.isNotEmpty ? _examples[0]['translation'] : null,
+        targetLanguage: widget.targetLanguage,
+        nativeLanguage: widget.nativeLanguage,
+        token: widget.token,
+      );
+      if (mounted) setState(() => _saved = true);
+    } catch (_) {}
   }
 
   @override
@@ -1329,6 +1347,15 @@ class _DictionarySheetState extends State<_DictionarySheet> {
                     color: cs.onSurface,
                   ),
                 ),
+              ),
+              IconButton(
+                onPressed: _saved ? null : _saveWord,
+                icon: Icon(
+                  _saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+                  size: 22,
+                  color: _saved ? cs.primary : cs.onSurfaceVariant,
+                ),
+                visualDensity: VisualDensity.compact,
               ),
               IconButton(
                 onPressed: () => _speak(widget.word),

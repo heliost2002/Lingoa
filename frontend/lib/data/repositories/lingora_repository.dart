@@ -20,6 +20,7 @@ class LingoraRepository {
   static final _grammarUrl = '$kApiBaseUrl/api/v1/grammar';
   static final _translateSentenceUrl = '$kApiBaseUrl/api/v1/translate-sentence';
   static final _suggestUrl = '$kApiBaseUrl/api/v1/suggest';
+  static final _vocabularyUrl = '$kApiBaseUrl/api/v1/vocabulary';
 
   Future<Map<String, dynamic>> getMyProfile(String token) async {
     final response = await http.get(
@@ -155,6 +156,57 @@ class LingoraRepository {
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Suggestions failed');
+  }
+
+  Future<Map<String, dynamic>> saveWord({
+    required String word,
+    required String translation,
+    required String partOfSpeech,
+    String? exampleSentence,
+    String? exampleTranslation,
+    required String targetLanguage,
+    required String nativeLanguage,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse(_vocabularyUrl),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'word': word,
+        'translation': translation,
+        'part_of_speech': partOfSpeech,
+        'example_sentence': exampleSentence,
+        'example_translation': exampleTranslation,
+        'target_language': targetLanguage,
+        'native_language': nativeLanguage,
+      }),
+    );
+    return _expectSuccess(response, fallbackMessage: 'Failed to save word');
+  }
+
+  Future<List<dynamic>> getSavedWords({String? token}) async {
+    final response = await http.get(
+      Uri.parse(_vocabularyUrl),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    final body = response.body.trim();
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (body.isEmpty) return [];
+      final decoded = jsonDecode(body);
+      if (decoded is List) return decoded;
+      return [];
+    }
+    throw ApiException('Failed to load vocabulary', statusCode: response.statusCode);
+  }
+
+  Future<void> deleteWord({required int id, String? token}) async {
+    final response = await http.delete(
+      Uri.parse('$_vocabularyUrl/$id'),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('Failed to delete word', statusCode: response.statusCode);
+    }
   }
 
   Future<Map<String, dynamic>> translateSentence({

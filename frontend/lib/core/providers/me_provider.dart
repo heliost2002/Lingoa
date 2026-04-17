@@ -25,6 +25,7 @@ class MeController extends ChangeNotifier {
   bool get hideFeedback => _hideFeedback;
   bool get tutorial => _tutorial;
   String get voiceSpeed => _voiceSpeed;
+  String? get token => _token;
   String? get username => _username;
   String? get email => _email;
   String? get nativeLanguage => _nativeLanguage;
