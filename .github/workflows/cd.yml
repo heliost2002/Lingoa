@@ -24,36 +24,67 @@ jobs:
           port: ${{ secrets.EC2_PORT || '22' }}
           script: |
             set -euo pipefail
+            echo "=== CD backend deploy start ==="
             APP_DIR="${{ vars.APP_DIR }}"
             if [ -z "$APP_DIR" ]; then
               APP_DIR="/home/ubuntu/Lingora"
             fi
 
             cd "$APP_DIR"
+            echo "Working dir: $(pwd)"
+            ls -la
             git fetch --all --prune
             git checkout main
             git reset --hard origin/main
 
-            if docker compose version >/dev/null 2>&1; then
-              DC="docker compose"
-            elif docker-compose version >/dev/null 2>&1; then
-              DC="docker-compose"
-            else
-              echo "Docker Compose not found"
+            if [ ! -f ".env" ]; then
+              echo "ERROR: $APP_DIR/.env is missing"
               exit 1
             fi
 
-            $DC -f docker-compose.prod.yml up -d --build backend db ollama
+            if docker info >/dev/null 2>&1; then
+              DOCKER_PREFIX=""
+            elif sudo docker info >/dev/null 2>&1; then
+              DOCKER_PREFIX="sudo "
+            else
+              echo "Docker daemon is not reachable for this user."
+              exit 1
+            fi
 
-            for i in $(seq 1 15); do
+            if ${DOCKER_PREFIX}docker compose version >/dev/null 2>&1; then
+              COMPOSE_CMD="${DOCKER_PREFIX}docker compose"
+            elif ${DOCKER_PREFIX}docker-compose version >/dev/null 2>&1; then
+              COMPOSE_CMD="${DOCKER_PREFIX}docker-compose"
+            else
+              echo "Docker Compose command not found"
+              exit 1
+            fi
+
+            echo "Using compose command: $COMPOSE_CMD"
+            $COMPOSE_CMD -f docker-compose.prod.yml config >/dev/null
+            $COMPOSE_CMD -f docker-compose.prod.yml up -d --build backend db ollama
+            $COMPOSE_CMD -f docker-compose.prod.yml ps
+
+            HEALTH_OK=0
+            for i in $(seq 1 40); do
               if curl -fsS http://127.0.0.1:8000/health >/dev/null; then
                 echo "Backend is healthy."
+                HEALTH_OK=1
                 break
               fi
-              echo "Waiting backend health... ($i/15)"
-              sleep 4
+              echo "Waiting backend health... ($i/40)"
+              sleep 5
             done
+
+            if [ "$HEALTH_OK" -ne 1 ]; then
+              echo "Backend did not become healthy in time."
+              $COMPOSE_CMD -f docker-compose.prod.yml logs --tail 200 backend || true
+              exit 1
+            fi
+
             curl -fsS http://127.0.0.1:8000/health
+            echo
+            echo "=== CD backend deploy complete ==="
 
   build-frontend:
     name: Build Frontend (Web Release)
@@ -140,4 +171,3 @@ jobs:
 
             sudo nginx -t
             sudo systemctl reload nginx
-
