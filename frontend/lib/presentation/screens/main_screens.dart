@@ -859,12 +859,33 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     );
   }
 
+  static const _compoundPrefixes = {
+    'in', 'on', 'at', 'to', 'of', 'by', 'up', 'an', 'am', 'im', 'um',
+    'the', 'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einem', 'einen',
+    'le', 'la', 'les', 'un', 'une', 'el', 'los', 'las', 'del',
+    'no', 'の', 'を', 'に', 'は', 'が', 'で', 'と', 'も', 'へ',
+  };
+
   List<String> _splitWords(String text) {
-    final cjkPattern = RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF]');
+    final cjkPattern = RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]');
     if (cjkPattern.hasMatch(text)) {
       return text.split('').where((c) => c.trim().isNotEmpty).toList();
     }
-    return text.split(RegExp(r'(?<=\s)|(?=\s)')).where((s) => s.isNotEmpty).toList();
+    final koreanPattern = RegExp(r'[\uAC00-\uD7AF]');
+    if (koreanPattern.hasMatch(text)) {
+      return text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    }
+    final raw = text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final result = <String>[];
+    for (var i = 0; i < raw.length; i++) {
+      if (_compoundPrefixes.contains(raw[i].toLowerCase()) && i + 1 < raw.length) {
+        result.add('${raw[i]} ${raw[i + 1]}');
+        i++;
+      } else {
+        result.add(raw[i]);
+      }
+    }
+    return result;
   }
 
   Widget _buildTappableText(String text, Color textColor) {

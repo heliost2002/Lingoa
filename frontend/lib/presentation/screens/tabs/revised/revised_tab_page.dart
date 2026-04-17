@@ -55,6 +55,36 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
     } catch (_) {}
   }
 
+  void _showDeleteMenu(BuildContext ctx, int id) {
+    showModalBottomSheet(
+      context: ctx,
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            leading: Icon(Icons.delete_rounded, color: Theme.of(c).colorScheme.error),
+            title: Text(t('confirm_delete')),
+            onTap: () {
+              Navigator.of(c).pop();
+              _deleteWord(id);
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showDeleteContextMenu(BuildContext ctx, Offset position, int id) async {
+    final result = await showMenu<String>(
+      context: ctx,
+      position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, position.dy),
+      items: [
+        PopupMenuItem(value: 'delete', child: Text(t('confirm_delete'))),
+      ],
+    );
+    if (result == 'delete') _deleteWord(id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -146,7 +176,10 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
                       child: Icon(Icons.delete_rounded, color: cs.onErrorContainer),
                     ),
                     onDismissed: (_) => _deleteWord(w['id'] as int),
-                    child: Container(
+                    child: GestureDetector(
+                      onLongPress: () => _showDeleteMenu(context, w['id'] as int),
+                      onSecondaryTapUp: (details) => _showDeleteContextMenu(context, details.globalPosition, w['id'] as int),
+                      child: Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
@@ -194,6 +227,7 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
                           Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
                         ],
                       ),
+                    ),
                     ),
                   );
                 }),
