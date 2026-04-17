@@ -116,10 +116,27 @@ class VocabRequest(BaseModel):
     target_language: str | None = None
 
 
+class VocabExample(BaseModel):
+    sentence: str
+    translation: str
+
+
 class VocabResponse(BaseModel):
     original: str
     translation: str
     part_of_speech: str
+    examples: list[VocabExample] = []
+
+
+class TranslateSentenceRequest(BaseModel):
+    text: str
+    native_language: str | None = None
+    target_language: str | None = None
+
+
+class TranslateSentenceResponse(BaseModel):
+    original: str
+    translation: str
 
 
 class GrammarRequest(BaseModel):
@@ -332,7 +349,11 @@ async def chat(
 
 
 _VOCAB_PARSE_RE = re.compile(
-    r"TRANSLATION:\s*(.+?)\s*\|\s*POS:\s*(.+)", re.IGNORECASE
+    r"TRANSLATION:\s*(.+?)\s*\|\s*POS:\s*(.+?)(?:\s*\|\s*EX1:|$)",
+    re.IGNORECASE,
+)
+_VOCAB_EX_RE = re.compile(
+    r"EX\d+:\s*(.+?)\s*///\s*(.+?)(?:\s*\||$)", re.IGNORECASE
 )
 
 
@@ -360,9 +381,12 @@ async def vocab_lookup(
             "role": "system",
             "content": (
                 f"You are a bilingual dictionary. The user provides a word or phrase in {target_label}. "
-                f"Translate it into {native_label} and identify its part of speech. "
+                f"Translate it into {native_label}, identify its part of speech, "
+                "and give 2 example sentences with translations.\n"
                 "Reply in exactly this format on one line:\n"
-                "TRANSLATION: <translation> | POS: <part of speech>\n"
+                "TRANSLATION: <translation> | POS: <part of speech> | "
+                "EX1: <example sentence> /// <translation> | "
+                "EX2: <example sentence> /// <translation>\n"
                 "Part of speech must be one of: noun, noun phrase, verb, verb phrase, "
                 "adjective, adjective phrase, adverb, adverb phrase, preposition, "
                 "conjunction, interjection, pronoun, particle, other.\n"
@@ -371,7 +395,7 @@ async def vocab_lookup(
         },
         {"role": "user", "content": text},
     ]
-    raw = await _ollama_chat(messages, max_tokens=128)
+    raw = await _ollama_chat(messages, max_tokens=256)
 
     m = _VOCAB_PARSE_RE.search(raw)
     if m:
@@ -381,7 +405,58 @@ async def vocab_lookup(
         translation = _strip_wrapping(raw)
         pos = "unknown"
 
-    return VocabResponse(original=text, translation=translation, part_of_speech=pos)
+    examples: list[VocabExample] = []
+    for ex_match in _VOCAB_EX_RE.finditer(raw):
+        examples.append(
+            VocabExample(
+                sentence=ex_match.group(1).strip(),
+                translation=ex_match.group(2).strip(),
+            )
+        )
+
+    return VocabResponse(
+        original=text,
+        translation=translation,
+        part_of_speech=pos,
+        examples=examples[:2],
+    )
+
+
+@router.post("/translate-sentence", response_model=TranslateSentenceResponse)
+async def translate_sentence(
+    payload: TranslateSentenceRequest,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> TranslateSentenceResponse:
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is empty")
+
+    user = SqlUserRepository(db).get_by_username(current_user)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    target = _normalize_lang(user.target_language or payload.target_language, "en")
+    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    native_label = _LANG_LABELS.get(native, native)
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a translation engine. "
+                f"Translate the text into {native_label}. "
+                "Return only the translated text. No explanations. "
+                "Do not wrap the output in parentheses or brackets."
+            ),
+        },
+        {"role": "user", "content": text},
+    ]
+    translated = await _ollama_chat(messages, max_tokens=256)
+
+    return TranslateSentenceResponse(
+        original=text, translation=_strip_wrapping(translated)
+    )
 
 
 @router.post("/grammar", response_model=GrammarResponse)

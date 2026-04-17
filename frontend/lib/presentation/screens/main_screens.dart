@@ -315,12 +315,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     }
   }
 
-  void _toggleVocabMode() {
-    setState(() {
-      _selectionMode = _selectionMode == 'vocab' ? null : 'vocab';
-    });
-  }
-
   void _toggleGrammarMode() {
     setState(() {
       _selectionMode = _selectionMode == 'grammar' ? null : 'grammar';
@@ -328,91 +322,26 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   void _onMessageTapped(_ChatEntry entry) {
-    if (_selectionMode == 'vocab') {
-      _showVocabSheet(entry.content);
-    } else if (_selectionMode == 'grammar') {
+    if (_selectionMode == 'grammar') {
       _showGrammarSheet(entry.content);
     }
   }
 
-  void _showVocabSheet(String initialText) {
-    final editController = TextEditingController(text: initialText);
-    final cs = Theme.of(context).colorScheme;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(ctx).viewInsets.bottom,
-            left: 20,
-            right: 20,
-            top: 20,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _tNative('vocab_input_title'),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: editController,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: _tNative('vocab_input_hint'),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _toolLoading
-                      ? null
-                      : () => _lookupVocab(editController.text.trim(), ctx),
-                  child: Text(
-                    _toolLoading
-                        ? _tNative('translating')
-                        : _tNative('submit'),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
-        ),
-      ),
-    ).then((_) => editController.dispose());
-  }
-
-  Future<void> _lookupVocab(String text, BuildContext sheetContext) async {
-    if (text.isEmpty) return;
-    setState(() => _toolLoading = true);
+  Future<void> _translateMessage(_ChatEntry entry) async {
+    if (entry.isTranslating || entry.translatedContent != null) return;
+    setState(() => entry.isTranslating = true);
 
     try {
-      final data = await _repository.translateVocab(
-        text: text,
+      final data = await _repository.translateSentence(
+        text: entry.content,
         nativeLanguage: widget.nativeLanguage,
         targetLanguage: widget.targetLanguage,
         token: widget.token,
       );
-      if (mounted && sheetContext.mounted) {
-        Navigator.of(sheetContext).pop();
-        _showVocabResult(
-          original: data['original']?.toString() ?? text,
-          translation: data['translation']?.toString() ?? '',
-          partOfSpeech: data['part_of_speech']?.toString() ?? '',
-        );
+      if (mounted) {
+        setState(() {
+          entry.translatedContent = data['translation']?.toString() ?? '';
+        });
       }
     } on ApiException catch (e) {
       if (mounted) {
@@ -421,56 +350,23 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() { _toolLoading = false; _selectionMode = null; });
+      if (mounted) setState(() => entry.isTranslating = false);
     }
   }
 
-  void _showVocabResult({
-    required String original,
-    required String translation,
-    required String partOfSpeech,
-  }) {
-    final cs = Theme.of(context).colorScheme;
+  Future<void> _lookupWord(String word) async {
+    if (word.trim().isEmpty) return;
+
     showModalBottomSheet(
       context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _tNative('vocab_result_title'),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: cs.onSurface,
-              ),
-            ),
-            const Divider(),
-            Text(
-              original,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: cs.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              translation,
-              style: TextStyle(fontSize: 16, color: cs.primary),
-            ),
-            const SizedBox(height: 8),
-            Chip(
-              label: Text(partOfSpeech),
-              labelStyle: TextStyle(color: cs.onSecondaryContainer),
-              backgroundColor: cs.secondaryContainer,
-              side: BorderSide.none,
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+      isScrollControlled: true,
+      builder: (ctx) => _DictionarySheet(
+        word: word.trim(),
+        repository: _repository,
+        nativeLanguage: widget.nativeLanguage,
+        targetLanguage: widget.targetLanguage,
+        token: widget.token,
+        tNative: _tNative,
       ),
     );
   }
@@ -650,17 +546,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     ),
                   ),
                   IconButton(
-                    tooltip: _tNative('vocab_button'),
-                    onPressed: _sending ? null : _toggleVocabMode,
-                    icon: Icon(
-                      Icons.translate_rounded,
-                      size: 20,
-                      color: _selectionMode == 'vocab'
-                          ? cs.primary
-                          : cs.onSurfaceVariant,
-                    ),
-                  ),
-                  IconButton(
                     tooltip: _tNative('grammar_button'),
                     onPressed: _sending ? null : _toggleGrammarMode,
                     icon: Icon(
@@ -685,7 +570,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ],
               ),
             ),
-            if (_selectionMode != null)
+            if (_selectionMode == 'grammar')
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -694,9 +579,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        _selectionMode == 'vocab'
-                            ? _tNative('vocab_mode_hint')
-                            : _tNative('grammar_mode_hint'),
+                        _tNative('grammar_mode_hint'),
                         style: TextStyle(
                           color: cs.onPrimaryContainer,
                           fontSize: 13,
@@ -770,11 +653,45 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     );
   }
 
+  List<String> _splitWords(String text) {
+    final cjkPattern = RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF]');
+    if (cjkPattern.hasMatch(text)) {
+      return text.split('').where((c) => c.trim().isNotEmpty).toList();
+    }
+    return text.split(RegExp(r'(?<=\s)|(?=\s)')).where((s) => s.isNotEmpty).toList();
+  }
+
+  Widget _buildTappableText(String text, Color textColor) {
+    final words = _splitWords(text);
+    return Wrap(
+      children: words.map((word) {
+        final trimmed = word.trim();
+        if (trimmed.isEmpty) {
+          return Text(' ', style: TextStyle(color: textColor, height: 1.35));
+        }
+        return GestureDetector(
+          onTap: () => _lookupWord(trimmed),
+          child: Text(
+            word,
+            style: TextStyle(
+              color: textColor,
+              height: 1.35,
+              decoration: TextDecoration.underline,
+              decorationColor: textColor.withValues(alpha: 0.3),
+              decorationStyle: TextDecorationStyle.dotted,
+            ),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
     final alignment = isUser ? Alignment.centerRight : Alignment.centerLeft;
     final name = isUser ? widget.userName : widget.speaker;
     final cs = Theme.of(context).colorScheme;
+    final textColor = isUser ? cs.onPrimaryContainer : cs.onSurface;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -800,7 +717,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         Align(
           alignment: alignment,
           child: GestureDetector(
-            onTap: _selectionMode != null ? () => _onMessageTapped(entry) : null,
+            onTap: _selectionMode == 'grammar' ? () => _onMessageTapped(entry) : null,
             child: Container(
               margin: EdgeInsets.only(
                 top: 6,
@@ -818,22 +735,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   bottomRight: Radius.circular(isUser ? 4 : 16),
                 ),
                 border: Border.all(
-                  color: _selectionMode != null
+                  color: _selectionMode == 'grammar'
                       ? cs.primary.withValues(alpha: 0.5)
                       : cs.outlineVariant.withValues(alpha: 0.45),
-                  width: _selectionMode != null ? 1.5 : 1.0,
+                  width: _selectionMode == 'grammar' ? 1.5 : 1.0,
                 ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    entry.content,
-                    style: TextStyle(
-                      color: isUser ? cs.onPrimaryContainer : cs.onSurface,
-                      height: 1.35,
-                    ),
-                  ),
+                  _buildTappableText(entry.content, textColor),
                   if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
@@ -842,6 +753,49 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         fontSize: 12,
                         color: cs.onSurfaceVariant,
                         fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: entry.isTranslating ? null : () => _translateMessage(entry),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.g_translate_rounded,
+                          size: 14,
+                          color: cs.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          entry.isTranslating
+                              ? _tNative('translating')
+                              : _tNative('translate_sentence'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: cs.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (entry.translatedContent != null) ...[
+                    const SizedBox(height: 6),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: cs.surface.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        entry.translatedContent!,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: cs.onSurfaceVariant,
+                          height: 1.4,
+                        ),
                       ),
                     ),
                   ],
@@ -985,10 +939,224 @@ class _HomeScreenState extends State<HomeScreen> {
 
 }
 
+class _DictionarySheet extends StatefulWidget {
+  const _DictionarySheet({
+    required this.word,
+    required this.repository,
+    required this.nativeLanguage,
+    required this.targetLanguage,
+    required this.token,
+    required this.tNative,
+  });
+
+  final String word;
+  final LingoraRepository repository;
+  final String nativeLanguage;
+  final String targetLanguage;
+  final String? token;
+  final String Function(String) tNative;
+
+  @override
+  State<_DictionarySheet> createState() => _DictionarySheetState();
+}
+
+class _DictionarySheetState extends State<_DictionarySheet> {
+  bool _loading = true;
+  String _translation = '';
+  String _pos = '';
+  List<Map<String, String>> _examples = [];
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final data = await widget.repository.translateVocab(
+        text: widget.word,
+        nativeLanguage: widget.nativeLanguage,
+        targetLanguage: widget.targetLanguage,
+        token: widget.token,
+      );
+      if (!mounted) return;
+      final rawExamples = data['examples'] as List<dynamic>? ?? [];
+      setState(() {
+        _translation = data['translation']?.toString() ?? '';
+        _pos = data['part_of_speech']?.toString() ?? '';
+        _examples = rawExamples
+            .map((e) => {
+                  'sentence': (e['sentence'] ?? '').toString(),
+                  'translation': (e['translation'] ?? '').toString(),
+                })
+            .toList();
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (mounted) setState(() { _error = e.message; _loading = false; });
+    } catch (e) {
+      if (mounted) setState(() { _error = '$e'; _loading = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final t = widget.tNative;
+
+    if (_loading) {
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.word,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+              ),
+            ),
+            const SizedBox(height: 20),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 20),
+          ],
+        ),
+      );
+    }
+
+    if (_error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Error: $_error', style: TextStyle(color: cs.error)),
+            const SizedBox(height: 16),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: cs.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Icon(Icons.menu_book_rounded, size: 20, color: cs.primary),
+              const SizedBox(width: 8),
+              Text(
+                t('dictionary'),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface,
+                ),
+              ),
+            ],
+          ),
+          const Divider(height: 20),
+          Text(
+            widget.word,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: cs.onSurface,
+            ),
+          ),
+          if (_pos.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Chip(
+              label: Text(_pos),
+              labelStyle: TextStyle(fontSize: 12, color: cs.onSecondaryContainer),
+              backgroundColor: cs.secondaryContainer,
+              side: BorderSide.none,
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            t('definition'),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurface,
+              decoration: TextDecoration.underline,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            _translation,
+            style: TextStyle(fontSize: 15, color: cs.onSurface),
+          ),
+          if (_examples.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text(
+              t('examples'),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: cs.onSurface,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ..._examples.map((ex) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ex['sentence'] ?? '',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: cs.primary,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    ex['translation'] ?? '',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: cs.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            )),
+          ],
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
 class _ChatEntry {
   _ChatEntry({required this.role, required this.content, this.phonetic});
 
   final String role;
   final String content;
   final String? phonetic;
+  String? translatedContent;
+  bool isTranslating = false;
 }
