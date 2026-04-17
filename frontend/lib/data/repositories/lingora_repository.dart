@@ -16,6 +16,8 @@ class LingoraRepository {
   static final _authBaseUrl = '$kApiBaseUrl/api/v1/auth';
   static final _languageUrl = '$kApiBaseUrl/api/v1/auth/language';
   static final _chatUrl = '$kApiBaseUrl/api/v1/chat';
+  static final _vocabUrl = '$kApiBaseUrl/api/v1/vocab';
+  static final _grammarUrl = '$kApiBaseUrl/api/v1/grammar';
 
   Future<Map<String, dynamic>> getMyProfile(String token) async {
     final response = await http.get(
@@ -97,6 +99,42 @@ class LingoraRepository {
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Chat failed');
+  }
+
+  Future<Map<String, dynamic>> translateVocab({
+    required String text,
+    required String nativeLanguage,
+    required String targetLanguage,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse(_vocabUrl),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'text': text,
+        'native_language': nativeLanguage,
+        'target_language': targetLanguage,
+      }),
+    );
+    return _expectSuccess(response, fallbackMessage: 'Vocabulary lookup failed');
+  }
+
+  Future<Map<String, dynamic>> analyzeGrammar({
+    required String text,
+    required String nativeLanguage,
+    required String targetLanguage,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse(_grammarUrl),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'text': text,
+        'native_language': nativeLanguage,
+        'target_language': targetLanguage,
+      }),
+    );
+    return _expectSuccess(response, fallbackMessage: 'Grammar analysis failed');
   }
 
   Future<void> changePassword({

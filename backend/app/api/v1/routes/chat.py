@@ -110,6 +110,29 @@ class ChatResponse(BaseModel):
     reply_phonetic: str
 
 
+class VocabRequest(BaseModel):
+    text: str
+    native_language: str | None = None
+    target_language: str | None = None
+
+
+class VocabResponse(BaseModel):
+    original: str
+    translation: str
+    part_of_speech: str
+
+
+class GrammarRequest(BaseModel):
+    text: str
+    native_language: str | None = None
+    target_language: str | None = None
+
+
+class GrammarResponse(BaseModel):
+    original: str
+    analysis: str
+
+
 async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) -> str:
     base_url = settings.llm_base_url.rstrip("/")
     url = f"{base_url}/api/chat"
@@ -306,3 +329,96 @@ async def chat(
         reply=_strip_wrapping(tutor_reply),
         reply_phonetic=_strip_wrapping(reply_phonetic),
     )
+
+
+_VOCAB_PARSE_RE = re.compile(
+    r"TRANSLATION:\s*(.+?)\s*\|\s*POS:\s*(.+)", re.IGNORECASE
+)
+
+
+@router.post("/vocab", response_model=VocabResponse)
+async def vocab_lookup(
+    payload: VocabRequest,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> VocabResponse:
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is empty")
+
+    user = SqlUserRepository(db).get_by_username(current_user)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    target = _normalize_lang(user.target_language or payload.target_language, "en")
+    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target_label = _LANG_LABELS.get(target, target)
+    native_label = _LANG_LABELS.get(native, native)
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                f"You are a bilingual dictionary. The user provides a word or phrase in {target_label}. "
+                f"Translate it into {native_label} and identify its part of speech. "
+                "Reply in exactly this format on one line:\n"
+                "TRANSLATION: <translation> | POS: <part of speech>\n"
+                "Part of speech must be one of: noun, noun phrase, verb, verb phrase, "
+                "adjective, adjective phrase, adverb, adverb phrase, preposition, "
+                "conjunction, interjection, pronoun, particle, other.\n"
+                "Do not add any other text."
+            ),
+        },
+        {"role": "user", "content": text},
+    ]
+    raw = await _ollama_chat(messages, max_tokens=128)
+
+    m = _VOCAB_PARSE_RE.search(raw)
+    if m:
+        translation = m.group(1).strip()
+        pos = m.group(2).strip()
+    else:
+        translation = _strip_wrapping(raw)
+        pos = "unknown"
+
+    return VocabResponse(original=text, translation=translation, part_of_speech=pos)
+
+
+@router.post("/grammar", response_model=GrammarResponse)
+async def grammar_analysis(
+    payload: GrammarRequest,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> GrammarResponse:
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text is empty")
+
+    user = SqlUserRepository(db).get_by_username(current_user)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    target = _normalize_lang(user.target_language or payload.target_language, "en")
+    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target_label = _LANG_LABELS.get(target, target)
+    native_label = _LANG_LABELS.get(native, native)
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                f"You are a language grammar tutor. The student speaks {native_label} "
+                f"and is learning {target_label}. "
+                f"Analyze the grammar structure of the following {target_label} sentence. "
+                f"Explain in {native_label}. Include:\n"
+                "- Sentence structure (e.g., Subject + Verb + Object)\n"
+                "- Key grammar points (tense, particles, conjugation, etc.)\n"
+                "- Word-by-word breakdown if helpful\n"
+                "Keep the explanation clear and concise (under 200 words)."
+            ),
+        },
+        {"role": "user", "content": text},
+    ]
+    analysis = await _ollama_chat(messages, max_tokens=512)
+
+    return GrammarResponse(original=text, analysis=_strip_wrapping(analysis))
