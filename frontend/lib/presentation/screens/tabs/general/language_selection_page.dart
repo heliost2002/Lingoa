@@ -2,6 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
+class LanguageSelectionResult {
+  const LanguageSelectionResult({
+    required this.nativeLanguage,
+    required this.targetLanguage,
+  });
+
+  final String nativeLanguage;
+  final String targetLanguage;
+}
+
 class LanguageSelectionPage extends StatefulWidget {
   const LanguageSelectionPage({
     super.key,
@@ -93,7 +103,12 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
         targetLanguage: _target!,
       );
       if (mounted) {
-        Navigator.of(context).pop(_native);
+        Navigator.of(context).pop(
+          LanguageSelectionResult(
+            nativeLanguage: _native!,
+            targetLanguage: _target!,
+          ),
+        );
       }
     } on ApiException catch (exc) {
       setState(() => _error = exc.message);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/core/providers/me_provider.dart';
 
 class AcademicTabPage extends StatefulWidget {
   const AcademicTabPage({super.key, required this.nativeLanguage});
@@ -55,7 +57,8 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
                 Icons.chevron_right_rounded,
                 color: cs.onSurfaceVariant,
               ),
-              onTap: () {},
+              onTap: () =>
+                  context.read<MeController>().setAcademicTabTitle(t(key)),
             ),
           ),
           const SizedBox(height: 80),

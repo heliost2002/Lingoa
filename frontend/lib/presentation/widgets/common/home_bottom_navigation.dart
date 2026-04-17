@@ -7,17 +7,20 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.onTap,
     required this.translate,
     required this.currentLessonTitle,
+    required this.academicTabTitle,
+    required this.learnTabTitle,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final String Function(String key) translate;
   final String? currentLessonTitle;
+  final String? academicTabTitle;
+  final String? learnTabTitle;
 
   @override
   Widget build(BuildContext context) {
-    final learnMode = currentIndex == 2 || currentIndex == 3;
-    final isGeneralTab = currentIndex == 4;
+    final isNotCourseTab = currentIndex == 4||currentIndex == 3;
     final cs = Theme.of(context).colorScheme;
 
     return Container(
@@ -30,7 +33,7 @@ class HomeBottomNavigation extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!isGeneralTab)
+            if (!isNotCourseTab)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: Container(
@@ -39,38 +42,27 @@ class HomeBottomNavigation extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
-                    gradient: LinearGradient(
-                      colors: learnMode
-                          ? const [Color(0xFFE04378), Color(0xFFBF004A)]
-                          : const [Color(0xFF3169EA), Color(0xFF1E50C5)],
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF3169EA), Color(0xFF1E50C5)],
                     ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        learnMode
-                            ? translate('continue_course')
-                            : translate('current_lesson'),
-                        style: TextStyle(
-                          color: learnMode
-                              ? const Color(0xFFFFD2E4)
-                              : const Color(0xFFBBCCFF),
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        learnMode
-                            ? translate('lesson_greetings')
-                            : (currentLessonTitle ??
-                                translate('talking_hometowns')),
+                        switch (currentIndex) {
+                          0 => currentLessonTitle ?? translate('current_lesson'),
+                          1 => academicTabTitle ?? translate('tab_academic'),
+                          2 => learnTabTitle ?? translate('tab_learn'),
+                          _ => 'no title',
+                        },
                         style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 20,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
+                      const Icon(Icons.play_arrow, color: Colors.white),
                     ],
                   ),
                 ),

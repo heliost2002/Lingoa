@@ -297,6 +297,20 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     });
   }
 
+  @override
+  void didUpdateWidget(covariant ConversationTabPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.targetLanguage != widget.targetLanguage &&
+        _selectedLessonKey != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _selectedLessonKey == null) {
+          return;
+        }
+        widget.onLessonSelected?.call(topicT(_selectedLessonKey!));
+      });
+    }
+  }
+
   void _selectLesson(String topicKey, {String? imagePath}) {
     setState(() {
       _selectedLessonKey = topicKey;

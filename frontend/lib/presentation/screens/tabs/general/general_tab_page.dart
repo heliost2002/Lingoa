@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
@@ -101,7 +103,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   }
 
   Future<void> _openLanguageSelection(MeController me) async {
-    final selectedNative = await Navigator.of(context).push<String>(
+    final selection = await Navigator.of(context).push<LanguageSelectionResult>(
       MaterialPageRoute(
         builder: (_) => LanguageSelectionPage(
           token: widget.token,
@@ -112,19 +114,25 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       ),
     );
 
-    if (selectedNative != null && mounted) {
-      await AppStrings.ensureLanguageLoaded(selectedNative);
+    if (selection != null && mounted) {
+      await AppStrings.ensureLanguageLoaded(selection.targetLanguage);
       if (!mounted) {
         return;
       }
-      widget.onNativeLanguageChanged(selectedNative);
-      try {
-        await context
-            .read<MeController>()
-            .ensureLoaded(widget.token, force: true);
-      } catch (_) {
-        // Keep current UI language switched even if profile refresh fails.
+      me.setTargetLanguage(selection.targetLanguage);
+      await AppStrings.ensureLanguageLoaded(selection.nativeLanguage);
+      if (!mounted) {
+        return;
       }
+      widget.onNativeLanguageChanged(selection.nativeLanguage);
+      unawaited(
+        context
+            .read<MeController>()
+            .ensureLoaded(widget.token, force: true)
+            .catchError((_) {
+          // Keep current UI language switched even if profile refresh fails.
+        }),
+      );
     }
   }
 

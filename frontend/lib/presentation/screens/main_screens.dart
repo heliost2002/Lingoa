@@ -585,7 +585,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
   late final MeController _meController;
   int _selectedNav = 0;
-  String? _currentLessonTitle;
   static const List<String> _speakerPool = [
     'Leo',
     'Anna',
@@ -623,6 +622,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.token != widget.token) {
+      _meController.ensureLoaded(widget.token, force: true);
+    }
+  }
+
+  @override
   void dispose() {
     _meController.dispose();
     _oldPasswordController.dispose();
@@ -633,62 +640,58 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    _meController.ensureLoaded(widget.token);
-
     return ChangeNotifierProvider<MeController>.value(
       value: _meController,
-      child: Scaffold(
-        body: SafeArea(
-          child: _selectedNav == 1
-              ? AcademicTabPage(nativeLanguage: widget.nativeLanguage)
-              : _selectedNav == 2
-                  ? LearnTabPage(nativeLanguage: widget.nativeLanguage)
-                  : _selectedNav == 3
-                      ? RevisedTabPage(nativeLanguage: widget.nativeLanguage)
-                      : _selectedNav == 4
-                          ? GeneralTabPage(
-                              token: widget.token,
-                              nativeLanguage: widget.nativeLanguage,
-                              onLogout: widget.onLogout,
-                              onOpenLearnTab: () =>
-                                  setState(() => _selectedNav = 2),
-                              onNativeLanguageChanged:
-                                  widget.onNativeLanguageChanged,
-                              themeMode: widget.themeMode,
-                              onThemeModeChanged: widget.onThemeModeChanged,
-                            )
-                          : ConversationTabPage(
-                              nativeLanguage: widget.nativeLanguage,
-                              targetLanguage:
-                                  _meController.targetLanguage ?? 'en',
-                              onLessonSelected: (title) {
-                                setState(() => _currentLessonTitle = title);
-                              },
-                              onOpenTopicChat: (title) {
-                                setState(() => _currentLessonTitle = title);
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => ConversationDetailScreen(
-                                      title: title,
-                                      speaker: _speakerForTitle(title),
-                                      placeholder: t('chat_placeholder'),
-                                      userName: _meController.username ??
-                                          t('loading'),
-                                      nativeLanguage: widget.nativeLanguage,
-                                      targetLanguage:
-                                          _meController.targetLanguage ?? 'en',
-                                      token: widget.token,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-        ),
-        bottomNavigationBar: HomeBottomNavigation(
-          currentIndex: _selectedNav,
-          onTap: (i) => setState(() => _selectedNav = i),
-          translate: t,
-          currentLessonTitle: _currentLessonTitle,
+      child: Consumer<MeController>(
+        builder: (context, me, _) => Scaffold(
+          body: SafeArea(
+            child: IndexedStack(
+              index: _selectedNav,
+              children: [
+                ConversationTabPage(
+                  nativeLanguage: widget.nativeLanguage,
+                  targetLanguage: me.targetLanguage ?? 'en',
+                  onLessonSelected: me.setCurrentLessonTitle,
+                  onOpenTopicChat: (title) {
+                    me.setCurrentLessonTitle(title);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ConversationDetailScreen(
+                          title: title,
+                          speaker: _speakerForTitle(title),
+                          placeholder: t('chat_placeholder'),
+                          userName: me.username ?? t('loading'),
+                          nativeLanguage: widget.nativeLanguage,
+                          targetLanguage: me.targetLanguage ?? 'en',
+                          token: widget.token,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                AcademicTabPage(nativeLanguage: widget.nativeLanguage),
+                LearnTabPage(nativeLanguage: widget.nativeLanguage),
+                RevisedTabPage(nativeLanguage: widget.nativeLanguage),
+                GeneralTabPage(
+                  token: widget.token,
+                  nativeLanguage: widget.nativeLanguage,
+                  onLogout: widget.onLogout,
+                  onOpenLearnTab: () => setState(() => _selectedNav = 2),
+                  onNativeLanguageChanged: widget.onNativeLanguageChanged,
+                  themeMode: widget.themeMode,
+                  onThemeModeChanged: widget.onThemeModeChanged,
+                ),
+              ],
+            ),
+          ),
+          bottomNavigationBar: HomeBottomNavigation(
+            currentIndex: _selectedNav,
+            onTap: (i) => setState(() => _selectedNav = i),
+            translate: t,
+            currentLessonTitle: me.currentLessonTitle,
+            academicTabTitle: me.academicTabTitle,
+            learnTabTitle: me.learnTabTitle,
+          ),
         ),
       ),
     );

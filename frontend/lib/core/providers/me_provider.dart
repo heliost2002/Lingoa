@@ -17,6 +17,9 @@ class MeController extends ChangeNotifier {
   String? _email;
   String? _nativeLanguage;
   String? _targetLanguage;
+  String? _currentLessonTitle;
+  String? _academicTabTitle;
+  String? _learnTabTitle;
 
   bool get loading => _loading;
   bool get hideFeedback => _hideFeedback;
@@ -26,6 +29,9 @@ class MeController extends ChangeNotifier {
   String? get email => _email;
   String? get nativeLanguage => _nativeLanguage;
   String? get targetLanguage => _targetLanguage;
+  String? get currentLessonTitle => _currentLessonTitle;
+  String? get academicTabTitle => _academicTabTitle;
+  String? get learnTabTitle => _learnTabTitle;
   String t(String key) => AppStrings.of(_nativeLanguage ?? 'en', key);
 
   String? languageLabel(String? code) {
@@ -78,6 +84,38 @@ class MeController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setCurrentLessonTitle(String? value) {
+    if (_currentLessonTitle == value) {
+      return;
+    }
+    _currentLessonTitle = value;
+    notifyListeners();
+  }
+
+  void setAcademicTabTitle(String? value) {
+    if (_academicTabTitle == value) {
+      return;
+    }
+    _academicTabTitle = value;
+    notifyListeners();
+  }
+
+  void setLearnTabTitle(String? value) {
+    if (_learnTabTitle == value) {
+      return;
+    }
+    _learnTabTitle = value;
+    notifyListeners();
+  }
+
+  void setTargetLanguage(String? value) {
+    if (_targetLanguage == value) {
+      return;
+    }
+    _targetLanguage = value;
+    notifyListeners();
+  }
+
   Future<void> ensureLoaded(String? token, {bool force = false}) async {
     if (token == null || token.isEmpty) {
       clear();
@@ -97,10 +135,26 @@ class MeController extends ChangeNotifier {
 
     try {
       final data = await _repository.getMyProfile(token);
-      _username = data['username']?.toString();
-      _email = data['email']?.toString();
-      _nativeLanguage = data['native_language']?.toString();
-      _targetLanguage = data['target_language']?.toString();
+      final nextUsername = data['username']?.toString();
+      final nextEmail = data['email']?.toString();
+      final nextNativeLanguage = data['native_language']?.toString();
+      final nextTargetLanguage = data['target_language']?.toString();
+
+      final preloadTasks = <Future<void>>[];
+      if (nextNativeLanguage != null && nextNativeLanguage.isNotEmpty) {
+        preloadTasks.add(AppStrings.ensureLanguageLoaded(nextNativeLanguage));
+      }
+      if (nextTargetLanguage != null && nextTargetLanguage.isNotEmpty) {
+        preloadTasks.add(AppStrings.ensureLanguageLoaded(nextTargetLanguage));
+      }
+      if (preloadTasks.isNotEmpty) {
+        await Future.wait(preloadTasks);
+      }
+
+      _username = nextUsername;
+      _email = nextEmail;
+      _nativeLanguage = nextNativeLanguage;
+      _targetLanguage = nextTargetLanguage;
       _hideFeedback = data['hide_feedback'] == true;
       _tutorial = data['tutorial'] == true;
       final rawVoiceSpeed = data['voice_speed']?.toString();
@@ -125,6 +179,9 @@ class MeController extends ChangeNotifier {
     _email = null;
     _nativeLanguage = null;
     _targetLanguage = null;
+    _currentLessonTitle = null;
+    _academicTabTitle = null;
+    _learnTabTitle = null;
     notifyListeners();
   }
 }
