@@ -75,6 +75,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Create dummy .env for validation
+        run: |
+          cat <<'DOTENV' > .env
+          DATABASE_URL=postgresql://x:x@localhost:5432/x
+          JWT_SECRET=ci-dummy
+          POSTGRES_USER=x
+          POSTGRES_PASSWORD=x
+          POSTGRES_DB=x
+          DOTENV
+
       - name: Validate dev compose
         run: docker compose -f docker-compose.dev.yml config > /dev/null
 
