@@ -247,11 +247,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   Future<void> _toggleSuggestions() async {
-    if (_showSuggestions) {
+    if (_showSuggestions && !_suggestionsLoading) {
       setState(() { _showSuggestions = false; _suggestions = []; });
       return;
     }
-    setState(() { _showSuggestions = true; _suggestionsLoading = true; });
+    if (_suggestionsLoading) return;
+    setState(() { _showSuggestions = true; _suggestionsLoading = true; _suggestions = []; });
 
     try {
       final history = _messages
@@ -271,13 +272,23 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() { _suggestionsLoading = false; _showSuggestions = false; });
+      if (mounted) {
+        setState(() {
+          _suggestionsLoading = false;
+          _showSuggestions = false;
+          _suggestions = [];
+        });
+      }
     }
   }
 
   void _useSuggestion(String text) {
+    setState(() {
+      _showSuggestions = false;
+      _suggestions = [];
+      _suggestionsLoading = false;
+    });
     _inputController.text = text;
-    setState(() { _showSuggestions = false; _suggestions = []; });
     _sendMessage();
   }
 
