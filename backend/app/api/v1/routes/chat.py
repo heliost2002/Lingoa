@@ -101,7 +101,7 @@ class ChatResponse(BaseModel):
     reply_phonetic: str
 
 
-async def _ollama_chat(messages: list[dict], max_tokens: int) -> str:
+async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) -> str:
     base_url = settings.llm_base_url.rstrip("/")
     url = f"{base_url}/api/chat"
     body = {
@@ -111,21 +111,26 @@ async def _ollama_chat(messages: list[dict], max_tokens: int) -> str:
         "options": {"num_predict": max_tokens},
     }
 
-    try:
-        async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
-            response = await client.post(url, json=body)
-            response.raise_for_status()
-            data = response.json()
-    except httpx.HTTPError as exc:
-        detail = str(exc)
-        if isinstance(exc, httpx.HTTPStatusError):
-            detail = exc.response.text or str(exc)
-        raise HTTPException(status_code=502, detail=f"LLM error: {detail}") from exc
+    last_exc: Exception | None = None
+    for attempt in range(1, retries + 1):
+        try:
+            async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+                response = await client.post(url, json=body)
+                response.raise_for_status()
+                data = response.json()
+        except httpx.HTTPError as exc:
+            detail = str(exc)
+            if isinstance(exc, httpx.HTTPStatusError):
+                detail = exc.response.text or str(exc)
+            last_exc = HTTPException(status_code=502, detail=f"LLM error: {detail}")
+            continue
 
-    content = data.get("message", {}).get("content") or data.get("response") or ""
-    if not content:
-        raise HTTPException(status_code=502, detail="Empty LLM response")
-    return content.strip()
+        content = data.get("message", {}).get("content") or data.get("response") or ""
+        if content.strip():
+            return content.strip()
+        last_exc = HTTPException(status_code=502, detail="Empty LLM response")
+
+    raise last_exc  # type: ignore[misc]
 
 
 async def _to_phonetic(text: str, target_lang: str, target_label: str) -> str:
