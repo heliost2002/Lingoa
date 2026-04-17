@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 
 class LearnTabPage extends StatefulWidget {
@@ -18,6 +20,10 @@ class _LearnTabPageState extends State<LearnTabPage> {
   bool _flexibleMode = true;
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  void _selectLessonTitle(String title) {
+    context.read<MeController>().setLearnTabTitle(title);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +95,7 @@ class _LearnTabPageState extends State<LearnTabPage> {
             title: t('lesson_greetings'),
             desc: t('lesson_greetings_desc'),
             active: true,
+            onTap: () => _selectLessonTitle(t('lesson_greetings')),
           ),
           Divider(height: 28, color: cs.outlineVariant),
           lessonItem(
@@ -97,6 +104,7 @@ class _LearnTabPageState extends State<LearnTabPage> {
             title: t('lesson_pronouns'),
             desc: t('lesson_pronouns_desc'),
             active: true,
+            onTap: () => _selectLessonTitle(t('lesson_pronouns')),
           ),
           Divider(height: 28, color: cs.outlineVariant),
           lessonItem(
@@ -105,6 +113,7 @@ class _LearnTabPageState extends State<LearnTabPage> {
             title: t('lesson_verbs'),
             desc: t('lesson_verbs_desc'),
             active: false,
+            onTap: () => _selectLessonTitle(t('lesson_verbs')),
           ),
         ],
       ),

@@ -2,6 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
+class LanguageSelectionResult {
+  const LanguageSelectionResult({
+    required this.nativeLanguage,
+    required this.targetLanguage,
+  });
+
+  final String nativeLanguage;
+  final String targetLanguage;
+}
+
 class LanguageSelectionPage extends StatefulWidget {
   const LanguageSelectionPage({
     super.key,
@@ -28,7 +38,9 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
   bool _saving = false;
   String? _error;
 
-  String t(String key) => AppStrings.of(widget.displayLanguage, key);
+  String get _activeDisplayLanguage => _native ?? widget.displayLanguage;
+
+  String t(String key) => AppStrings.of(_activeDisplayLanguage, key);
 
   static const List<String> _languageCodes = [
     'en',
@@ -91,7 +103,12 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
         targetLanguage: _target!,
       );
       if (mounted) {
-        Navigator.of(context).pop(_native);
+        Navigator.of(context).pop(
+          LanguageSelectionResult(
+            nativeLanguage: _native!,
+            targetLanguage: _target!,
+          ),
+        );
       }
     } on ApiException catch (exc) {
       setState(() => _error = exc.message);
@@ -157,7 +174,16 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
             const SizedBox(height: 8),
             RadioGroup<String>(
               groupValue: _native,
-              onChanged: (v) => setState(() => _native = v),
+              onChanged: (v) async {
+                if (v == null) {
+                  return;
+                }
+                await AppStrings.ensureLanguageLoaded(v);
+                if (!mounted) {
+                  return;
+                }
+                setState(() => _native = v);
+              },
               child: Column(
                 children: _languageCodes
                     .map(

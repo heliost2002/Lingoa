@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:lingora_frontend/presentation/screens/main_screens.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/theme_provider.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
 
 class LingoraApp extends StatelessWidget {
   const LingoraApp({super.key});
@@ -163,6 +164,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
           .timeout(const Duration(seconds: 12));
       if (mounted) {
         final native = data['native_language']?.toString() ?? 'en';
+        await AppStrings.ensureLanguageLoaded(native);
         widget.onLanguageReady(native);
         setState(() => _needsSetup = _forceSetup);
       }
@@ -189,7 +191,8 @@ class _OnboardingGateState extends State<OnboardingGate> {
     if (_needsSetup) {
       return LanguageSetupScreen(
         token: widget.token,
-        onCompleted: (lang) {
+        onCompleted: (lang) async {
+          await AppStrings.ensureLanguageLoaded(lang);
           widget.onLanguageReady(lang);
           setState(() {
             _needsSetup = false;
@@ -295,7 +298,8 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 26),
               Row(
                 children: [
-                  _authTab('Login', _isLogin, () => setState(() => _isLogin = true)),
+                  _authTab(
+                      'Login', _isLogin, () => setState(() => _isLogin = true)),
                   const SizedBox(width: 12),
                   _authTab('Register', !_isLogin,
                       () => setState(() => _isLogin = false)),
@@ -305,7 +309,8 @@ class _LoginScreenState extends State<LoginScreen> {
               _authField('Username', _usernameController),
               if (!_isLogin) ...[
                 const SizedBox(height: 14),
-                _authField('Email', _emailController, keyboard: TextInputType.emailAddress),
+                _authField('Email', _emailController,
+                    keyboard: TextInputType.emailAddress),
               ],
               const SizedBox(height: 14),
               _authField('Password', _passwordController, obscure: true),
@@ -482,66 +487,66 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Text(
-                  'I want to learn...',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              _buildLanguageGrid(
-                selected: _target,
-                onSelected: (v) => setState(() => _target = v),
-              ),
-              const SizedBox(height: 24),
-              Center(
-                child: Text(
-                  'My native language...',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildLanguageGrid(
-                selected: _native,
-                onSelected: (v) => setState(() => _native = v),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _error!,
-                  style: TextStyle(color: cs.error),
-                ),
-              ],
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _saving ? null : _submit,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: cs.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Text(
+                      'I want to learn...',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    _saving ? 'Saving...' : 'Confirm',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(height: 18),
+                  _buildLanguageGrid(
+                    selected: _target,
+                    onSelected: (v) => setState(() => _target = v),
+                  ),
+                  const SizedBox(height: 24),
+                  Center(
+                    child: Text(
+                      'My native language...',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
+                  const SizedBox(height: 16),
+                  _buildLanguageGrid(
+                    selected: _native,
+                    onSelected: (v) => setState(() => _native = v),
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      _error!,
+                      style: TextStyle(color: cs.error),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _saving ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: cs.primary,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        _saving ? 'Saving...' : 'Confirm',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -558,7 +563,11 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final horizontalPadding = width < 360 ? 10.0 : 14.0;
-        final tileHeight = width < 360 ? 64.0 : width < 440 ? 72.0 : 80.0;
+        final tileHeight = width < 360
+            ? 64.0
+            : width < 440
+                ? 72.0
+                : 80.0;
         final flagSize = width < 360 ? 44.0 : 54.0;
         final fontSize = width < 360 ? 14.0 : 16.0;
 
@@ -605,8 +614,9 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
                       width: flagSize,
                       height: flagSize,
                       decoration: BoxDecoration(
-                        color:
-                            Theme.of(context).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       alignment: Alignment.center,
@@ -636,4 +646,3 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
     );
   }
 }
-

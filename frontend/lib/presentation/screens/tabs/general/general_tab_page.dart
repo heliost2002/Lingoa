@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
@@ -101,7 +103,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   }
 
   Future<void> _openLanguageSelection(MeController me) async {
-    final selectedNative = await Navigator.of(context).push<String>(
+    final selection = await Navigator.of(context).push<LanguageSelectionResult>(
       MaterialPageRoute(
         builder: (_) => LanguageSelectionPage(
           token: widget.token,
@@ -112,11 +114,25 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       ),
     );
 
-    if (selectedNative != null && mounted) {
-      await context
-          .read<MeController>()
-          .ensureLoaded(widget.token, force: true);
-      widget.onNativeLanguageChanged(selectedNative);
+    if (selection != null && mounted) {
+      await AppStrings.ensureLanguageLoaded(selection.targetLanguage);
+      if (!mounted) {
+        return;
+      }
+      me.setTargetLanguage(selection.targetLanguage);
+      await AppStrings.ensureLanguageLoaded(selection.nativeLanguage);
+      if (!mounted) {
+        return;
+      }
+      widget.onNativeLanguageChanged(selection.nativeLanguage);
+      unawaited(
+        context
+            .read<MeController>()
+            .ensureLoaded(widget.token, force: true)
+            .catchError((_) {
+          // Keep current UI language switched even if profile refresh fails.
+        }),
+      );
     }
   }
 
@@ -551,7 +567,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFE04A4A),
               ),
-              child: Text(uiT('confirm_delete'),style: const TextStyle(color: Colors.white)),
+              child: Text(uiT('confirm_delete'),
+                  style: const TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -600,7 +617,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     }
   }
 
-  // Gernal Tab settings
+  // General Tab settings
   Widget _generalTab() {
     final me = context.watch<MeController>();
     final targetLabel = me.languageLabel(me.targetLanguage) ?? uiT('loading');
