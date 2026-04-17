@@ -60,6 +60,15 @@ _CASUAL_STYLE_HINTS = {
 }
 
 
+def _strip_wrapping(text: str) -> str:
+    t = text.strip()
+    if t.startswith("(") and t.endswith(")"):
+        t = t[1:-1].strip()
+    if t.startswith("（") and t.endswith("）"):
+        t = t[1:-1].strip()
+    return t
+
+
 def _normalize_lang(value: str | None, default_code: str = "en") -> str:
     if not value:
         return default_code
@@ -256,7 +265,8 @@ async def chat(
                 f"Translate the user's text into {target_label}. "
                 f"{style_hint} "
                 f"{script_hint} "
-                "Return only one translated line. No explanations."
+                "Return only one translated line. No explanations. "
+                "Do not wrap the output in parentheses or brackets."
             ),
         },
         {"role": "user", "content": payload.prompt},
@@ -276,6 +286,7 @@ async def chat(
         f"{style_hint} "
         f"{script_hint} "
         "Keep the reply short and natural (1-3 sentences). "
+        "Do not wrap the reply in parentheses or brackets. "
         "Do not use any other language."
     )
     messages.append({"role": "system", "content": tutor_prompt})
@@ -290,8 +301,8 @@ async def chat(
     reply_phonetic = await _to_phonetic(tutor_reply, target, target_label)
 
     return ChatResponse(
-        translated_prompt=translated_user_text,
-        translated_prompt_phonetic=translated_prompt_phonetic,
-        reply=tutor_reply,
-        reply_phonetic=reply_phonetic,
+        translated_prompt=_strip_wrapping(translated_user_text),
+        translated_prompt_phonetic=_strip_wrapping(translated_prompt_phonetic),
+        reply=_strip_wrapping(tutor_reply),
+        reply_phonetic=_strip_wrapping(reply_phonetic),
     )
