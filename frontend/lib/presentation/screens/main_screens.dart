@@ -227,7 +227,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   Future<void> _initTts() async {
-    await _flutterTts.setSpeechRate(0.45);
+    await _flutterTts.setSpeechRate(0.5);
+    await _flutterTts.setPitch(1.0);
     await _flutterTts.setVolume(1.0);
   }
 
@@ -1098,7 +1099,8 @@ class _DictionarySheetState extends State<_DictionarySheet> {
   Future<void> _speak(String text) async {
     final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
     await _tts.setLanguage(lang);
-    await _tts.setSpeechRate(0.45);
+    await _tts.setSpeechRate(0.5);
+    await _tts.setPitch(1.0);
     await _tts.speak(text);
   }
 
