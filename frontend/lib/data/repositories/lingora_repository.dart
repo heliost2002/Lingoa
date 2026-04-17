@@ -19,6 +19,7 @@ class LingoraRepository {
   static final _vocabUrl = '$kApiBaseUrl/api/v1/vocab';
   static final _grammarUrl = '$kApiBaseUrl/api/v1/grammar';
   static final _translateSentenceUrl = '$kApiBaseUrl/api/v1/translate-sentence';
+  static final _suggestUrl = '$kApiBaseUrl/api/v1/suggest';
 
   Future<Map<String, dynamic>> getMyProfile(String token) async {
     final response = await http.get(
@@ -136,6 +137,24 @@ class LingoraRepository {
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Grammar analysis failed');
+  }
+
+  Future<Map<String, dynamic>> getSuggestions({
+    required List<Map<String, String>> history,
+    required String nativeLanguage,
+    required String targetLanguage,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse(_suggestUrl),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'history': history,
+        'native_language': nativeLanguage,
+        'target_language': targetLanguage,
+      }),
+    );
+    return _expectSuccess(response, fallbackMessage: 'Suggestions failed');
   }
 
   Future<Map<String, dynamic>> translateSentence({

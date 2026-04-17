@@ -193,6 +193,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   final stt.SpeechToText _speech = stt.SpeechToText();
   bool _isListening = false;
   bool _speechAvailable = false;
+  List<String> _suggestions = [];
+  bool _suggestionsLoading = false;
+  bool _showSuggestions = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -241,6 +244,41 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
     await _flutterTts.setLanguage(lang);
     await _flutterTts.speak(text);
+  }
+
+  Future<void> _toggleSuggestions() async {
+    if (_showSuggestions) {
+      setState(() { _showSuggestions = false; _suggestions = []; });
+      return;
+    }
+    setState(() { _showSuggestions = true; _suggestionsLoading = true; });
+
+    try {
+      final history = _messages
+          .map((m) => {'role': m.role, 'content': m.content})
+          .toList();
+      final data = await _repository.getSuggestions(
+        history: history,
+        nativeLanguage: widget.nativeLanguage,
+        targetLanguage: widget.targetLanguage,
+        token: widget.token,
+      );
+      final raw = data['suggestions'] as List<dynamic>? ?? [];
+      if (mounted) {
+        setState(() {
+          _suggestions = raw.map((e) => e.toString()).toList();
+          _suggestionsLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() { _suggestionsLoading = false; _showSuggestions = false; });
+    }
+  }
+
+  void _useSuggestion(String text) {
+    _inputController.text = text;
+    setState(() { _showSuggestions = false; _suggestions = []; });
+    _sendMessage();
   }
 
   Future<void> _toggleListening() async {
@@ -744,12 +782,65 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ),
               ),
             ),
-            EnhancedChatInputWidget(
-              textController: _inputController,
-              onSendMessage: _sendMessage,
-              hintText: widget.placeholder,
-              enabled: !_sending,
-              isSending: _sending,
+            if (_showSuggestions)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainer,
+                  border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3))),
+                ),
+                child: _suggestionsLoading
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 16, height: 16,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: cs.primary),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                _tNative('suggest_loading'),
+                                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: _suggestions.map((s) => ActionChip(
+                          label: Text(s, style: TextStyle(fontSize: 13, color: cs.onSurface)),
+                          backgroundColor: cs.surfaceContainerHighest,
+                          side: BorderSide(color: cs.outlineVariant),
+                          onPressed: () => _useSuggestion(s),
+                        )).toList(),
+                      ),
+              ),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: _tNative('suggest_button'),
+                  onPressed: _sending ? null : _toggleSuggestions,
+                  icon: Icon(
+                    Icons.lightbulb_outline_rounded,
+                    color: _showSuggestions ? cs.primary : cs.onSurfaceVariant,
+                  ),
+                ),
+                Expanded(
+                  child: EnhancedChatInputWidget(
+                    textController: _inputController,
+                    onSendMessage: _sendMessage,
+                    hintText: widget.placeholder,
+                    enabled: !_sending,
+                    isSending: _sending,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

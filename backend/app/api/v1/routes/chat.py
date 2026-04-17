@@ -150,6 +150,16 @@ class GrammarResponse(BaseModel):
     analysis: str
 
 
+class SuggestRequest(BaseModel):
+    history: list[ChatMessage] = []
+    native_language: str | None = None
+    target_language: str | None = None
+
+
+class SuggestResponse(BaseModel):
+    suggestions: list[str]
+
+
 async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) -> str:
     base_url = settings.llm_base_url.rstrip("/")
     url = f"{base_url}/api/chat"
@@ -497,3 +507,40 @@ async def grammar_analysis(
     analysis = await _ollama_chat(messages, max_tokens=512)
 
     return GrammarResponse(original=text, analysis=_strip_wrapping(analysis))
+
+
+@router.post("/suggest", response_model=SuggestResponse)
+async def suggest(
+    payload: SuggestRequest,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> SuggestResponse:
+    user = SqlUserRepository(db).get_by_username(current_user)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    target = _normalize_lang(user.target_language or payload.target_language, "en")
+    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target_label = _LANG_LABELS.get(target, target)
+    native_label = _LANG_LABELS.get(native, native)
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                f"You are a conversation coach for a {native_label} speaker learning {target_label}. "
+                "Based on the conversation so far, suggest 3 short sentences the learner could say next. "
+                f"Write each suggestion in {target_label}. "
+                "Return exactly 3 lines, one suggestion per line. "
+                "No numbering, no explanations, no extra text."
+            ),
+        },
+    ]
+    messages.extend([m.model_dump() for m in payload.history])
+    if not payload.history:
+        messages.append({"role": "user", "content": "Start of conversation."})
+
+    raw = await _ollama_chat(messages, max_tokens=200)
+    lines = [_strip_wrapping(line.strip()) for line in raw.strip().splitlines() if line.strip()]
+
+    return SuggestResponse(suggestions=lines[:3])
