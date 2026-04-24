@@ -124,6 +124,7 @@ class TopicAllScreen extends StatelessWidget {
                     nativeLanguage: nativeLanguage,
                     targetLanguage: targetLanguage,
                     token: token,
+                    topic: item,
                   ),
                 ),
               );
@@ -164,6 +165,7 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.targetLanguage,
     required this.token,
     this.level,
+    this.topic,
   });
 
   final String title;
@@ -174,6 +176,7 @@ class ConversationDetailScreen extends StatefulWidget {
   final String targetLanguage;
   final String? token;
   final String? level;
+  final String? topic;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -379,6 +382,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         nativeLanguage: widget.nativeLanguage,
         targetLanguage: widget.targetLanguage,
         level: widget.level,
+        topic: widget.topic,
         token: widget.token,
       );
       final translatedPrompt = _stripHtml(
@@ -1154,6 +1158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           nativeLanguage: widget.nativeLanguage,
                           targetLanguage: me.targetLanguage ?? 'en',
                           token: widget.token,
+                          topic: title,
                         ),
                       ),
                     );

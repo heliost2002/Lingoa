@@ -105,6 +105,39 @@ _LEVEL_HINTS = {
     "C2": "The learner is at CEFR C2 (Mastery). Use native-like expressions, rare vocabulary, literary or technical language as appropriate. Do not simplify.",
 }
 
+_LEVEL_CURRICULUM = {
+    "A1": (
+        "A1 Novice curriculum. Teach ONLY these topics and structures: "
+        "greetings (hello, goodbye, how are you), self-introduction (name, age, nationality), "
+        "numbers 0-20, days and months, basic questions (what, where, who), "
+        "present tense 'to be' and 'to have', colors, common objects, family members, simple food items. "
+        "Use only the 500 most common words. Do not introduce advanced grammar. "
+        "Always create simple scenarios for the learner to practice these items."
+    ),
+    "A2": (
+        "A2 Elementary curriculum. Teach ONLY: past tense (regular and common irregulars), "
+        "daily routines, food and meals, shopping for essentials, family and relationships, "
+        "giving simple directions, present continuous, quantifiers (some, any, many). "
+        "Use 1500 most common words. Keep sentences short and concrete."
+    ),
+    "B1": (
+        "B1 Intermediate curriculum. Teach ONLY: future plans (will/going to), travel stories, "
+        "work and career topics, expressing opinions, simple conditionals (if-then), "
+        "present perfect for experiences, comparative/superlative, modals for advice. "
+        "Use 3000 most common words. Avoid rare or technical vocabulary."
+    ),
+    "B2": (
+        "B2 Upper-Intermediate curriculum. Teach ONLY: hypothetical situations, complex conditionals (2nd, 3rd), "
+        "passive voice, academic topics, arguing viewpoints, reported speech, "
+        "phrasal verbs in context, modals of speculation (must have, might have)."
+    ),
+    "C1": (
+        "C1 Advanced curriculum. Teach ONLY: abstract topics, idioms and phrasal verbs in depth, "
+        "nuanced opinions, professional contexts, literary analysis, "
+        "subtle grammar distinctions (inversion, cleft sentences, emphasis structures)."
+    ),
+}
+
 
 class ChatRequest(BaseModel):
     prompt: str
@@ -112,6 +145,7 @@ class ChatRequest(BaseModel):
     native_language: str | None = None
     target_language: str | None = None
     level: str | None = None
+    topic: str | None = None
 
 
 class ChatResponse(BaseModel):
@@ -340,8 +374,26 @@ async def chat(
     )
 
     level_hint = ""
+    curriculum_hint = ""
     if payload.level:
-        level_hint = _LEVEL_HINTS.get(payload.level.upper().strip(), "") + " "
+        code = payload.level.upper().strip()
+        level_hint = _LEVEL_HINTS.get(code, "") + " "
+        curric = _LEVEL_CURRICULUM.get(code, "")
+        if curric:
+            curriculum_hint = (
+                f"{curric} "
+                "Only teach topics and grammar listed above. If the learner asks "
+                "about something outside this curriculum, gently redirect back. "
+            )
+
+    topic_hint = ""
+    if payload.topic and payload.topic.strip():
+        topic_hint = (
+            f"The conversation topic is strictly: \"{payload.topic.strip()}\". "
+            "Stay on this topic. If the learner drifts off-topic, gently redirect "
+            "back with a question related to the topic. "
+            "Ask questions and create scenarios related to this topic. "
+        )
 
     tutor_prompt = (
         "You are a language tutor. "
@@ -349,6 +401,8 @@ async def chat(
         f"The learner target language is '{target_label}'. "
         f"Always answer only in {target_label}. "
         f"{level_hint}"
+        f"{curriculum_hint}"
+        f"{topic_hint}"
         f"{style_hint} "
         f"{script_hint} "
         "Keep the reply short and natural (1-3 sentences). "
