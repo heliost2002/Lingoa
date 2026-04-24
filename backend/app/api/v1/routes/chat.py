@@ -96,11 +96,22 @@ class ChatMessage(BaseModel):
     content: str
 
 
+_LEVEL_HINTS = {
+    "A1": "The learner is at CEFR A1 (Novice). Use very simple vocabulary and short sentences. Stick to present tense and the most common 500-1000 words. Avoid idioms and complex grammar.",
+    "A2": "The learner is at CEFR A2 (Elementary). Use basic vocabulary and simple grammar. You may use past and future tenses but keep sentences short and concrete.",
+    "B1": "The learner is at CEFR B1 (Intermediate). Use everyday language with moderate complexity. Include common connectors and subordinate clauses, but avoid rare vocabulary.",
+    "B2": "The learner is at CEFR B2 (Upper-Intermediate). Use varied vocabulary and complex structures including conditionals, passive voice, and discourse markers.",
+    "C1": "The learner is at CEFR C1 (Advanced). Use advanced vocabulary, nuanced expressions, idioms, and sophisticated grammar. Feel free to discuss abstract topics.",
+    "C2": "The learner is at CEFR C2 (Mastery). Use native-like expressions, rare vocabulary, literary or technical language as appropriate. Do not simplify.",
+}
+
+
 class ChatRequest(BaseModel):
     prompt: str
     history: list[ChatMessage] = []
     native_language: str | None = None
     target_language: str | None = None
+    level: str | None = None
 
 
 class ChatResponse(BaseModel):
@@ -328,11 +339,16 @@ async def chat(
         translated_user_text, target, target_label
     )
 
+    level_hint = ""
+    if payload.level:
+        level_hint = _LEVEL_HINTS.get(payload.level.upper().strip(), "") + " "
+
     tutor_prompt = (
         "You are a language tutor. "
         f"The learner native language is '{native_label}'. "
         f"The learner target language is '{target_label}'. "
         f"Always answer only in {target_label}. "
+        f"{level_hint}"
         f"{style_hint} "
         f"{script_hint} "
         "Keep the reply short and natural (1-3 sentences). "

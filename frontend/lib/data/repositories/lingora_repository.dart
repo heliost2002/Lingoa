@@ -89,6 +89,7 @@ class LingoraRepository {
     required List<Map<String, String>> history,
     required String nativeLanguage,
     required String targetLanguage,
+    String? level,
     String? token,
   }) async {
     final response = await http.post(
@@ -99,6 +100,7 @@ class LingoraRepository {
         'history': history,
         'native_language': nativeLanguage,
         'target_language': targetLanguage,
+        if (level != null) 'level': level,
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Chat failed');

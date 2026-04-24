@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
-import 'package:lingora_frontend/presentation/widgets/common/common.dart';
+import 'package:lingora_frontend/presentation/screens/main_screens.dart';
 
-class LearnTabPage extends StatefulWidget {
+class LearnTabPage extends StatelessWidget {
   const LearnTabPage({
     super.key,
     required this.nativeLanguage,
@@ -12,111 +12,190 @@ class LearnTabPage extends StatefulWidget {
 
   final String nativeLanguage;
 
-  @override
-  State<LearnTabPage> createState() => _LearnTabPageState();
-}
+  String t(String key) => AppStrings.of(nativeLanguage, key);
 
-class _LearnTabPageState extends State<LearnTabPage> {
-  bool _flexibleMode = true;
+  static const _levels = [
+    _LevelData('A1', 'level_novice', 'level_a1_desc',
+        Icons.auto_awesome_rounded, [Color(0xFF42A5F5), Color(0xFF1E88E5)]),
+    _LevelData('A2', 'level_elementary', 'level_a2_desc',
+        Icons.school_rounded, [Color(0xFF66BB6A), Color(0xFF43A047)]),
+    _LevelData('B1', 'level_intermediate', 'level_b1_desc',
+        Icons.trending_up_rounded, [Color(0xFFFFA726), Color(0xFFFB8C00)]),
+    _LevelData('B2', 'level_upper_intermediate', 'level_b2_desc',
+        Icons.psychology_rounded, [Color(0xFFEF5350), Color(0xFFE53935)]),
+    _LevelData('C1', 'level_advanced', 'level_c1_desc',
+        Icons.workspace_premium_rounded, [Color(0xFFAB47BC), Color(0xFF8E24AA)]),
+    _LevelData('C2', 'level_mastery', 'level_c2_desc',
+        Icons.emoji_events_rounded, [Color(0xFFEC407A), Color(0xFFD81B60)]),
+  ];
 
-  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+  void _openLevelChat(BuildContext context, _LevelData level) {
+    final me = context.read<MeController>();
+    final levelName = t(level.nameKey);
+    final title = '${level.code} · $levelName';
 
-  void _selectLessonTitle(String title) {
-    context.read<MeController>().setLearnTabTitle(title);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ConversationDetailScreen(
+          title: title,
+          speaker: 'Tutor',
+          placeholder: t('chat_placeholder'),
+          userName: me.username ?? t('loading'),
+          nativeLanguage: nativeLanguage,
+          targetLanguage: me.targetLanguage ?? 'en',
+          token: me.token,
+          level: level.code,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 180),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Text(
-              t('lesson_list'),
+    return Container(
+      color: cs.surface,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t('choose_level'),
               style: TextStyle(
-                color: cs.primary,
-                fontSize: 25,
-                fontWeight: FontWeight.w700,
+                color: cs.onSurface,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: cs.outlineVariant),
+            const SizedBox(height: 8),
+            Text(
+              t('lesson_list'),
+              style: TextStyle(
+                color: cs.onSurfaceVariant,
+                fontSize: 14,
+              ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Text(
-                  t('flexible_mode'),
-                  style: TextStyle(
-                    color: cs.primary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Switch(
-                  value: _flexibleMode,
-                  onChanged: (value) => setState(() => _flexibleMode = value),
-                ),
-              ],
+            const SizedBox(height: 24),
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 0.92,
+              children: _levels
+                  .map((lvl) => _buildLevelCard(context, lvl))
+                  .toList(),
             ),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: cs.outlineVariant),
-            ),
-            child: Row(
-              children: [
-                levelTab(context, 'A1', t('level_novice'), true),
-                levelTab(context, 'A2', t('level_elementary'), false),
-                levelTab(context, 'B1', t('level_intermediate'), false),
-                levelTab(context, 'B2', t('level_upper_intermediate'), false),
-                levelTab(context, 'C1', t('level_advanced'), false),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          lessonItem(
-            context: context,
-            number: '1',
-            title: t('lesson_greetings'),
-            desc: t('lesson_greetings_desc'),
-            active: true,
-            onTap: () => _selectLessonTitle(t('lesson_greetings')),
-          ),
-          Divider(height: 28, color: cs.outlineVariant),
-          lessonItem(
-            context: context,
-            number: '2',
-            title: t('lesson_pronouns'),
-            desc: t('lesson_pronouns_desc'),
-            active: true,
-            onTap: () => _selectLessonTitle(t('lesson_pronouns')),
-          ),
-          Divider(height: 28, color: cs.outlineVariant),
-          lessonItem(
-            context: context,
-            number: '3',
-            title: t('lesson_verbs'),
-            desc: t('lesson_verbs_desc'),
-            active: false,
-            onTap: () => _selectLessonTitle(t('lesson_verbs')),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
+  Widget _buildLevelCard(BuildContext context, _LevelData level) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _openLevelChat(context, level),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: level.colors,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: level.colors[1].withValues(alpha: 0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      level.code,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  Icon(level.icon, color: Colors.white, size: 22),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                t(level.nameKey),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                t(level.descKey),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 12,
+                  height: 1.3,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(Icons.chat_bubble_rounded,
+                      color: Colors.white.withValues(alpha: 0.9), size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    t('tab_conversation'),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  const Icon(Icons.arrow_forward_rounded,
+                      color: Colors.white, size: 16),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LevelData {
+  const _LevelData(this.code, this.nameKey, this.descKey, this.icon, this.colors);
+
+  final String code;
+  final String nameKey;
+  final String descKey;
+  final IconData icon;
+  final List<Color> colors;
 }

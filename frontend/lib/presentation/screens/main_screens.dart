@@ -163,6 +163,7 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.nativeLanguage,
     required this.targetLanguage,
     required this.token,
+    this.level,
   });
 
   final String title;
@@ -172,6 +173,7 @@ class ConversationDetailScreen extends StatefulWidget {
   final String nativeLanguage;
   final String targetLanguage;
   final String? token;
+  final String? level;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -376,6 +378,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         history: history,
         nativeLanguage: widget.nativeLanguage,
         targetLanguage: widget.targetLanguage,
+        level: widget.level,
         token: widget.token,
       );
       final translatedPrompt = _stripHtml(
