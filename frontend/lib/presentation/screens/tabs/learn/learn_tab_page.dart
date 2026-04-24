@@ -78,16 +78,36 @@ class LearnTabPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: 0.92,
-              children: _levels
-                  .map((lvl) => _buildLevelCard(context, lvl))
-                  .toList(),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                int cols;
+                double aspect;
+                if (width >= 1100) {
+                  cols = 6;
+                  aspect = 0.95;
+                } else if (width >= 800) {
+                  cols = 3;
+                  aspect = 1.0;
+                } else if (width >= 500) {
+                  cols = 3;
+                  aspect = 0.95;
+                } else {
+                  cols = 2;
+                  aspect = 0.92;
+                }
+                return GridView.count(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: cols,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: aspect,
+                  children: _levels
+                      .map((lvl) => _buildLevelCard(context, lvl))
+                      .toList(),
+                );
+              },
             ),
           ],
         ),
