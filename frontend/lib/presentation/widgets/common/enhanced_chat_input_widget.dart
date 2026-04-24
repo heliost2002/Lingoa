@@ -66,7 +66,7 @@ class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
         left: 16,
         right: 16,
         top: 8,
-        bottom: 8 + MediaQuery.of(context).padding.bottom,
+        bottom: 8 + MediaQuery.of(context).viewPadding.bottom,
       ),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,

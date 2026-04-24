@@ -629,6 +629,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
           children: [
