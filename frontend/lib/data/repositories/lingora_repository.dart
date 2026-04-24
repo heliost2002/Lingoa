@@ -21,6 +21,7 @@ class LingoraRepository {
   static final _translateSentenceUrl = '$kApiBaseUrl/api/v1/translate-sentence';
   static final _suggestUrl = '$kApiBaseUrl/api/v1/suggest';
   static final _vocabularyUrl = '$kApiBaseUrl/api/v1/vocabulary';
+  static final _chatHistoryUrl = '$kApiBaseUrl/api/v1/chat-history';
 
   Future<Map<String, dynamic>> getMyProfile(String token) async {
     final response = await http.get(
@@ -162,6 +163,67 @@ class LingoraRepository {
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Suggestions failed');
+  }
+
+  Future<void> saveChatMessage({
+    required String scopeKey,
+    required String role,
+    required String content,
+    String? phonetic,
+    String? translatedContent,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse(_chatHistoryUrl),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'scope_key': scopeKey,
+        'role': role,
+        'content': content,
+        'phonetic': phonetic,
+        'translated_content': translatedContent,
+      }),
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('Failed to save message', statusCode: response.statusCode);
+    }
+  }
+
+  Future<List<dynamic>> getChatHistory({
+    required String scopeKey,
+    String? token,
+  }) async {
+    final uri = Uri.parse(_chatHistoryUrl).replace(
+      queryParameters: {'scope': scopeKey},
+    );
+    final response = await http.get(
+      uri,
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final body = response.body.trim();
+      if (body.isEmpty) return [];
+      final decoded = jsonDecode(body);
+      if (decoded is List) return decoded;
+      return [];
+    }
+    throw ApiException('Failed to load history', statusCode: response.statusCode);
+  }
+
+  Future<void> clearChatHistory({
+    required String scopeKey,
+    String? token,
+  }) async {
+    final uri = Uri.parse(_chatHistoryUrl).replace(
+      queryParameters: {'scope': scopeKey},
+    );
+    final response = await http.delete(
+      uri,
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('Failed to clear history', statusCode: response.statusCode);
+    }
   }
 
   Future<Map<String, dynamic>> saveWord({

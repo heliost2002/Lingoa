@@ -228,11 +228,62 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     'es': 'es-ES',
   };
 
+  String? get _scopeKey {
+    if (widget.level != null && widget.level!.isNotEmpty) {
+      return 'level:${widget.level}';
+    }
+    if (widget.topic != null && widget.topic!.isNotEmpty) {
+      return 'topic:${widget.topic}';
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
     _initTts();
     _initSpeech();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    final scope = _scopeKey;
+    if (scope == null) return;
+    try {
+      final rows = await _repository.getChatHistory(
+        scopeKey: scope,
+        token: widget.token,
+      );
+      if (!mounted || rows.isEmpty) return;
+      setState(() {
+        for (final r in rows) {
+          final m = Map<String, dynamic>.from(r as Map);
+          final entry = _ChatEntry(
+            role: m['role']?.toString() ?? 'assistant',
+            content: m['content']?.toString() ?? '',
+            phonetic: m['phonetic']?.toString(),
+          );
+          entry.translatedContent = m['translated_content']?.toString();
+          _messages.add(entry);
+        }
+      });
+      _scrollToBottom();
+    } catch (_) {}
+  }
+
+  Future<void> _persistMessage(_ChatEntry entry) async {
+    final scope = _scopeKey;
+    if (scope == null) return;
+    try {
+      await _repository.saveChatMessage(
+        scopeKey: scope,
+        role: entry.role,
+        content: entry.content,
+        phonetic: entry.phonetic,
+        translatedContent: entry.translatedContent,
+        token: widget.token,
+      );
+    } catch (_) {}
   }
 
   Future<void> _initTts() async {
@@ -357,6 +408,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       setState(() {
         _messages.clear();
       });
+      final scope = _scopeKey;
+      if (scope != null) {
+        try {
+          await _repository.clearChatHistory(
+            scopeKey: scope,
+            token: widget.token,
+          );
+        } catch (_) {}
+      }
     }
   }
 
@@ -395,25 +455,34 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       final reply = _stripHtml(data['reply']?.toString() ?? '');
       final replyPhonetic =
           _stripHtml(data['reply_phonetic']?.toString().trim() ?? '');
+      _ChatEntry? persistedUser;
+      late final _ChatEntry persistedAssistant;
       setState(() {
         if (_messages.isNotEmpty && translatedPrompt.isNotEmpty) {
           final last = _messages.last;
           if (last.role == 'user') {
-            _messages[_messages.length - 1] = _ChatEntry(
+            final replaced = _ChatEntry(
               role: 'user',
               content: translatedPrompt,
               phonetic: translatedPromptPhonetic,
             );
+            _messages[_messages.length - 1] = replaced;
+            persistedUser = replaced;
           }
         }
-        _messages.add(
-          _ChatEntry(
-            role: 'assistant',
-            content: reply.isEmpty ? '...' : reply,
-            phonetic: replyPhonetic,
-          ),
+        persistedAssistant = _ChatEntry(
+          role: 'assistant',
+          content: reply.isEmpty ? '...' : reply,
+          phonetic: replyPhonetic,
         );
+        _messages.add(persistedAssistant);
       });
+      if (persistedUser != null) {
+        await _persistMessage(persistedUser!);
+      } else {
+        await _persistMessage(_ChatEntry(role: 'user', content: text));
+      }
+      await _persistMessage(persistedAssistant);
     } on ApiException catch (exc) {
       setState(() {
         _messages.add(
