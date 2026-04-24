@@ -25,8 +25,6 @@ class LearnTabPage extends StatelessWidget {
         Icons.psychology_rounded, [Color(0xFFEF5350), Color(0xFFE53935)]),
     _LevelData('C1', 'level_advanced', 'level_c1_desc',
         Icons.workspace_premium_rounded, [Color(0xFFAB47BC), Color(0xFF8E24AA)]),
-    _LevelData('C2', 'level_mastery', 'level_c2_desc',
-        Icons.emoji_events_rounded, [Color(0xFFEC407A), Color(0xFFD81B60)]),
   ];
 
   void _openLevelChat(BuildContext context, _LevelData level) {
@@ -84,7 +82,7 @@ class LearnTabPage extends StatelessWidget {
                 int cols;
                 double aspect;
                 if (width >= 1100) {
-                  cols = 6;
+                  cols = 5;
                   aspect = 0.95;
                 } else if (width >= 800) {
                   cols = 3;
