@@ -91,6 +91,7 @@ class LingoraRepository {
     required String targetLanguage,
     String? level,
     String? topic,
+    bool teachingMode = false,
     String? token,
   }) async {
     final response = await http.post(
@@ -103,6 +104,7 @@ class LingoraRepository {
         'target_language': targetLanguage,
         if (level != null) 'level': level,
         if (topic != null) 'topic': topic,
+        'teaching_mode': teachingMode,
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Chat failed');

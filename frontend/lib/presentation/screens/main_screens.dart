@@ -201,6 +201,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   List<String> _suggestions = [];
   bool _suggestionsLoading = false;
   bool _showSuggestions = false;
+  bool _teachingMode = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -383,6 +384,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         targetLanguage: widget.targetLanguage,
         level: widget.level,
         topic: widget.topic,
+        teachingMode: _teachingMode,
         token: widget.token,
       );
       final translatedPrompt = _stripHtml(
@@ -663,6 +665,18 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                   ),
+                  if (widget.topic != null && widget.level == null)
+                    IconButton(
+                      tooltip: _tNative('teaching_mode'),
+                      onPressed: _sending
+                          ? null
+                          : () => setState(() => _teachingMode = !_teachingMode),
+                      icon: Icon(
+                        Icons.school_rounded,
+                        size: 20,
+                        color: _teachingMode ? cs.primary : cs.onSurfaceVariant,
+                      ),
+                    ),
                   IconButton(
                     tooltip: _tNative('mic_button'),
                     onPressed: _sending ? null : _toggleListening,
@@ -706,6 +720,24 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ],
               ),
             ),
+            if (_teachingMode)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: cs.primaryContainer,
+                child: Row(
+                  children: [
+                    Icon(Icons.school_rounded, size: 16, color: cs.onPrimaryContainer),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _tNative('teaching_mode_hint'),
+                        style: TextStyle(color: cs.onPrimaryContainer, fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (_isListening)
               Container(
                 width: double.infinity,

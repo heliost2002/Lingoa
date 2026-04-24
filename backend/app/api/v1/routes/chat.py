@@ -186,6 +186,7 @@ class ChatRequest(BaseModel):
     target_language: str | None = None
     level: str | None = None
     topic: str | None = None
+    teaching_mode: bool = False
 
 
 class ChatResponse(BaseModel):
@@ -434,12 +435,25 @@ async def chat(
 
     topic_hint = ""
     if payload.topic and payload.topic.strip():
-        topic_hint = (
-            f"The conversation topic is strictly: \"{payload.topic.strip()}\". "
-            "Stay on this topic. If the learner drifts off-topic, gently redirect "
-            "back with a question related to the topic. "
-            "Ask questions and create scenarios related to this topic. "
-        )
+        if payload.teaching_mode:
+            topic_hint = (
+                f"TEACHING MODE is ON. The topic is: \"{payload.topic.strip()}\". "
+                "Your role is to actively TEACH the learner vocabulary and useful "
+                "sentence structures related to this topic through dialogue. "
+                "In each reply: (1) introduce 1-2 new key words or phrases related to "
+                "the topic with a short meaning or example, (2) show a useful sentence "
+                "structure the learner can use, (3) ask the learner to try using one of "
+                "them in their next reply. Keep it conversational, not a lecture. "
+                "Correct the learner's usage gently when they try. "
+                "Stay strictly on this topic. "
+            )
+        else:
+            topic_hint = (
+                f"The conversation topic is strictly: \"{payload.topic.strip()}\". "
+                "Stay on this topic. If the learner drifts off-topic, gently redirect "
+                "back with a question related to the topic. "
+                "Ask questions and create scenarios related to this topic. "
+            )
 
     tutor_prompt = (
         "You are a language tutor. "
