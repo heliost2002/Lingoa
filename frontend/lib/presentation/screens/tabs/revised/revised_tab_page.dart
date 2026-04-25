@@ -62,7 +62,8 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: ListTile(
-            leading: Icon(Icons.delete_rounded, color: Theme.of(c).colorScheme.error),
+            leading: Icon(Icons.delete_rounded,
+                color: Theme.of(c).colorScheme.error),
             title: Text(t('confirm_delete')),
             onTap: () {
               Navigator.of(c).pop();
@@ -77,7 +78,8 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
   void _showDeleteContextMenu(BuildContext ctx, Offset position, int id) async {
     final result = await showMenu<String>(
       context: ctx,
-      position: RelativeRect.fromLTRB(position.dx, position.dy, position.dx, position.dy),
+      position: RelativeRect.fromLTRB(
+          position.dx, position.dy, position.dx, position.dy),
       items: [
         PopupMenuItem(value: 'delete', child: Text(t('confirm_delete'))),
       ],
@@ -99,12 +101,30 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(
+                t('tab_revised'),
+                style: TextStyle(
+                  color: cs.onSurface,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                t('lesson_list'),
+                style: TextStyle(
+                  color: cs.onSurfaceVariant,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 24),
               Row(
                 children: [
                   _revisedCard(
                     context: context,
                     title: t('flashcards'),
-                    subtitle: '${_words.length} ${t('vocabulary_list').toLowerCase()}',
+                    subtitle:
+                        '${_words.length} ${t('vocabulary_list').toLowerCase()}',
                     icon: Icons.style_rounded,
                     color: const Color(0xFFED8B2A),
                     onTap: _words.isEmpty
@@ -140,7 +160,8 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
               ),
               const SizedBox(height: 12),
               if (_loading)
-                const Center(child: Padding(
+                const Center(
+                    child: Padding(
                   padding: EdgeInsets.all(32),
                   child: CircularProgressIndicator(),
                 ))
@@ -150,11 +171,13 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
                     padding: const EdgeInsets.all(32),
                     child: Column(
                       children: [
-                        Icon(Icons.bookmark_border_rounded, size: 48, color: cs.outlineVariant),
+                        Icon(Icons.bookmark_border_rounded,
+                            size: 48, color: cs.outlineVariant),
                         const SizedBox(height: 12),
                         Text(
                           t('no_saved_words'),
-                          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 15),
+                          style: TextStyle(
+                              color: cs.onSurfaceVariant, fontSize: 15),
                         ),
                       ],
                     ),
@@ -173,61 +196,68 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
                         color: cs.errorContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(Icons.delete_rounded, color: cs.onErrorContainer),
+                      child: Icon(Icons.delete_rounded,
+                          color: cs.onErrorContainer),
                     ),
                     onDismissed: (_) => _deleteWord(w['id'] as int),
                     child: GestureDetector(
-                      onLongPress: () => _showDeleteMenu(context, w['id'] as int),
-                      onSecondaryTapUp: (details) => _showDeleteContextMenu(context, details.globalPosition, w['id'] as int),
+                      onLongPress: () =>
+                          _showDeleteMenu(context, w['id'] as int),
+                      onSecondaryTapUp: (details) => _showDeleteContextMenu(
+                          context, details.globalPosition, w['id'] as int),
                       child: Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainer,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  w['word']?.toString() ?? '',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: cs.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  w['translation']?.toString() ?? '',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: cs.onSurfaceVariant,
-                                  ),
-                                ),
-                                if (w['part_of_speech'] != null && (w['part_of_speech'] as String).isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 4),
-                                    child: Text(
-                                      w['part_of_speech'].toString(),
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: cs.onSurfaceVariant,
-                                        fontStyle: FontStyle.italic,
-                                      ),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainer,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: cs.outlineVariant.withValues(alpha: 0.4)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    w['word']?.toString() ?? '',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.primary,
                                     ),
                                   ),
-                              ],
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    w['translation']?.toString() ?? '',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  if (w['part_of_speech'] != null &&
+                                      (w['part_of_speech'] as String)
+                                          .isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: Text(
+                                        w['part_of_speech'].toString(),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: cs.onSurfaceVariant,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-                        ],
+                            Icon(Icons.chevron_right_rounded,
+                                color: cs.onSurfaceVariant),
+                          ],
+                        ),
                       ),
-                    ),
                     ),
                   );
                 }),

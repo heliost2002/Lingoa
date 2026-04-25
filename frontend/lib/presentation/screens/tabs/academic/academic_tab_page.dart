@@ -22,47 +22,50 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-            child: Text(
+    return Container(
+      color: cs.surface,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
               t('tab_academic'),
               style: TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: 20,
                 color: cs.onSurface,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          ..._itemKeys.map(
-            (key) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                t(key),
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurface,
-                ),
-              ),
-              trailing: Icon(
-                Icons.chevron_right_rounded,
+            const SizedBox(height: 8),
+            Text(
+              t('lesson_list'),
+              style: TextStyle(
                 color: cs.onSurfaceVariant,
+                fontSize: 14,
               ),
-              onTap: () =>
-                  context.read<MeController>().setAcademicTabTitle(t(key)),
             ),
-          ),
-          const SizedBox(height: 80),
-        ],
+            const SizedBox(height: 24),
+            ..._itemKeys.map(
+              (key) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  t(key),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: cs.onSurfaceVariant,
+                ),
+                onTap: () =>
+                    context.read<MeController>().setAcademicTabTitle(t(key)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

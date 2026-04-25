@@ -356,55 +356,59 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
   Widget build(BuildContext context) {
     final me = context.watch<MeController>();
     final cs = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('${uiT('hello')} ${me.username ?? uiT('loading')}',
+    return Container(
+      color: cs.surface,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 140),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _selectedLessonKey == null ? '-' : topicT(_selectedLessonKey!),
               style: TextStyle(
-                fontSize: 22,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
                 color: cs.onSurface,
-              )),
-          const SizedBox(height: 12),
-          Text(
-            _selectedLessonKey == null ? '-' : topicT(_selectedLessonKey!),
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: cs.onSurface,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.asset(
-              _selectedTopicImage,
-              width: double.infinity,
-              height: 170,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  width: double.infinity,
-                  height: 170,
-                  color: cs.surfaceContainerHighest,
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    size: 28,
-                    color: cs.onSurfaceVariant,
-                  ),
-                );
-              },
+            const SizedBox(height: 8),
+            Text(
+              '${uiT('hello')} ${me.username ?? uiT('loading')}',
+              style: TextStyle(
+                fontSize: 14,
+                color: cs.onSurfaceVariant,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          for (int i = 0; i < _topicGroups.length; i++) ...[
-            _topicSection(_topicGroups[i]),
-            if (i != _topicGroups.length - 1) const SizedBox(height: 20),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.asset(
+                _selectedTopicImage,
+                width: double.infinity,
+                height: 170,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: double.infinity,
+                    height: 170,
+                    color: cs.surfaceContainerHighest,
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.image_not_supported_outlined,
+                      size: 28,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            for (int i = 0; i < _topicGroups.length; i++) ...[
+              _topicSection(_topicGroups[i]),
+              if (i != _topicGroups.length - 1) const SizedBox(height: 20),
+            ],
           ],
-          const SizedBox(height: 80),
-        ],
+        ),
       ),
     );
   }

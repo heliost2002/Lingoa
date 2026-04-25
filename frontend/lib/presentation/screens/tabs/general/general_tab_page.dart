@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
-import 'package:lingora_frontend/presentation/screens/tabs/general/language_selection_page.dart';
+import 'package:lingora_frontend/presentation/widgets/common/language_selection_page.dart';
 
 class GeneralTabPage extends StatefulWidget {
   const GeneralTabPage({
