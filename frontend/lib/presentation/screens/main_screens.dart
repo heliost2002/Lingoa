@@ -305,16 +305,22 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Future<void> _toggleSuggestions() async {
     if (_showSuggestions && !_suggestionsLoading) {
-      setState(() { _showSuggestions = false; _suggestions = []; });
+      setState(() {
+        _showSuggestions = false;
+        _suggestions = [];
+      });
       return;
     }
     if (_suggestionsLoading) return;
-    setState(() { _showSuggestions = true; _suggestionsLoading = true; _suggestions = []; });
+    setState(() {
+      _showSuggestions = true;
+      _suggestionsLoading = true;
+      _suggestions = [];
+    });
 
     try {
-      final history = _messages
-          .map((m) => {'role': m.role, 'content': m.content})
-          .toList();
+      final history =
+          _messages.map((m) => {'role': m.role, 'content': m.content}).toList();
       final data = await _repository.getSuggestions(
         history: history,
         nativeLanguage: widget.nativeLanguage,
@@ -593,19 +599,17 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   color: cs.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(text, style: TextStyle(fontSize: 15, color: cs.onSurface)),
+                child: Text(text,
+                    style: TextStyle(fontSize: 15, color: cs.onSurface)),
               ),
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _toolLoading
-                      ? null
-                      : () => _analyzeGrammar(text, ctx),
+                  onPressed:
+                      _toolLoading ? null : () => _analyzeGrammar(text, ctx),
                   child: Text(
-                    _toolLoading
-                        ? _tNative('analyzing')
-                        : _tNative('submit'),
+                    _toolLoading ? _tNative('analyzing') : _tNative('submit'),
                   ),
                 ),
               ),
@@ -641,11 +645,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() { _toolLoading = false; _selectionMode = null; });
+      if (mounted)
+        setState(() {
+          _toolLoading = false;
+          _selectionMode = null;
+        });
     }
   }
 
-  void _showGrammarResult({required String original, required String analysis}) {
+  void _showGrammarResult(
+      {required String original, required String analysis}) {
     final cs = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
@@ -739,7 +748,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       tooltip: _tNative('teaching_mode'),
                       onPressed: _sending
                           ? null
-                          : () => setState(() => _teachingMode = !_teachingMode),
+                          : () =>
+                              setState(() => _teachingMode = !_teachingMode),
                       icon: Icon(
                         Icons.school_rounded,
                         size: 20,
@@ -757,7 +767,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   ),
                   IconButton(
                     tooltip: _tNative('vocab_button'),
-                    onPressed: _sending ? null : () => setState(() => _vocabMode = !_vocabMode),
+                    onPressed: _sending
+                        ? null
+                        : () => setState(() => _vocabMode = !_vocabMode),
                     icon: Icon(
                       Icons.translate_rounded,
                       size: 20,
@@ -792,16 +804,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             if (_teachingMode)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 color: cs.primaryContainer,
                 child: Row(
                   children: [
-                    Icon(Icons.school_rounded, size: 16, color: cs.onPrimaryContainer),
+                    Icon(Icons.school_rounded,
+                        size: 16, color: cs.onPrimaryContainer),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _tNative('teaching_mode_hint'),
-                        style: TextStyle(color: cs.onPrimaryContainer, fontSize: 13),
+                        style: TextStyle(
+                            color: cs.onPrimaryContainer, fontSize: 13),
                       ),
                     ),
                   ],
@@ -810,11 +825,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             if (_isListening)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 color: cs.errorContainer,
                 child: Row(
                   children: [
-                    Icon(Icons.mic_rounded, size: 16, color: cs.onErrorContainer),
+                    Icon(Icons.mic_rounded,
+                        size: 16, color: cs.onErrorContainer),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -835,7 +852,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             if (_selectionMode == 'grammar')
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 color: cs.primaryContainer,
                 child: Row(
                   children: [
@@ -908,7 +926,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 decoration: BoxDecoration(
                   color: cs.surfaceContainer,
-                  border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3))),
+                  border: Border(
+                      top: BorderSide(
+                          color: cs.outlineVariant.withValues(alpha: 0.3))),
                 ),
                 child: _suggestionsLoading
                     ? Center(
@@ -918,13 +938,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               SizedBox(
-                                width: 16, height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: cs.primary),
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: cs.primary),
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 _tNative('suggest_loading'),
-                                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+                                style: TextStyle(
+                                    fontSize: 13, color: cs.onSurfaceVariant),
                               ),
                             ],
                           ),
@@ -933,12 +956,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     : Wrap(
                         spacing: 8,
                         runSpacing: 6,
-                        children: _suggestions.map((s) => ActionChip(
-                          label: Text(s, style: TextStyle(fontSize: 13, color: cs.onSurface)),
-                          backgroundColor: cs.surfaceContainerHighest,
-                          side: BorderSide(color: cs.outlineVariant),
-                          onPressed: () => _useSuggestion(s),
-                        )).toList(),
+                        children: _suggestions
+                            .map((s) => ActionChip(
+                                  label: Text(s,
+                                      style: TextStyle(
+                                          fontSize: 13, color: cs.onSurface)),
+                                  backgroundColor: cs.surfaceContainerHighest,
+                                  side: BorderSide(color: cs.outlineVariant),
+                                  onPressed: () => _useSuggestion(s),
+                                ))
+                            .toList(),
                       ),
               ),
             Row(
@@ -969,10 +996,47 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   static const _compoundPrefixes = {
-    'in', 'on', 'at', 'to', 'of', 'by', 'up', 'an', 'am', 'im', 'um',
-    'the', 'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einem', 'einen',
-    'le', 'la', 'les', 'un', 'une', 'el', 'los', 'las', 'del',
-    'no', 'の', 'を', 'に', 'は', 'が', 'で', 'と', 'も', 'へ',
+    'in',
+    'on',
+    'at',
+    'to',
+    'of',
+    'by',
+    'up',
+    'an',
+    'am',
+    'im',
+    'um',
+    'the',
+    'der',
+    'die',
+    'das',
+    'den',
+    'dem',
+    'des',
+    'ein',
+    'eine',
+    'einem',
+    'einen',
+    'le',
+    'la',
+    'les',
+    'un',
+    'une',
+    'el',
+    'los',
+    'las',
+    'del',
+    'no',
+    'の',
+    'を',
+    'に',
+    'は',
+    'が',
+    'で',
+    'と',
+    'も',
+    'へ',
   };
 
   List<String> _splitWords(String text) {
@@ -987,7 +1051,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     final raw = text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
     final result = <String>[];
     for (var i = 0; i < raw.length; i++) {
-      if (_compoundPrefixes.contains(raw[i].toLowerCase()) && i + 1 < raw.length) {
+      if (_compoundPrefixes.contains(raw[i].toLowerCase()) &&
+          i + 1 < raw.length) {
         result.add('${raw[i]} ${raw[i + 1]}');
         i++;
       } else {
@@ -1053,7 +1118,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         Align(
           alignment: alignment,
           child: GestureDetector(
-            onTap: _selectionMode == 'grammar' ? () => _onMessageTapped(entry) : null,
+            onTap: _selectionMode == 'grammar'
+                ? () => _onMessageTapped(entry)
+                : null,
             child: Container(
               margin: EdgeInsets.only(
                 top: 6,
@@ -1063,7 +1130,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser ? cs.primaryContainer : cs.surfaceContainerHighest,
+                color:
+                    isUser ? cs.primaryContainer : cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
@@ -1111,7 +1179,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                       const Spacer(),
                       GestureDetector(
-                        onTap: entry.isTranslating ? null : () => _translateMessage(entry),
+                        onTap: entry.isTranslating
+                            ? null
+                            : () => _translateMessage(entry),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -1209,7 +1279,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _speakerForTitle(String item) {
     final hash = item.runes.fold<int>(0, (sum, c) => sum + c);
-    return TopicAllScreen._speakerPool[hash % TopicAllScreen._speakerPool.length];
+    return TopicAllScreen
+        ._speakerPool[hash % TopicAllScreen._speakerPool.length];
   }
 
   @override
@@ -1287,12 +1358,12 @@ class _HomeScreenState extends State<HomeScreen> {
             currentLessonTitle: me.currentLessonTitle,
             academicTabTitle: me.academicTabTitle,
             learnTabTitle: me.learnTabTitle,
+            hideFeedback: me.hideFeedback,
           ),
         ),
       ),
     );
   }
-
 }
 
 class _DictionarySheet extends StatefulWidget {
@@ -1326,8 +1397,13 @@ class _DictionarySheetState extends State<_DictionarySheet> {
   bool _saved = false;
 
   static const _ttsLangMap = {
-    'en': 'en-US', 'ja': 'ja-JP', 'ko': 'ko-KR',
-    'zh-Hant': 'zh-TW', 'fr': 'fr-FR', 'de': 'de-DE', 'es': 'es-ES',
+    'en': 'en-US',
+    'ja': 'ja-JP',
+    'ko': 'ko-KR',
+    'zh-Hant': 'zh-TW',
+    'fr': 'fr-FR',
+    'de': 'de-DE',
+    'es': 'es-ES',
   };
 
   Future<void> _speak(String text) async {
@@ -1346,7 +1422,8 @@ class _DictionarySheetState extends State<_DictionarySheet> {
         translation: _translation,
         partOfSpeech: _pos,
         exampleSentence: _examples.isNotEmpty ? _examples[0]['sentence'] : null,
-        exampleTranslation: _examples.isNotEmpty ? _examples[0]['translation'] : null,
+        exampleTranslation:
+            _examples.isNotEmpty ? _examples[0]['translation'] : null,
         targetLanguage: widget.targetLanguage,
         nativeLanguage: widget.nativeLanguage,
         token: widget.token,
@@ -1389,9 +1466,17 @@ class _DictionarySheetState extends State<_DictionarySheet> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (mounted) setState(() { _error = e.message; _loading = false; });
+      if (mounted)
+        setState(() {
+          _error = e.message;
+          _loading = false;
+        });
     } catch (e) {
-      if (mounted) setState(() { _error = '$e'; _loading = false; });
+      if (mounted)
+        setState(() {
+          _error = '$e';
+          _loading = false;
+        });
     }
   }
 
@@ -1490,7 +1575,8 @@ class _DictionarySheetState extends State<_DictionarySheet> {
               ),
               IconButton(
                 onPressed: () => _speak(widget.word),
-                icon: Icon(Icons.volume_up_rounded, size: 22, color: cs.primary),
+                icon:
+                    Icon(Icons.volume_up_rounded, size: 22, color: cs.primary),
                 visualDensity: VisualDensity.compact,
               ),
             ],
@@ -1499,7 +1585,8 @@ class _DictionarySheetState extends State<_DictionarySheet> {
             const SizedBox(height: 4),
             Chip(
               label: Text(_pos),
-              labelStyle: TextStyle(fontSize: 12, color: cs.onSecondaryContainer),
+              labelStyle:
+                  TextStyle(fontSize: 12, color: cs.onSecondaryContainer),
               backgroundColor: cs.secondaryContainer,
               side: BorderSide.none,
               visualDensity: VisualDensity.compact,
@@ -1533,46 +1620,47 @@ class _DictionarySheetState extends State<_DictionarySheet> {
             ),
             const SizedBox(height: 8),
             ..._examples.map((ex) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      GestureDetector(
-                        onTap: () => _speak(ex['sentence'] ?? ''),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 2, right: 6),
-                          child: Icon(Icons.volume_up_rounded, size: 16, color: cs.primary),
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () => _speak(ex['sentence'] ?? ''),
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 2, right: 6),
+                              child: Icon(Icons.volume_up_rounded,
+                                  size: 16, color: cs.primary),
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              ex['sentence'] ?? '',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: cs.primary,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      Expanded(
+                      Padding(
+                        padding: const EdgeInsets.only(left: 22),
                         child: Text(
-                          ex['sentence'] ?? '',
+                          ex['translation'] ?? '',
                           style: TextStyle(
-                            fontSize: 14,
-                            color: cs.primary,
+                            fontSize: 13,
+                            color: cs.onSurfaceVariant,
                             height: 1.4,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 22),
-                    child: Text(
-                      ex['translation'] ?? '',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: cs.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )),
+                )),
           ],
           const SizedBox(height: 8),
         ],

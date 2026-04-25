@@ -17,20 +17,25 @@ class LearnTabPage extends StatelessWidget {
   static const _levels = [
     _LevelData('A1', 'level_novice', 'level_a1_desc',
         Icons.auto_awesome_rounded, [Color(0xFF42A5F5), Color(0xFF1E88E5)]),
-    _LevelData('A2', 'level_elementary', 'level_a2_desc',
-        Icons.school_rounded, [Color(0xFF66BB6A), Color(0xFF43A047)]),
+    _LevelData('A2', 'level_elementary', 'level_a2_desc', Icons.school_rounded,
+        [Color(0xFF66BB6A), Color(0xFF43A047)]),
     _LevelData('B1', 'level_intermediate', 'level_b1_desc',
         Icons.trending_up_rounded, [Color(0xFFFFA726), Color(0xFFFB8C00)]),
     _LevelData('B2', 'level_upper_intermediate', 'level_b2_desc',
         Icons.psychology_rounded, [Color(0xFFEF5350), Color(0xFFE53935)]),
-    _LevelData('C1', 'level_advanced', 'level_c1_desc',
-        Icons.workspace_premium_rounded, [Color(0xFFAB47BC), Color(0xFF8E24AA)]),
+    _LevelData(
+        'C1',
+        'level_advanced',
+        'level_c1_desc',
+        Icons.workspace_premium_rounded,
+        [Color(0xFFAB47BC), Color(0xFF8E24AA)]),
   ];
 
   void _openLevelChat(BuildContext context, _LevelData level) {
     final me = context.read<MeController>();
     final levelName = t(level.nameKey);
     final title = '${level.code} · $levelName';
+    me.setLearnTabTitle(title);
 
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -143,8 +148,8 @@ class LearnTabPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.22),
                       borderRadius: BorderRadius.circular(8),
@@ -209,7 +214,8 @@ class LearnTabPage extends StatelessWidget {
 }
 
 class _LevelData {
-  const _LevelData(this.code, this.nameKey, this.descKey, this.icon, this.colors);
+  const _LevelData(
+      this.code, this.nameKey, this.descKey, this.icon, this.colors);
 
   final String code;
   final String nameKey;
