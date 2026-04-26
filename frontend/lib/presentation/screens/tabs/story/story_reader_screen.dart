@@ -3,30 +3,38 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
+import 'package:lingora_frontend/core/providers/voice_prefs.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_sheet.dart';
+import 'package:lingora_frontend/presentation/widgets/common/voice_picker_dialog.dart';
+
+const _ttsLangMap = {
+  'en': 'en-US',
+  'ja': 'ja-JP',
+  'ko': 'ko-KR',
+  'zh-Hant': 'zh-TW',
+  'fr': 'fr-FR',
+  'de': 'de-DE',
+  'es': 'es-ES',
+};
 
 class StoryReaderScreen extends StatefulWidget {
   const StoryReaderScreen({
     super.key,
-    required this.sessionId,
+    required this.storyId,
     required this.title,
-    required this.nativeLanguage,
+    required this.author,
+    required this.content,
     required this.targetLanguage,
-    required this.genreColors,
-    this.initialScene,
-    this.setting,
-    this.resume = false,
+    required this.nativeLanguage,
   });
 
-  final int sessionId;
+  final int storyId;
   final String title;
-  final String nativeLanguage;
+  final String author;
+  final String content;
   final String targetLanguage;
-  final List<Color> genreColors;
-  final Map<String, dynamic>? initialScene;
-  final String? setting;
-  final bool resume;
+  final String nativeLanguage;
 
   @override
   State<StoryReaderScreen> createState() => _StoryReaderScreenState();
@@ -35,112 +43,119 @@ class StoryReaderScreen extends StatefulWidget {
 class _StoryReaderScreenState extends State<StoryReaderScreen> {
   final LingoraRepository _repository = LingoraRepository();
   final FlutterTts _tts = FlutterTts();
-  final TextEditingController _freeText = TextEditingController();
+  final ScrollController _scrollCtl = ScrollController();
+  final List<GlobalKey> _sentenceKeys = [];
 
-  String _character = '';
-  String _dialogue = '';
-  List<String> _choices = [];
-  bool _isEnding = false;
-  bool _loading = false;
-  String? _setting;
-
-  static const _ttsLangMap = {
-    'en': 'en-US',
-    'ja': 'ja-JP',
-    'ko': 'ko-KR',
-    'zh-Hant': 'zh-TW',
-    'fr': 'fr-FR',
-    'de': 'de-DE',
-    'es': 'es-ES',
-  };
+  late List<String> _sentences;
+  int _currentIdx = 0;
+  bool _playing = false;
 
   String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   @override
   void initState() {
     super.initState();
-    _setting = widget.setting;
-    if (widget.initialScene != null) {
-      final scene = widget.initialScene!;
-      _character = scene['character']?.toString() ?? '';
-      _dialogue = scene['dialogue']?.toString() ?? '';
-      _choices = ((scene['choices'] as List?) ?? [])
-          .map((e) => e.toString())
-          .toList();
-      _isEnding = scene['is_ending'] == true;
-    } else if (widget.resume) {
-      _loadLastScene();
-    }
+    _sentences = _splitIntoSentences(widget.content);
+    _sentenceKeys
+        .addAll(List.generate(_sentences.length, (_) => GlobalKey()));
+    _tts.setCompletionHandler(_onTtsComplete);
   }
 
   @override
   void dispose() {
     _tts.stop();
-    _freeText.dispose();
+    _scrollCtl.dispose();
     super.dispose();
   }
 
-  Future<void> _loadLastScene() async {
-    final me = context.read<MeController>();
-    setState(() => _loading = true);
-    try {
-      final rows = await _repository.getChatHistory(
-        scopeKey: 'story:${widget.sessionId}',
-        token: me.token,
-      );
-      if (rows.isEmpty) return;
-      final last = rows.last as Map;
-      if (last['role'] == 'assistant') {
-        final text = last['content']?.toString() ?? '';
-        final parts = text.split(':');
-        if (parts.length > 1) {
-          _character = parts.first.trim();
-          _dialogue = parts.sublist(1).join(':').trim();
-        } else {
-          _character = '';
-          _dialogue = text;
+  List<String> _splitIntoSentences(String content) {
+    // Keep paragraphs + split by sentence punctuation (including CJK)
+    final text = content.trim();
+    if (text.isEmpty) return [];
+    final pieces = <String>[];
+    final buf = StringBuffer();
+    final enders = {'.', '!', '?', '。', '！', '？', '\n'};
+    for (var i = 0; i < text.length; i++) {
+      final ch = text[i];
+      buf.write(ch);
+      if (enders.contains(ch)) {
+        // Consume any following ending punctuation / newlines together
+        while (i + 1 < text.length && enders.contains(text[i + 1])) {
+          buf.write(text[i + 1]);
+          i++;
         }
+        final trimmed = buf.toString().trim();
+        if (trimmed.isNotEmpty) pieces.add(trimmed);
+        buf.clear();
       }
-      if (mounted) setState(() {});
-    } catch (_) {}
-    if (mounted) setState(() => _loading = false);
+    }
+    final rest = buf.toString().trim();
+    if (rest.isNotEmpty) pieces.add(rest);
+    return pieces;
   }
 
-  Future<void> _speak(String text) async {
+  Future<void> _applyVoice() async {
+    final prefs = context.read<VoicePrefs>();
     final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
     await _tts.setLanguage(lang);
-    await _tts.setSpeechRate(0.5);
+    await _tts.setSpeechRate(prefs.rate);
     await _tts.setPitch(1.0);
-    await _tts.speak(text);
+    final name = prefs.voiceName;
+    final locale = prefs.voiceLocale ?? lang;
+    if (name != null && name.isNotEmpty) {
+      try {
+        await _tts.setVoice({'name': name, 'locale': locale});
+      } catch (_) {}
+    }
   }
 
-  Future<void> _step({int? choiceIndex, String? freeText}) async {
-    if (_loading || _isEnding) return;
-    final me = context.read<MeController>();
-    setState(() => _loading = true);
-    try {
-      final data = await _repository.stepStory(
-        sessionId: widget.sessionId,
-        choiceIndex: choiceIndex,
-        freeText: freeText,
-        token: me.token,
+  Future<void> _speakCurrent() async {
+    if (_sentences.isEmpty) return;
+    await _applyVoice();
+    await _tts.speak(_sentences[_currentIdx]);
+  }
+
+  void _onTtsComplete() {
+    if (!_playing) return;
+    if (_currentIdx < _sentences.length - 1) {
+      setState(() => _currentIdx++);
+      _scrollToCurrent();
+      _speakCurrent();
+    } else {
+      setState(() => _playing = false);
+    }
+  }
+
+  Future<void> _togglePlay() async {
+    if (_playing) {
+      await _tts.stop();
+      setState(() => _playing = false);
+    } else {
+      setState(() => _playing = true);
+      await _speakCurrent();
+    }
+  }
+
+  void _jumpTo(int idx) {
+    if (idx < 0 || idx >= _sentences.length) return;
+    setState(() => _currentIdx = idx);
+    _scrollToCurrent();
+    if (_playing) {
+      _tts.stop();
+      _speakCurrent();
+    }
+  }
+
+  void _scrollToCurrent() {
+    final key = _sentenceKeys[_currentIdx];
+    final ctx = key.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 350),
+        alignment: 0.3,
+        curve: Curves.easeInOut,
       );
-      if (!mounted) return;
-      setState(() {
-        _character = data['character']?.toString() ?? '';
-        _dialogue = data['dialogue']?.toString() ?? '';
-        _choices = ((data['choices'] as List?) ?? [])
-            .map((e) => e.toString())
-            .toList();
-        _isEnding = data['is_ending'] == true;
-        _loading = false;
-      });
-      _freeText.clear();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _loading = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
@@ -160,239 +175,168 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final dialogueColor = cs.onSurface;
+    final progress = _sentences.isEmpty
+        ? 0.0
+        : (_currentIdx + 1) / _sentences.length;
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: widget.genreColors,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Top bar
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
+      backgroundColor: cs.surface,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Top bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back_ios_new_rounded,
+                        color: cs.onSurface),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
-              ),
-              // Setting banner
-              if (_setting != null && _setting!.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                  child: Text(
-                    _setting!,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontStyle: FontStyle.italic,
-                      fontSize: 13,
+                        if (widget.author.isNotEmpty)
+                          Text(
+                            widget.author,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                  IconButton(
+                    tooltip: _tNative('select_voice'),
+                    onPressed: () => showVoicePickerDialog(
+                      context: context,
+                      targetLanguage: widget.targetLanguage,
+                      tNative: _tNative,
+                    ),
+                    icon: Icon(Icons.tune_rounded, color: cs.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            // Body
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollCtl,
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: List.generate(_sentences.length, (i) {
+                    final active = i == _currentIdx;
+                    return Container(
+                      key: _sentenceKeys[i],
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 4),
+                      decoration: active
+                          ? BoxDecoration(
+                              color: cs.primaryContainer
+                                  .withValues(alpha: 0.35),
+                              borderRadius: BorderRadius.circular(6),
+                            )
+                          : null,
+                      child: buildTappableText(
+                        text: _sentences[i],
+                        textColor: cs.onSurface,
+                        onTapWord: _onWordTap,
+                        fontSize: 16,
+                      ),
+                    );
+                  }),
                 ),
-              // Character portrait
-              Expanded(
-                child: Center(
-                  child: Column(
+              ),
+            ),
+            // Bottom controls
+            Container(
+              decoration: BoxDecoration(
+                color: cs.surfaceContainer,
+                border: Border(
+                  top: BorderSide(color: cs.outlineVariant),
+                ),
+              ),
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 8,
+                bottom: 8 + MediaQuery.of(context).viewPadding.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${(progress * 100).round()}%',
+                        style: TextStyle(
+                          color: cs.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 4,
+                          backgroundColor:
+                              cs.surfaceContainerHighest,
+                          valueColor:
+                              AlwaysStoppedAnimation(cs.primary),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        width: 120,
-                        height: 120,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.18),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.35),
-                            width: 3,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.person_rounded,
-                              color: Colors.white, size: 72),
+                      IconButton(
+                        iconSize: 28,
+                        onPressed: _currentIdx > 0
+                            ? () => _jumpTo(_currentIdx - 1)
+                            : null,
+                        icon: const Icon(Icons.skip_previous_rounded),
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton(
+                        iconSize: 40,
+                        onPressed: _togglePlay,
+                        icon: Icon(
+                          _playing
+                              ? Icons.pause_circle_filled_rounded
+                              : Icons.play_circle_filled_rounded,
+                          color: cs.primary,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      if (_character.isNotEmpty)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Text(
-                            _character,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              // Dialogue + choices container
-              Container(
-                decoration: BoxDecoration(
-                  color: cs.surface,
-                  borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(24)),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    18,
-                    18,
-                    18,
-                    18 + MediaQuery.of(context).padding.bottom,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => _speak(_dialogue),
-                            child: Icon(Icons.volume_up_rounded,
-                                size: 22, color: cs.primary),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _loading && _dialogue.isEmpty
-                                ? const Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 8),
-                                    child: LinearProgressIndicator(
-                                        minHeight: 3),
-                                  )
-                                : buildTappableText(
-                                    text: _dialogue,
-                                    textColor: dialogueColor,
-                                    onTapWord: _onWordTap,
-                                    fontSize: 16,
-                                  ),
-                          ),
-                        ],
+                      const SizedBox(width: 12),
+                      IconButton(
+                        iconSize: 28,
+                        onPressed: _currentIdx < _sentences.length - 1
+                            ? () => _jumpTo(_currentIdx + 1)
+                            : null,
+                        icon: const Icon(Icons.skip_next_rounded),
                       ),
-                      const SizedBox(height: 14),
-                      if (_isEnding)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          decoration: BoxDecoration(
-                            color: cs.primaryContainer,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _tNative('story_ending'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: cs.onPrimaryContainer,
-                            ),
-                          ),
-                        )
-                      else ...[
-                        ..._choices.asMap().entries.map(
-                              (entry) => Padding(
-                                padding: const EdgeInsets.only(bottom: 8),
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  child: OutlinedButton(
-                                    onPressed: _loading
-                                        ? null
-                                        : () =>
-                                            _step(choiceIndex: entry.key),
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12, horizontal: 14),
-                                      side: BorderSide(color: cs.primary),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12),
-                                      ),
-                                      alignment: Alignment.centerLeft,
-                                    ),
-                                    child: Text(
-                                      '${entry.key + 1}. ${entry.value}',
-                                      style: TextStyle(
-                                        color: cs.onSurface,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _freeText,
-                                enabled: !_loading,
-                                decoration: InputDecoration(
-                                  hintText: _tNative('story_action_hint'),
-                                  isDense: true,
-                                  filled: true,
-                                  fillColor: cs.surfaceContainerHighest
-                                      .withValues(alpha: 0.6),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 10),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            IconButton.filled(
-                              onPressed: _loading
-                                  ? null
-                                  : () {
-                                      final t = _freeText.text.trim();
-                                      if (t.isNotEmpty) {
-                                        _step(freeText: t);
-                                      }
-                                    },
-                              icon: const Icon(Icons.send_rounded, size: 18),
-                            ),
-                          ],
-                        ),
-                      ],
                     ],
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

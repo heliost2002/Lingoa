@@ -5,14 +5,21 @@ import re
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import Column, DateTime, Integer, String, func
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Integer,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from ....shared.auth import get_current_user
 from ....shared.config import settings
 from ....shared.db.base import Base
 from ....shared.db.session import get_db
-from .chat_history import ChatMessageModel
 
 router = APIRouter()
 
@@ -27,25 +34,33 @@ _LANG_LABELS = {
     "es": "Spanish",
 }
 
+_LEVEL_WORDS = {
+    "A1": (200, 400),
+    "A2": (400, 700),
+    "B1": (700, 1100),
+    "B2": (1000, 1400),
+    "C1": (1300, 1800),
+}
+
 _LEVEL_BLURB = {
     "A1": "very simple vocabulary, only present tense, short sentences, the 500 most common words",
     "A2": "basic vocabulary, simple past/future, short concrete sentences, 1500 most common words",
-    "B1": "everyday vocabulary with moderate complexity, 3000 common words, connectors and subordinate clauses",
-    "B2": "varied vocabulary with complex structures including conditionals, passive voice, discourse markers",
-    "C1": "advanced vocabulary, nuanced expressions, idioms, sophisticated grammar and abstract topics",
+    "B1": "everyday vocabulary with moderate complexity, 3000 common words",
+    "B2": "varied vocabulary with complex structures including conditionals, passive voice",
+    "C1": "advanced vocabulary, nuanced expressions, idioms, sophisticated grammar",
 }
 
 _GENRE_HINT = {
-    "fantasy": "a fantasy world with magic, creatures, knights or wizards",
-    "mystery": "a mystery with puzzles, clues, and a detective-style investigation",
-    "romance": "a warm, lighthearted romance with believable characters",
-    "scifi": "a science fiction setting with space, technology, or near-future themes",
-    "slice_of_life": "everyday slice-of-life scenarios in familiar settings",
-    "adventure": "an exciting adventure with travel, challenges, and discovery",
+    "fantasy": "a fantasy tale with magic, creatures, or heroes",
+    "mystery": "a mystery with clues, suspense, and a satisfying reveal",
+    "romance": "a warm, lighthearted romance",
+    "scifi": "a science fiction story with technology or future themes",
+    "slice_of_life": "an everyday slice-of-life scenario",
+    "adventure": "an exciting adventure with travel and challenges",
 }
 
 
-class StorySessionModel(Base):
+class StoryModel(Base):
     __tablename__ = "story_sessions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -55,44 +70,49 @@ class StorySessionModel(Base):
     level: Mapped[str] = mapped_column(String(10), default="A2")
     genre: Mapped[str] = mapped_column(String(30), default="fantasy")
     title: Mapped[str] = mapped_column(String(255), default="")
+    author: Mapped[str] = mapped_column(String(100), default="")
+    full_text: Mapped[str] = mapped_column(Text, default="")
+    word_count: Mapped[int] = mapped_column(Integer, default=0)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
 
-class StartStoryRequest(BaseModel):
+class GenerateStoryRequest(BaseModel):
+    prompt: str | None = None
     genre: str = "fantasy"
     level: str = "A2"
     target_language: str | None = None
     native_language: str | None = None
+    is_public: bool = False
 
 
-class StoryScene(BaseModel):
-    character: str
-    dialogue: str
-    choices: list[str]
-    is_ending: bool = False
-
-
-class StartStoryResponse(BaseModel):
-    session_id: int
-    title: str
-    setting: str
-    scene: StoryScene
-
-
-class StepStoryRequest(BaseModel):
-    session_id: int
-    choice_index: int | None = None
-    free_text: str | None = None
-
-
-class StoryListItem(BaseModel):
+class StorySummary(BaseModel):
     id: int
     title: str
+    author: str
     genre: str
     level: str
     target_language: str
+    word_count: int
+    is_public: bool
     updated_at: datetime | None
+
+    class Config:
+        from_attributes = True
+
+
+class StoryFull(BaseModel):
+    id: int
+    title: str
+    author: str
+    genre: str
+    level: str
+    target_language: str
+    native_language: str
+    content: str
+    word_count: int
+    is_public: bool
 
     class Config:
         from_attributes = True
@@ -120,7 +140,6 @@ async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) 
                 detail = exc.response.text or str(exc)
             last_exc = HTTPException(status_code=502, detail=f"LLM error: {detail}")
             continue
-
         content = data.get("message", {}).get("content") or data.get("response") or ""
         if content.strip():
             return content.strip()
@@ -128,236 +147,256 @@ async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) 
     raise last_exc  # type: ignore[misc]
 
 
-def _parse_scene_json(raw: str) -> dict:
-    """Extract JSON object from LLM response, tolerant to extra text."""
+def _parse_story_json(raw: str) -> dict:
     m = re.search(r"\{[\s\S]*\}", raw)
     if not m:
-        raise HTTPException(status_code=502, detail="Invalid scene format from LLM")
+        raise HTTPException(status_code=502, detail="Invalid story format from LLM")
     try:
         return json.loads(m.group(0))
     except json.JSONDecodeError:
-        raise HTTPException(status_code=502, detail="Malformed scene JSON")
+        raise HTTPException(status_code=502, detail="Malformed story JSON")
 
 
-def _system_prompt(genre: str, level: str, target_label: str, scene_num: int, total_scenes: int = 12) -> str:
-    genre_hint = _GENRE_HINT.get(genre, "an engaging story")
-    level_blurb = _LEVEL_BLURB.get(level.upper(), _LEVEL_BLURB["A2"])
-    near_end = scene_num >= total_scenes - 2
-    ending_hint = (
-        "You are approaching the end of the story. Wrap it up in the next 1-2 scenes."
-        if near_end else ""
-    )
-    return (
-        f"You are an interactive fiction writer. Write a {genre_hint} in {target_label}. "
-        f"Language level: CEFR {level} — use {level_blurb}. "
-        "Each scene = 2-4 short sentences of dialogue or narration from ONE character. "
-        "After the scene, provide exactly 3 very short action choices (under 8 words each) "
-        "for the learner to pick what happens next. "
-        f"{ending_hint} "
-        "Respond ONLY with a JSON object, no markdown code fences, no extra commentary. "
-        "Format: {\"character\": \"name\", \"dialogue\": \"...\", \"choices\": [\"c1\", \"c2\", \"c3\"], "
-        "\"is_ending\": false}. "
-        "Set is_ending to true ONLY on the final scene (then choices can be [])."
-    )
+def _count_words(text: str, lang: str) -> int:
+    # CJK: count characters; Latin/Korean: count whitespace tokens
+    if lang in ("zh-Hant", "ja"):
+        return len([c for c in text if c.strip()])
+    return len([w for w in text.split() if w.strip()])
 
 
-@router.post("/story/start", response_model=StartStoryResponse)
-async def start_story(
-    payload: StartStoryRequest,
+@router.post("/story/generate", response_model=StoryFull)
+async def generate_story(
+    payload: GenerateStoryRequest,
     current_user: str = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> StartStoryResponse:
+) -> StoryFull:
     target = payload.target_language or "en"
     native = payload.native_language or "en"
     level = (payload.level or "A2").upper()
     genre = payload.genre or "fantasy"
     target_label = _LANG_LABELS.get(target, target)
+    genre_hint = _GENRE_HINT.get(genre, "an engaging story")
+    level_blurb = _LEVEL_BLURB.get(level, _LEVEL_BLURB["A2"])
+    low, high = _LEVEL_WORDS.get(level, _LEVEL_WORDS["A2"])
 
-    sys_prompt = _system_prompt(genre, level, target_label, scene_num=1)
-    user_prompt = (
-        f"Start a brand new {genre} story. Include: a short title (keep it in {target_label}), "
-        "a one-sentence setting description, introduce the main character with a name, "
-        "then give the opening scene. "
-        "Extend the JSON with extra fields: \"title\", \"setting\". "
-        "Final format: {\"title\": \"...\", \"setting\": \"...\", \"character\": \"...\", "
-        "\"dialogue\": \"...\", \"choices\": [\"c1\",\"c2\",\"c3\"], \"is_ending\": false}"
+    topic = (payload.prompt or "").strip()
+    topic_line = f"The learner wants a story about: {topic}. " if topic else ""
+
+    sys_prompt = (
+        f"You are a bilingual graded reader author. Write {genre_hint} as a "
+        f"complete short story in {target_label}. "
+        f"Use {level_blurb}. "
+        f"Target length: between {low} and {high} words. "
+        "Make the story engaging with a clear beginning, middle, and end. "
+        "Include some dialogue. Do not include choices or branching. "
+        f"{topic_line}"
+        "Respond ONLY with a JSON object, no markdown fences. "
+        "Format: {\"title\": \"...\", \"content\": \"...\"}. "
+        "Inside content, use normal paragraphs separated by \\n\\n."
     )
     raw = await _ollama_chat(
         [
             {"role": "system", "content": sys_prompt},
-            {"role": "user", "content": user_prompt},
+            {"role": "user", "content": "Write the story now."},
         ],
-        max_tokens=500,
+        max_tokens=max(600, high + 200),
     )
-    data = _parse_scene_json(raw)
+    data = _parse_story_json(raw)
 
-    session_row = StorySessionModel(
+    title = str(data.get("title", "")).strip()[:255] or f"{genre.title()} story"
+    content = str(data.get("content", "")).strip()
+    if not content:
+        raise HTTPException(status_code=502, detail="Story content empty")
+
+    row = StoryModel(
         username=current_user,
         target_language=target,
         native_language=native,
         level=level,
         genre=genre,
-        title=str(data.get("title", "")).strip()[:255] or f"{genre.title()} story",
+        title=title,
+        author=current_user,
+        full_text=content,
+        word_count=_count_words(content, target),
+        is_public=bool(payload.is_public),
     )
-    db.add(session_row)
+    db.add(row)
     db.commit()
-    db.refresh(session_row)
-
-    scope = f"story:{session_row.id}"
-    opening_text = (
-        f"{data.get('character', '')}: {data.get('dialogue', '')}".strip().lstrip(":")
-    )
-    db.add(
-        ChatMessageModel(
-            username=current_user,
-            scope_key=scope,
-            role="assistant",
-            content=opening_text,
-        )
-    )
-    db.commit()
-
-    choices = [str(c) for c in data.get("choices", []) if str(c).strip()][:3]
-    return StartStoryResponse(
-        session_id=session_row.id,
-        title=session_row.title,
-        setting=str(data.get("setting", "")),
-        scene=StoryScene(
-            character=str(data.get("character", "")),
-            dialogue=str(data.get("dialogue", "")),
-            choices=choices,
-            is_ending=bool(data.get("is_ending", False)),
-        ),
+    db.refresh(row)
+    return StoryFull(
+        id=row.id,
+        title=row.title,
+        author=row.author,
+        genre=row.genre,
+        level=row.level,
+        target_language=row.target_language,
+        native_language=row.native_language,
+        content=row.full_text,
+        word_count=row.word_count,
+        is_public=row.is_public,
     )
 
 
-@router.post("/story/step", response_model=StoryScene)
-async def step_story(
-    payload: StepStoryRequest,
+@router.get("/story/public", response_model=list[StorySummary])
+def list_public_stories(
+    target_language: str | None = None,
     current_user: str = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> StoryScene:
-    session_row = (
-        db.query(StorySessionModel)
-        .filter(
-            StorySessionModel.id == payload.session_id,
-            StorySessionModel.username == current_user,
-        )
-        .first()
-    )
-    if session_row is None:
-        raise HTTPException(status_code=404, detail="Story session not found")
-
-    scope = f"story:{session_row.id}"
-    history_rows = (
-        db.query(ChatMessageModel)
-        .filter(
-            ChatMessageModel.username == current_user,
-            ChatMessageModel.scope_key == scope,
-        )
-        .order_by(ChatMessageModel.id.asc())
-        .all()
-    )
-
-    target_label = _LANG_LABELS.get(session_row.target_language, session_row.target_language)
-    scene_num = sum(1 for r in history_rows if r.role == "assistant") + 1
-    sys_prompt = _system_prompt(
-        session_row.genre, session_row.level, target_label, scene_num=scene_num
-    )
-
-    messages: list[dict] = [{"role": "system", "content": sys_prompt}]
-    for r in history_rows:
-        messages.append({"role": r.role, "content": r.content})
-
-    if payload.free_text and payload.free_text.strip():
-        user_action = payload.free_text.strip()
-    elif payload.choice_index is not None:
-        # Inspect last assistant message for its choices — just label by index.
-        user_action = f"[Choice {payload.choice_index + 1}]"
-    else:
-        raise HTTPException(status_code=400, detail="Provide choice_index or free_text")
-
-    messages.append(
-        {
-            "role": "user",
-            "content": (
-                f"The learner picks: {user_action}. Continue the story with the next scene. "
-                "Respond ONLY with the JSON scene object as instructed."
-            ),
-        }
-    )
-
-    raw = await _ollama_chat(messages, max_tokens=400)
-    data = _parse_scene_json(raw)
-
-    # Persist
-    db.add(
-        ChatMessageModel(
-            username=current_user,
-            scope_key=scope,
-            role="user",
-            content=user_action,
-        )
-    )
-    scene_text = (
-        f"{data.get('character', '')}: {data.get('dialogue', '')}".strip().lstrip(":")
-    )
-    db.add(
-        ChatMessageModel(
-            username=current_user,
-            scope_key=scope,
-            role="assistant",
-            content=scene_text,
-        )
-    )
-    session_row.updated_at = func.now()
-    db.commit()
-
-    choices = [str(c) for c in data.get("choices", []) if str(c).strip()][:3]
-    is_ending = bool(data.get("is_ending", False))
-    return StoryScene(
-        character=str(data.get("character", "")),
-        dialogue=str(data.get("dialogue", "")),
-        choices=[] if is_ending else choices,
-        is_ending=is_ending,
-    )
+) -> list[StorySummary]:
+    q = db.query(StoryModel).filter(StoryModel.is_public.is_(True))
+    if target_language:
+        q = q.filter(StoryModel.target_language == target_language)
+    rows = q.order_by(StoryModel.updated_at.desc()).all()
+    return [StorySummary.model_validate(r) for r in rows]
 
 
-@router.get("/story/sessions", response_model=list[StoryListItem])
-def list_sessions(
+@router.get("/story/mine", response_model=list[StorySummary])
+def list_my_stories(
     current_user: str = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> list[StoryListItem]:
+) -> list[StorySummary]:
     rows = (
-        db.query(StorySessionModel)
-        .filter(StorySessionModel.username == current_user)
-        .order_by(StorySessionModel.updated_at.desc())
+        db.query(StoryModel)
+        .filter(StoryModel.username == current_user)
+        .order_by(StoryModel.updated_at.desc())
         .all()
     )
-    return [StoryListItem.model_validate(r) for r in rows]
+    return [StorySummary.model_validate(r) for r in rows]
 
 
-@router.delete("/story/sessions/{session_id}")
-def delete_session(
-    session_id: int,
+@router.get("/story/{story_id}", response_model=StoryFull)
+def get_story(
+    story_id: int,
+    current_user: str = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> StoryFull:
+    row = db.query(StoryModel).filter(StoryModel.id == story_id).first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Story not found")
+    if not row.is_public and row.username != current_user:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return StoryFull(
+        id=row.id,
+        title=row.title,
+        author=row.author,
+        genre=row.genre,
+        level=row.level,
+        target_language=row.target_language,
+        native_language=row.native_language,
+        content=row.full_text,
+        word_count=row.word_count,
+        is_public=row.is_public,
+    )
+
+
+@router.delete("/story/{story_id}")
+def delete_story(
+    story_id: int,
     current_user: str = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
     row = (
-        db.query(StorySessionModel)
-        .filter(
-            StorySessionModel.id == session_id,
-            StorySessionModel.username == current_user,
-        )
+        db.query(StoryModel)
+        .filter(StoryModel.id == story_id, StoryModel.username == current_user)
         .first()
     )
     if row is None:
-        raise HTTPException(status_code=404, detail="Story session not found")
-    scope = f"story:{row.id}"
-    db.query(ChatMessageModel).filter(
-        ChatMessageModel.username == current_user,
-        ChatMessageModel.scope_key == scope,
-    ).delete()
+        raise HTTPException(status_code=404, detail="Story not found")
     db.delete(row)
     db.commit()
     return {"status": "deleted"}
+
+
+# --- Seed data ---
+
+_SEED_STORIES = [
+    {
+        "title": "The Face That Doesn't Appear",
+        "author": "Lingoa",
+        "genre": "mystery",
+        "level": "A2",
+        "target_language": "ja",
+        "native_language": "en",
+        "full_text": (
+            "リナは新しいスマホを買った。\n"
+            "カメラがとてもいい。\n\n"
+            "リナ：「いっぱい写真とろう。」\n\n"
+            "その日、友だちと写真をとった。\n"
+            "三人で、ピース。\n"
+            "パシャ。\n\n"
+            "でも――\n"
+            "写真を見て、リナは止まった。\n\n"
+            "リナ：「あれ？」\n\n"
+            "自分の顔が、写っていない。\n"
+            "ほかの二人は、ちゃんと写っている。\n\n"
+            "次の日、家でもう一度とった。\n"
+            "母と弟と。\n"
+            "やっぱり、自分の顔だけない。\n\n"
+            "夜、ベッドで、リナは考えた。\n"
+            "「新しいスマホ、変なのかな。」\n\n"
+            "でも、窓の向こうに、\n"
+            "だれかが静かに、こちらを見ていた。"
+        ),
+    },
+    {
+        "title": "The Little Robot in the Garden",
+        "author": "Lingoa",
+        "genre": "slice_of_life",
+        "level": "A1",
+        "target_language": "en",
+        "native_language": "en",
+        "full_text": (
+            "Mia loves her garden. Every morning she waters the flowers.\n\n"
+            "One day she finds a small robot under a rose bush.\n"
+            "\"Hello,\" she says. \"Who are you?\"\n\n"
+            "The robot blinks blue lights.\n"
+            "\"I am Tom,\" it says. \"I help plants.\"\n\n"
+            "Mia smiles. She gives Tom a drop of water.\n"
+            "\"Can you stay?\" she asks.\n\n"
+            "\"Yes,\" Tom says. \"We can be friends.\"\n\n"
+            "Now every day Mia and Tom take care of the garden.\n"
+            "The flowers are happy, and so are they."
+        ),
+    },
+    {
+        "title": "Le café du dimanche",
+        "author": "Lingoa",
+        "genre": "slice_of_life",
+        "level": "A2",
+        "target_language": "fr",
+        "native_language": "en",
+        "full_text": (
+            "Chaque dimanche, Claire va au petit café à côté de la gare.\n"
+            "Elle commande toujours un café au lait et un croissant.\n\n"
+            "Un dimanche, il pleut beaucoup. Le café est presque vide.\n"
+            "Un homme entre et s'assoit en face d'elle.\n\n"
+            "« Est-ce que je peux lire votre journal ? » demande-t-il.\n"
+            "« Bien sûr, » répond Claire.\n\n"
+            "Ils parlent pendant une heure. Il s'appelle Paul et il adore les livres.\n"
+            "Le dimanche suivant, Paul est là, avec deux cafés au lait.\n"
+            "« Cette fois, c'est moi qui invite, » dit-il en souriant."
+        ),
+    },
+]
+
+
+def ensure_seed_stories(db: Session) -> None:
+    """Insert public demo stories if none exist yet."""
+    existing = db.query(StoryModel).filter(StoryModel.is_public.is_(True)).count()
+    if existing > 0:
+        return
+    for s in _SEED_STORIES:
+        row = StoryModel(
+            username="system",
+            target_language=s["target_language"],
+            native_language=s["native_language"],
+            level=s["level"],
+            genre=s["genre"],
+            title=s["title"],
+            author=s["author"],
+            full_text=s["full_text"],
+            word_count=_count_words(s["full_text"], s["target_language"]),
+            is_public=True,
+        )
+        db.add(row)
+    db.commit()

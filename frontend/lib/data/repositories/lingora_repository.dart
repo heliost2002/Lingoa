@@ -171,49 +171,72 @@ class LingoraRepository {
     return _expectSuccess(response, fallbackMessage: 'Suggestions failed');
   }
 
-  Future<Map<String, dynamic>> startStory({
+  Future<Map<String, dynamic>> generateStory({
+    String? prompt,
     required String genre,
     required String level,
     required String targetLanguage,
     required String nativeLanguage,
+    bool isPublic = false,
     String? token,
   }) async {
     final response = await http.post(
-      Uri.parse('$_storyUrl/start'),
+      Uri.parse('$_storyUrl/generate'),
       headers: _jsonHeaders(token: token),
       body: jsonEncode({
+        if (prompt != null && prompt.isNotEmpty) 'prompt': prompt,
         'genre': genre,
         'level': level,
         'target_language': targetLanguage,
         'native_language': nativeLanguage,
+        'is_public': isPublic,
       }),
     );
-    return _expectSuccess(response, fallbackMessage: 'Failed to start story');
+    return _expectSuccess(response,
+        fallbackMessage: 'Failed to generate story');
   }
 
-  Future<Map<String, dynamic>> stepStory({
-    required int sessionId,
-    int? choiceIndex,
-    String? freeText,
-    String? token,
-  }) async {
-    final response = await http.post(
-      Uri.parse('$_storyUrl/step'),
-      headers: _jsonHeaders(token: token),
-      body: jsonEncode({
-        'session_id': sessionId,
-        if (choiceIndex != null) 'choice_index': choiceIndex,
-        if (freeText != null) 'free_text': freeText,
-      }),
-    );
-    return _expectSuccess(response, fallbackMessage: 'Failed to advance story');
-  }
-
-  Future<List<dynamic>> getStorySessions({String? token}) async {
+  Future<List<dynamic>> getPublicStories(
+      {String? targetLanguage, String? token}) async {
+    final query = targetLanguage != null && targetLanguage.isNotEmpty
+        ? '?target_language=$targetLanguage'
+        : '';
     final response = await http.get(
-      Uri.parse('$_storyUrl/sessions'),
+      Uri.parse('$_storyUrl/public$query'),
       headers: token != null ? _authHeaders(token) : {},
     );
+    return _decodeList(response, 'Failed to load public stories');
+  }
+
+  Future<List<dynamic>> getMyStories({String? token}) async {
+    final response = await http.get(
+      Uri.parse('$_storyUrl/mine'),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    return _decodeList(response, 'Failed to load my stories');
+  }
+
+  Future<Map<String, dynamic>> getStoryById(
+      {required int id, String? token}) async {
+    final response = await http.get(
+      Uri.parse('$_storyUrl/$id'),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    return _expectSuccess(response, fallbackMessage: 'Failed to load story');
+  }
+
+  Future<void> deleteStory({required int id, String? token}) async {
+    final response = await http.delete(
+      Uri.parse('$_storyUrl/$id'),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('Failed to delete story',
+          statusCode: response.statusCode);
+    }
+  }
+
+  List<dynamic> _decodeList(http.Response response, String fallbackMessage) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       final body = response.body.trim();
       if (body.isEmpty) return [];
@@ -221,17 +244,7 @@ class LingoraRepository {
       if (decoded is List) return decoded;
       return [];
     }
-    throw ApiException('Failed to load stories', statusCode: response.statusCode);
-  }
-
-  Future<void> deleteStorySession({required int sessionId, String? token}) async {
-    final response = await http.delete(
-      Uri.parse('$_storyUrl/sessions/$sessionId'),
-      headers: token != null ? _authHeaders(token) : {},
-    );
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiException('Failed to delete story', statusCode: response.statusCode);
-    }
+    throw ApiException(fallbackMessage, statusCode: response.statusCode);
   }
 
   Future<void> saveChatMessage({
