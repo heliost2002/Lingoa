@@ -148,13 +148,75 @@ async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) 
 
 
 def _parse_story_json(raw: str) -> dict:
-    m = re.search(r"\{[\s\S]*\}", raw)
+    # Strip markdown code fences if present
+    cleaned = raw.strip()
+    fence = re.match(r"^```(?:json)?\s*([\s\S]*?)\s*```\s*$", cleaned)
+    if fence:
+        cleaned = fence.group(1).strip()
+
+    m = re.search(r"\{[\s\S]*\}", cleaned)
     if not m:
+        # Final fallback: try to extract title from first line + rest as content
+        first_line = cleaned.split("\n", 1)
+        if len(first_line) == 2:
+            return {"title": first_line[0].strip(), "content": first_line[1].strip()}
         raise HTTPException(status_code=502, detail="Invalid story format from LLM")
+
+    snippet = m.group(0)
     try:
-        return json.loads(m.group(0))
+        return json.loads(snippet)
     except json.JSONDecodeError:
-        raise HTTPException(status_code=502, detail="Malformed story JSON")
+        pass
+
+    # Escape raw newlines inside string values (common LLM mistake)
+    try:
+        escaped = _escape_newlines_in_strings(snippet)
+        return json.loads(escaped)
+    except json.JSONDecodeError:
+        pass
+
+    # Last resort: extract title + content via regex tolerant to multiline
+    title_match = re.search(r'"title"\s*:\s*"([^"]*)"', snippet)
+    content_match = re.search(
+        r'"content"\s*:\s*"([\s\S]*?)"\s*[,}]', snippet
+    )
+    if content_match:
+        return {
+            "title": title_match.group(1) if title_match else "",
+            "content": content_match.group(1).replace('\\"', '"').replace("\\n", "\n"),
+        }
+    raise HTTPException(status_code=502, detail="Malformed story JSON")
+
+
+def _escape_newlines_in_strings(text: str) -> str:
+    """Escape literal newlines/tabs inside JSON string values (between quotes)."""
+    out = []
+    in_str = False
+    escape = False
+    for ch in text:
+        if escape:
+            out.append(ch)
+            escape = False
+            continue
+        if ch == "\\":
+            out.append(ch)
+            escape = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            out.append(ch)
+            continue
+        if in_str and ch == "\n":
+            out.append("\\n")
+            continue
+        if in_str and ch == "\r":
+            out.append("\\r")
+            continue
+        if in_str and ch == "\t":
+            out.append("\\t")
+            continue
+        out.append(ch)
+    return "".join(out)
 
 
 def _count_words(text: str, lang: str) -> int:
