@@ -194,7 +194,7 @@ class LingoraRepository {
               'is_public': isPublic,
             }),
           )
-          .timeout(const Duration(seconds: 150));
+          .timeout(const Duration(seconds: 240));
       return _expectSuccess(response,
           fallbackMessage: 'Failed to generate story');
     } on ApiException {
