@@ -10,6 +10,7 @@ from .api.v1.routes.lessons import router as lessons_router
 from .api.v1.routes.chat import router as chat_router
 from .api.v1.routes.vocabulary import router as vocabulary_router
 from .api.v1.routes.chat_history import router as chat_history_router
+from .api.v1.routes.story import router as story_router
 from .shared.config import settings
 from .shared.db.base import Base
 from .shared.db.session import engine, ping_db
@@ -27,6 +28,7 @@ app.include_router(lessons_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1", tags=["chat"])
 app.include_router(vocabulary_router, prefix="/api/v1", tags=["vocabulary"])
 app.include_router(chat_history_router, prefix="/api/v1", tags=["chat-history"])
+app.include_router(story_router, prefix="/api/v1", tags=["story"])
 
 
 @app.on_event("startup")

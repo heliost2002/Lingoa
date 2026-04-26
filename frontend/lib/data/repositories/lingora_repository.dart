@@ -22,6 +22,7 @@ class LingoraRepository {
   static final _suggestUrl = '$kApiBaseUrl/api/v1/suggest';
   static final _vocabularyUrl = '$kApiBaseUrl/api/v1/vocabulary';
   static final _chatHistoryUrl = '$kApiBaseUrl/api/v1/chat-history';
+  static final _storyUrl = '$kApiBaseUrl/api/v1/story';
 
   Future<Map<String, dynamic>> getMyProfile(String token) async {
     final response = await http.get(
@@ -168,6 +169,69 @@ class LingoraRepository {
       }),
     );
     return _expectSuccess(response, fallbackMessage: 'Suggestions failed');
+  }
+
+  Future<Map<String, dynamic>> startStory({
+    required String genre,
+    required String level,
+    required String targetLanguage,
+    required String nativeLanguage,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$_storyUrl/start'),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'genre': genre,
+        'level': level,
+        'target_language': targetLanguage,
+        'native_language': nativeLanguage,
+      }),
+    );
+    return _expectSuccess(response, fallbackMessage: 'Failed to start story');
+  }
+
+  Future<Map<String, dynamic>> stepStory({
+    required int sessionId,
+    int? choiceIndex,
+    String? freeText,
+    String? token,
+  }) async {
+    final response = await http.post(
+      Uri.parse('$_storyUrl/step'),
+      headers: _jsonHeaders(token: token),
+      body: jsonEncode({
+        'session_id': sessionId,
+        if (choiceIndex != null) 'choice_index': choiceIndex,
+        if (freeText != null) 'free_text': freeText,
+      }),
+    );
+    return _expectSuccess(response, fallbackMessage: 'Failed to advance story');
+  }
+
+  Future<List<dynamic>> getStorySessions({String? token}) async {
+    final response = await http.get(
+      Uri.parse('$_storyUrl/sessions'),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final body = response.body.trim();
+      if (body.isEmpty) return [];
+      final decoded = jsonDecode(body);
+      if (decoded is List) return decoded;
+      return [];
+    }
+    throw ApiException('Failed to load stories', statusCode: response.statusCode);
+  }
+
+  Future<void> deleteStorySession({required int sessionId, String? token}) async {
+    final response = await http.delete(
+      Uri.parse('$_storyUrl/sessions/$sessionId'),
+      headers: token != null ? _authHeaders(token) : {},
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ApiException('Failed to delete story', statusCode: response.statusCode);
+    }
   }
 
   Future<void> saveChatMessage({

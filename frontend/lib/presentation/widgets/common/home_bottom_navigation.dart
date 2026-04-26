@@ -7,7 +7,7 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.onTap,
     required this.translate,
     required this.currentLessonTitle,
-    required this.academicTabTitle,
+    required this.storyTabTitle,
     required this.learnTabTitle,
     required this.hideFeedback,
   });
@@ -16,7 +16,7 @@ class HomeBottomNavigation extends StatelessWidget {
   final ValueChanged<int> onTap;
   final String Function(String key) translate;
   final String? currentLessonTitle;
-  final String? academicTabTitle;
+  final String? storyTabTitle;
   final String? learnTabTitle;
   final bool hideFeedback;
 
@@ -55,7 +55,7 @@ class HomeBottomNavigation extends StatelessWidget {
                         switch (currentIndex) {
                           0 =>
                             currentLessonTitle ?? translate('current_lesson'),
-                          1 => academicTabTitle ?? translate('tab_academic'),
+                          1 => storyTabTitle ?? translate('tab_story'),
                           2 => learnTabTitle ?? translate('tab_learn'),
                           _ => '',
                         },
@@ -86,9 +86,9 @@ class HomeBottomNavigation extends StatelessWidget {
                   label: translate('tab_conversation'),
                 ),
                 BottomNavigationBarItem(
-                  icon: const Icon(Icons.school_outlined),
-                  activeIcon: const Icon(Icons.school),
-                  label: translate('tab_academic'),
+                  icon: const Icon(Icons.auto_stories_outlined),
+                  activeIcon: const Icon(Icons.auto_stories),
+                  label: translate('tab_story'),
                 ),
                 BottomNavigationBarItem(
                   icon: const Icon(Icons.person_outline),

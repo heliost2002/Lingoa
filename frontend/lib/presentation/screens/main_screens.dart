@@ -6,7 +6,7 @@ import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
-import 'package:lingora_frontend/presentation/screens/tabs/academic/academic_tab_page.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/story/story_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/conversation/conversation_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/general/general_tab_page.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/learn/learn_tab_page.dart';
@@ -1356,29 +1356,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                AcademicTabPage(
-                  nativeLanguage: widget.nativeLanguage,
-                  onOpenAcademicLesson: (title, skill, topicKey) {
-                    me.setAcademicTabTitle(title);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ConversationDetailScreen(
-                          title: title,
-                          speaker: 'Academic Tutor',
-                          placeholder: t('chat_placeholder'),
-                          userName: me.username ?? t('loading'),
-                          nativeLanguage: widget.nativeLanguage,
-                          targetLanguage: me.targetLanguage ?? 'en',
-                          token: widget.token,
-                          topic: title,
-                          chatMode: 'academic',
-                          academicSkill: skill,
-                          academicTopicKey: topicKey,
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                StoryTabPage(nativeLanguage: widget.nativeLanguage),
                 LearnTabPage(nativeLanguage: widget.nativeLanguage),
                 RevisedTabPage(nativeLanguage: widget.nativeLanguage),
                 GeneralTabPage(
@@ -1398,7 +1376,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: (i) => setState(() => _selectedNav = i),
             translate: t,
             currentLessonTitle: me.currentLessonTitle,
-            academicTabTitle: me.academicTabTitle,
+            storyTabTitle: me.storyTabTitle,
             learnTabTitle: me.learnTabTitle,
             hideFeedback: me.hideFeedback,
           ),
