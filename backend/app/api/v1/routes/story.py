@@ -252,23 +252,37 @@ async def generate_story(
         "Make the story engaging with a clear beginning, middle, and end. "
         "Include some dialogue. Do not include choices or branching. "
         f"{topic_line}"
-        "Respond ONLY with a JSON object, no markdown fences. "
-        "Format: {\"title\": \"...\", \"content\": \"...\"}. "
-        "Inside content, use normal paragraphs separated by \\n\\n."
+        "Output ONLY a single JSON object. No markdown, no code fences, "
+        "no explanations, no text before or after the JSON. "
+        "The JSON must have exactly two fields:\n"
+        "  - title: a short catchy title string in the target language (not empty)\n"
+        "  - content: the full story text as ONE string, using \\n\\n between paragraphs\n"
+        "Example of the EXACT output shape:\n"
+        '{"title": "A Day at the Cafe", "content": "Anna walked into the cafe.\\n\\nShe ordered coffee."}\n'
+        "Begin the JSON now:"
     )
     raw = await _ollama_chat(
         [
             {"role": "system", "content": sys_prompt},
-            {"role": "user", "content": "Write the story now."},
+            {"role": "user", "content": "Write the story JSON now."},
         ],
         max_tokens=max(600, high + 200),
     )
     data = _parse_story_json(raw)
 
-    title = str(data.get("title", "")).strip()[:255] or f"{genre.title()} story"
+    title = str(data.get("title", "")).strip()[:255]
     content = str(data.get("content", "")).strip()
-    if not content:
-        raise HTTPException(status_code=502, detail="Story content empty")
+
+    # If title came back empty, try to derive one from first line of content
+    if not title and content:
+        first_line = content.split("\n", 1)[0].strip()
+        if first_line:
+            title = first_line[:80]
+    if not title:
+        title = f"{genre.title()} story"
+
+    if not content or len(content) < 30:
+        raise HTTPException(status_code=502, detail="Story content empty or too short")
 
     row = StoryModel(
         username=current_user,
