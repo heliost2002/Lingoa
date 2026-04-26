@@ -35,11 +35,11 @@ _LANG_LABELS = {
 }
 
 _LEVEL_WORDS = {
-    "A1": (200, 400),
-    "A2": (400, 700),
-    "B1": (700, 1100),
-    "B2": (1000, 1400),
-    "C1": (1300, 1800),
+    "A1": (100, 250),
+    "A2": (200, 400),
+    "B1": (350, 600),
+    "B2": (500, 800),
+    "C1": (700, 1100),
 }
 
 _LEVEL_BLURB = {
@@ -275,14 +275,16 @@ async def generate_story(
         '{"title": "A Day at the Cafe", "content": "Anna walked into the cafe.\\n\\nShe ordered coffee."}\n'
         "Begin the JSON now:"
     )
+    # Allow ~2x tokens per word + JSON wrapper overhead, with a generous minimum.
+    predict_budget = max(800, high * 2 + 300)
     raw = await _ollama_chat(
         [
             {"role": "system", "content": sys_prompt},
             {"role": "user", "content": "Write the story JSON now."},
         ],
-        max_tokens=max(600, high + 200),
+        max_tokens=predict_budget,
         retries=1,
-        per_attempt_timeout=max(120, settings.llm_timeout_seconds),
+        per_attempt_timeout=max(180, settings.llm_timeout_seconds),
     )
     data = _parse_story_json(raw)
 
@@ -297,7 +299,7 @@ async def generate_story(
         pretty_genre = genre.replace("_", " ").title()
         title = f"A {level} {pretty_genre} Story"
 
-    if not content or len(content) < 30:
+    if not content or len(content) < 20:
         raise HTTPException(
             status_code=502,
             detail="Story content was empty or too short. Please try again.",
