@@ -1400,6 +1400,7 @@ class _HomeScreenState extends State<HomeScreen> {
             currentLessonTitle: me.currentLessonTitle,
             academicTabTitle: me.academicTabTitle,
             learnTabTitle: me.learnTabTitle,
+            hideFeedback: me.hideFeedback,
           ),
         ),
       ),

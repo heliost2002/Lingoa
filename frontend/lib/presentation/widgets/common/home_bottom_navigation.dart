@@ -9,6 +9,7 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.currentLessonTitle,
     required this.academicTabTitle,
     required this.learnTabTitle,
+    required this.hideFeedback,
   });
 
   final int currentIndex;
@@ -17,10 +18,11 @@ class HomeBottomNavigation extends StatelessWidget {
   final String? currentLessonTitle;
   final String? academicTabTitle;
   final String? learnTabTitle;
+  final bool hideFeedback;
 
   @override
   Widget build(BuildContext context) {
-    final isNotCourseTab = currentIndex == 4||currentIndex == 3;
+    final isNotCourseTab = currentIndex == 4 || currentIndex == 3;
     final cs = Theme.of(context).colorScheme;
 
     return Container(
@@ -33,7 +35,7 @@ class HomeBottomNavigation extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!isNotCourseTab)
+            if (!hideFeedback && !isNotCourseTab)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: Container(
@@ -51,7 +53,8 @@ class HomeBottomNavigation extends StatelessWidget {
                     children: [
                       Text(
                         switch (currentIndex) {
-                          0 => currentLessonTitle ?? translate('current_lesson'),
+                          0 =>
+                            currentLessonTitle ?? translate('current_lesson'),
                           1 => academicTabTitle ?? translate('tab_academic'),
                           2 => learnTabTitle ?? translate('tab_learn'),
                           _ => '',
