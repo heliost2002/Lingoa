@@ -31,50 +31,30 @@ app.include_router(chat_history_router, prefix="/api/v1", tags=["chat-history"])
 app.include_router(story_router, prefix="/api/v1", tags=["story"])
 
 
+_MIGRATIONS = [
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS native_language VARCHAR(30)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS target_language VARCHAR(30)",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_onboarded BOOLEAN DEFAULT FALSE",
+    "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS full_text TEXT DEFAULT ''",
+    "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS author VARCHAR(100) DEFAULT ''",
+    "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS word_count INTEGER DEFAULT 0",
+    "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS is_public BOOLEAN DEFAULT FALSE",
+]
+
+
 @app.on_event("startup")
 def _create_tables() -> None:
     try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
         Base.metadata.create_all(bind=engine)
-        connection.execute(
-            text(
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS native_language VARCHAR(30)"
-            )
-        )
-        connection.execute(
-            text(
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS target_language VARCHAR(30)"
-            )
-        )
-        connection.execute(
-            text(
-                "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_onboarded BOOLEAN DEFAULT FALSE"
-            )
-        )
-        connection.execute(
-            text(
-                "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS full_text TEXT DEFAULT ''"
-            )
-        )
-        connection.execute(
-            text(
-                "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS author VARCHAR(100) DEFAULT ''"
-            )
-        )
-        connection.execute(
-            text(
-                "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS word_count INTEGER DEFAULT 0"
-            )
-        )
-        connection.execute(
-            text(
-                "ALTER TABLE story_sessions ADD COLUMN IF NOT EXISTS is_public BOOLEAN DEFAULT FALSE"
-            )
-        )
-        connection.commit()
     except Exception as exc:
-        logging.warning("DB not ready: %s", exc)
+        logging.warning("create_all failed: %s", exc)
+
+    for stmt in _MIGRATIONS:
+        try:
+            with engine.begin() as connection:
+                connection.execute(text(stmt))
+        except Exception as exc:
+            logging.warning("Migration failed (%s): %s", stmt, exc)
 
     try:
         with SessionLocal() as db:
