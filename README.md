@@ -9,23 +9,28 @@ Stack:
 
 ```text
 Lingora/
-  frontend/         # Flutter app (UI clone)
-  backend/          # FastAPI service (modular monolith)
-  docker-compose.yml
+  frontend/          # Flutter app
+  backend/           # FastAPI service
+  .env               # Environment variables for local development
+  docker-compose.dev.yml
+  docker-compose.prod.yml
+  .github/workflows/ # CI/CD GitHub Actions
 ```
 
 ## 1) Run PostgreSQL
 
+backend `.env` file's config
+```env
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/lingora
+JWT_SECRET=your_secret_key_here
+POSTGRES_DB=lingora
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=your_password
+```
+
 ```bash
 docker compose -f docker-compose.dev.yml up -d
 ```
-
-PostgreSQL config:
-- host: `localhost`
-- port: `5432`
-- db: `lingora`
-- user: `lingora`
-- password: `lingora`
 
 ## 2) Run backend (FastAPI)
 
@@ -34,7 +39,6 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
