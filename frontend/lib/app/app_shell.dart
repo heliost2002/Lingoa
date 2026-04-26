@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/presentation/screens/main_screens.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
@@ -430,7 +430,7 @@ class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
     return LanguageSelectionPage(
       token: widget.token,
       displayLanguage: 'en',
-      initialNative: 'en',
+      initialNative: null,
       initialTarget: null,
       showAppBar: false,
       lockBack: true,

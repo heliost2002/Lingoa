@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -166,6 +166,9 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.token,
     this.level,
     this.topic,
+    this.chatMode = 'conversation',
+    this.academicSkill,
+    this.academicTopicKey,
   });
 
   final String title;
@@ -177,6 +180,9 @@ class ConversationDetailScreen extends StatefulWidget {
   final String? token;
   final String? level;
   final String? topic;
+  final String chatMode;
+  final String? academicSkill;
+  final String? academicTopicKey;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -229,6 +235,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   };
 
   String? get _scopeKey {
+    if (widget.chatMode == 'academic' &&
+        widget.academicSkill != null &&
+        widget.academicSkill!.isNotEmpty) {
+      final topicKey = widget.academicTopicKey;
+      if (topicKey != null && topicKey.isNotEmpty) {
+        return 'academic:${widget.academicSkill}:$topicKey';
+      }
+      return 'academic:${widget.academicSkill}';
+    }
     if (widget.level != null && widget.level!.isNotEmpty) {
       return 'level:${widget.level}';
     }
@@ -450,6 +465,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         targetLanguage: widget.targetLanguage,
         level: widget.level,
         topic: widget.topic,
+        mode: widget.chatMode,
+        academicSkill: widget.academicSkill,
         teachingMode: _teachingMode,
         token: widget.token,
       );
@@ -645,11 +662,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         );
       }
     } finally {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _toolLoading = false;
           _selectionMode = null;
         });
+      }
     }
   }
 
@@ -743,7 +761,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                   ),
-                  if (widget.topic != null && widget.level == null)
+                  if (widget.topic != null &&
+                      widget.level == null &&
+                      widget.chatMode != 'academic')
                     IconButton(
                       tooltip: _tNative('teaching_mode'),
                       onPressed: _sending
@@ -1336,7 +1356,29 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                AcademicTabPage(nativeLanguage: widget.nativeLanguage),
+                AcademicTabPage(
+                  nativeLanguage: widget.nativeLanguage,
+                  onOpenAcademicLesson: (title, skill, topicKey) {
+                    me.setAcademicTabTitle(title);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ConversationDetailScreen(
+                          title: title,
+                          speaker: 'Academic Tutor',
+                          placeholder: t('chat_placeholder'),
+                          userName: me.username ?? t('loading'),
+                          nativeLanguage: widget.nativeLanguage,
+                          targetLanguage: me.targetLanguage ?? 'en',
+                          token: widget.token,
+                          topic: title,
+                          chatMode: 'academic',
+                          academicSkill: skill,
+                          academicTopicKey: topicKey,
+                        ),
+                      ),
+                    );
+                  },
+                ),
                 LearnTabPage(nativeLanguage: widget.nativeLanguage),
                 RevisedTabPage(nativeLanguage: widget.nativeLanguage),
                 GeneralTabPage(
@@ -1466,17 +1508,19 @@ class _DictionarySheetState extends State<_DictionarySheet> {
         _loading = false;
       });
     } on ApiException catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = e.message;
           _loading = false;
         });
+      }
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = '$e';
           _loading = false;
         });
+      }
     }
   }
 

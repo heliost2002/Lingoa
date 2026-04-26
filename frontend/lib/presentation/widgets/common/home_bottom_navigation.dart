@@ -35,7 +35,7 @@ class HomeBottomNavigation extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!hideFeedback && !isNotCourseTab) ...[
+            if (!hideFeedback && !isNotCourseTab)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: Container(
@@ -69,8 +69,7 @@ class HomeBottomNavigation extends StatelessWidget {
                     ],
                   ),
                 ),
-              )
-            ],
+              ),
             BottomNavigationBar(
               currentIndex: currentIndex,
               onTap: onTap,

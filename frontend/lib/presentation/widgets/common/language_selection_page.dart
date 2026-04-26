@@ -86,27 +86,6 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
     }
   }
 
-  String _flagFor(String code) {
-    switch (code) {
-      case 'en':
-        return '🇺🇸';
-      case 'zh-Hant':
-        return '🇹🇼';
-      case 'ja':
-        return '🇯🇵';
-      case 'ko':
-        return '🇰🇷';
-      case 'fr':
-        return '🇫🇷';
-      case 'de':
-        return '🇩🇪';
-      case 'es':
-        return '🇪🇸';
-      default:
-        return '🌐';
-    }
-  }
-
   Future<void> _save() async {
     final token = widget.token;
     if (token == null || token.isEmpty) {
@@ -173,7 +152,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
             children: [
               Text(
-                '${t('you_are_studying')}...',
+                t('you_are_studying'),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -181,16 +160,21 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Column(
-                children: _languageCodes
-                    .map(
-                      (code) => _buildLanguageOption(
-                        code: code,
-                        selected: _target == code,
-                        onTap: () => setState(() => _target = code),
-                      ),
-                    )
-                    .toList(),
+              RadioGroup<String>(
+                groupValue: _target,
+                onChanged: (v) => setState(() => _target = v),
+                child: Column(
+                  children: _languageCodes
+                      .map(
+                        (code) => RadioListTile<String>(
+                          value: code,
+                          activeColor: cs.primary,
+                          title: Text(_labelFor(code)),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      )
+                      .toList(),
+                ),
               ),
               const SizedBox(height: 14),
               Text(
@@ -202,22 +186,30 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Column(
-                children: _languageCodes
-                    .map(
-                      (code) => _buildLanguageOption(
-                        code: code,
-                        selected: _native == code,
-                        onTap: () async {
-                          await AppStrings.ensureLanguageLoaded(code);
-                          if (!mounted) {
-                            return;
-                          }
-                          setState(() => _native = code);
-                        },
-                      ),
-                    )
-                    .toList(),
+              RadioGroup<String>(
+                groupValue: _native,
+                onChanged: (v) async {
+                  if (v == null) {
+                    return;
+                  }
+                  await AppStrings.ensureLanguageLoaded(v);
+                  if (!mounted) {
+                    return;
+                  }
+                  setState(() => _native = v);
+                },
+                child: Column(
+                  children: _languageCodes
+                      .map(
+                        (code) => RadioListTile<String>(
+                          value: code,
+                          activeColor: cs.primary,
+                          title: Text(_labelFor(code)),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      )
+                      .toList(),
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
@@ -238,100 +230,6 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                   ),
                   child: Text(_saving ? t('saving') : t('confirm')),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLanguageOption({
-    required String code,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    final cs = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: selected
-                ? cs.primaryContainer.withValues(alpha: 0.6)
-                : cs.surfaceContainerLow,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  gradient: LinearGradient(
-                    colors: [
-                      cs.surface,
-                      cs.surfaceContainerHighest,
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: cs.shadow.withValues(alpha: 0.07),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Text(
-                  _flagFor(code),
-                  style: const TextStyle(fontSize: 24),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  '${_labelFor(code)} (${(code)})',
-                  style: TextStyle(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: cs.onSurface,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? cs.primary : cs.outline,
-                    width: 2,
-                  ),
-                  color: selected ? cs.primary.withValues(alpha: 0.12) : null,
-                ),
-                child: selected
-                    ? Center(
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: cs.primary,
-                          ),
-                        ),
-                      )
-                    : null,
               ),
             ],
           ),
