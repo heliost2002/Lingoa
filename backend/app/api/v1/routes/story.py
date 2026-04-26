@@ -233,6 +233,23 @@ def _escape_newlines_in_strings(text: str) -> str:
     return "".join(out)
 
 
+_UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
+
+
+def _decode_unicode_escapes(text: str) -> str:
+    """Replace literal \\uXXXX sequences with real Unicode characters."""
+    if "\\u" not in text:
+        return text
+
+    def replace(match: re.Match) -> str:
+        try:
+            return chr(int(match.group(1), 16))
+        except (ValueError, OverflowError):
+            return match.group(0)
+
+    return _UNICODE_ESCAPE_RE.sub(replace, text)
+
+
 def _count_words(text: str, lang: str) -> int:
     # CJK: count characters; Latin/Korean: count whitespace tokens
     if lang in ("zh-Hant", "ja"):
@@ -268,11 +285,14 @@ async def generate_story(
         f"{topic_line}"
         "Output ONLY a single JSON object. No markdown, no code fences, "
         "no explanations, no text before or after the JSON. "
+        "Write all non-ASCII characters (Japanese kanji/kana, Chinese hanzi, "
+        "Korean hangul, accented letters) DIRECTLY in the JSON strings. "
+        "Do NOT escape them as \\uXXXX sequences. "
         "The JSON must have exactly two fields:\n"
         "  - title: a short catchy title string in the target language (not empty)\n"
         "  - content: the full story text as ONE string, using \\n\\n between paragraphs\n"
-        "Example of the EXACT output shape:\n"
-        '{"title": "A Day at the Cafe", "content": "Anna walked into the cafe.\\n\\nShe ordered coffee."}\n'
+        "Example of the EXACT output shape for Japanese:\n"
+        '{"title": "カフェの一日", "content": "アンナはカフェに入った。\\n\\nコーヒーを注文した。"}\n'
         "Begin the JSON now:"
     )
     # Allow ~2x tokens per word + JSON wrapper overhead, with a generous minimum.
@@ -290,6 +310,11 @@ async def generate_story(
 
     title = str(data.get("title", "")).strip()[:255]
     content = str(data.get("content", "")).strip()
+
+    # LLM sometimes emits literal \uXXXX escape sequences (double-escaped)
+    # instead of real Unicode characters. Decode them back.
+    title = _decode_unicode_escapes(title)
+    content = _decode_unicode_escapes(content)
 
     # Reject if LLM leaked its own instructions/placeholders into title
     if title.startswith("{") or '"title"' in title or "..." in title:
