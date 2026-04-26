@@ -61,8 +61,12 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     _tts.setCompletionHandler(_onTtsComplete);
   }
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
+    _tts.setCompletionHandler(() {});
     _tts.stop();
     _scrollCtl.dispose();
     super.dispose();
@@ -116,7 +120,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   }
 
   void _onTtsComplete() {
-    if (!_playing) return;
+    if (_disposed || !_playing) return;
     if (_currentIdx < _sentences.length - 1) {
       setState(() => _currentIdx++);
       _scrollToCurrent();
@@ -126,23 +130,39 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     }
   }
 
+  bool _busy = false;
+
   Future<void> _togglePlay() async {
-    if (_playing) {
-      await _tts.stop();
-      setState(() => _playing = false);
-    } else {
-      setState(() => _playing = true);
-      await _speakCurrent();
+    if (_busy) return;
+    _busy = true;
+    try {
+      if (_playing) {
+        await _tts.stop();
+        if (!mounted) return;
+        setState(() => _playing = false);
+      } else {
+        setState(() => _playing = true);
+        await _speakCurrent();
+      }
+    } finally {
+      _busy = false;
     }
   }
 
-  void _jumpTo(int idx) {
+  Future<void> _jumpTo(int idx) async {
+    if (_busy) return;
     if (idx < 0 || idx >= _sentences.length) return;
-    setState(() => _currentIdx = idx);
-    _scrollToCurrent();
-    if (_playing) {
-      _tts.stop();
-      _speakCurrent();
+    _busy = true;
+    try {
+      setState(() => _currentIdx = idx);
+      _scrollToCurrent();
+      if (_playing) {
+        await _tts.stop();
+        if (_disposed) return;
+        await _speakCurrent();
+      }
+    } finally {
+      _busy = false;
     }
   }
 

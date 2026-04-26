@@ -180,20 +180,30 @@ class LingoraRepository {
     bool isPublic = false,
     String? token,
   }) async {
-    final response = await http.post(
-      Uri.parse('$_storyUrl/generate'),
-      headers: _jsonHeaders(token: token),
-      body: jsonEncode({
-        if (prompt != null && prompt.isNotEmpty) 'prompt': prompt,
-        'genre': genre,
-        'level': level,
-        'target_language': targetLanguage,
-        'native_language': nativeLanguage,
-        'is_public': isPublic,
-      }),
-    );
-    return _expectSuccess(response,
-        fallbackMessage: 'Failed to generate story');
+    try {
+      final response = await http
+          .post(
+            Uri.parse('$_storyUrl/generate'),
+            headers: _jsonHeaders(token: token),
+            body: jsonEncode({
+              if (prompt != null && prompt.isNotEmpty) 'prompt': prompt,
+              'genre': genre,
+              'level': level,
+              'target_language': targetLanguage,
+              'native_language': nativeLanguage,
+              'is_public': isPublic,
+            }),
+          )
+          .timeout(const Duration(seconds: 150));
+      return _expectSuccess(response,
+          fallbackMessage: 'Failed to generate story');
+    } on ApiException {
+      rethrow;
+    } catch (e) {
+      throw ApiException(
+        'Story generation timed out. The server is busy — please try again.',
+      );
+    }
   }
 
   Future<List<dynamic>> getPublicStories(
@@ -434,6 +444,13 @@ class LingoraRepository {
     http.Response response, {
     required String fallbackMessage,
   }) {
+    final raw = response.body.trimLeft().toLowerCase();
+    if (raw.startsWith('<!doctype') || raw.startsWith('<html')) {
+      throw ApiException(
+        'Server busy — please try again in a moment.',
+        statusCode: response.statusCode,
+      );
+    }
     final body = _decodeJson(response.body);
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return body;

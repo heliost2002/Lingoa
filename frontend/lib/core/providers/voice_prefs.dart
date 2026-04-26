@@ -9,7 +9,7 @@ class VoicePrefs extends ChangeNotifier {
 
   String? _voiceName;
   String? _voiceLocale;
-  double _rate = 0.5;
+  double _rate = 1.0;
 
   String? get voiceName => _voiceName;
   String? get voiceLocale => _voiceLocale;
@@ -20,7 +20,7 @@ class VoicePrefs extends ChangeNotifier {
     _voiceName = prefs.getString(_voiceKey);
     _voiceLocale = prefs.getString(_localeKey);
     final r = prefs.getDouble(_rateKey);
-    if (r != null && r > 0) _rate = r;
+    if (r != null && r >= 0.1 && r <= 2.0) _rate = r;
     notifyListeners();
   }
 
@@ -42,9 +42,10 @@ class VoicePrefs extends ChangeNotifier {
   }
 
   Future<void> setRate(double rate) async {
-    _rate = rate;
+    final clamped = rate.clamp(0.1, 2.0);
+    _rate = clamped;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_rateKey, rate);
+    await prefs.setDouble(_rateKey, clamped);
   }
 }

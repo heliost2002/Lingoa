@@ -118,7 +118,12 @@ class StoryFull(BaseModel):
         from_attributes = True
 
 
-async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) -> str:
+async def _ollama_chat(
+    messages: list[dict],
+    max_tokens: int,
+    retries: int = 2,
+    per_attempt_timeout: int | None = None,
+) -> str:
     base_url = settings.llm_base_url.rstrip("/")
     url = f"{base_url}/api/chat"
     body = {
@@ -127,10 +132,11 @@ async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) 
         "stream": False,
         "options": {"num_predict": max_tokens},
     }
+    timeout = per_attempt_timeout or settings.llm_timeout_seconds
     last_exc: Exception | None = None
     for _ in range(retries):
         try:
-            async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 response = await client.post(url, json=body)
                 response.raise_for_status()
                 data = response.json()
@@ -148,6 +154,14 @@ async def _ollama_chat(messages: list[dict], max_tokens: int, retries: int = 2) 
 
 
 def _parse_story_json(raw: str) -> dict:
+    # Detect HTML error page (nginx 502/504) bubbling through
+    lowered = raw.lstrip().lower()
+    if lowered.startswith("<!doctype") or lowered.startswith("<html"):
+        raise HTTPException(
+            status_code=504,
+            detail="Upstream gateway timed out while generating the story. Please try again in a moment.",
+        )
+
     # Strip markdown code fences if present
     cleaned = raw.strip()
     fence = re.match(r"^```(?:json)?\s*([\s\S]*?)\s*```\s*$", cleaned)
@@ -267,22 +281,27 @@ async def generate_story(
             {"role": "user", "content": "Write the story JSON now."},
         ],
         max_tokens=max(600, high + 200),
+        retries=1,
+        per_attempt_timeout=max(120, settings.llm_timeout_seconds),
     )
     data = _parse_story_json(raw)
 
     title = str(data.get("title", "")).strip()[:255]
     content = str(data.get("content", "")).strip()
 
-    # If title came back empty, try to derive one from first line of content
-    if not title and content:
-        first_line = content.split("\n", 1)[0].strip()
-        if first_line:
-            title = first_line[:80]
+    # Reject if LLM leaked its own instructions/placeholders into title
+    if title.startswith("{") or '"title"' in title or "..." in title:
+        title = ""
+
     if not title:
-        title = f"{genre.title()} story"
+        pretty_genre = genre.replace("_", " ").title()
+        title = f"A {level} {pretty_genre} Story"
 
     if not content or len(content) < 30:
-        raise HTTPException(status_code=502, detail="Story content empty or too short")
+        raise HTTPException(
+            status_code=502,
+            detail="Story content was empty or too short. Please try again.",
+        )
 
     row = StoryModel(
         username=current_user,
@@ -457,11 +476,16 @@ _SEED_STORIES = [
 
 
 def ensure_seed_stories(db: Session) -> None:
-    """Insert public demo stories if none exist yet."""
-    existing = db.query(StoryModel).filter(StoryModel.is_public.is_(True)).count()
-    if existing > 0:
-        return
+    """Insert public demo stories if they don't already exist (keyed by title)."""
+    existing_titles = {
+        t for (t,) in db.query(StoryModel.title)
+        .filter(StoryModel.is_public.is_(True))
+        .all()
+    }
+    inserted = False
     for s in _SEED_STORIES:
+        if s["title"] in existing_titles:
+            continue
         row = StoryModel(
             username="system",
             target_language=s["target_language"],
@@ -475,4 +499,6 @@ def ensure_seed_stories(db: Session) -> None:
             is_public=True,
         )
         db.add(row)
-    db.commit()
+        inserted = True
+    if inserted:
+        db.commit()

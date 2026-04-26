@@ -43,6 +43,11 @@ Future<void> showVoicePickerDialog({
     voices = [];
   }
 
+  // Release TTS instance used only to enumerate voices
+  try {
+    await tts.stop();
+  } catch (_) {}
+
   if (!context.mounted) return;
   await showDialog(
     context: context,

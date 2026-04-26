@@ -18,6 +18,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
   List<Map<String, dynamic>> _publicStories = [];
   List<Map<String, dynamic>> _myStories = [];
   bool _loading = true;
+  bool _generating = false;
   int _tabIndex = 0;
   String _search = '';
   final _searchController = TextEditingController();
@@ -52,8 +53,11 @@ class _StoryTabPageState extends State<StoryTabPage> {
             mine.map((e) => Map<String, dynamic>.from(e as Map)).toList();
         _loading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      final msg = e is ApiException ? e.message : 'Failed to load stories';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
@@ -96,6 +100,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
   }
 
   Future<void> _openGenerateDialog() async {
+    if (_generating) return;
     final me = context.read<MeController>();
     final result = await showDialog<_GenerateResult>(
       context: context,
@@ -103,10 +108,18 @@ class _StoryTabPageState extends State<StoryTabPage> {
     );
     if (result == null || !mounted) return;
 
+    _generating = true;
+    final startTs = DateTime.now();
+    // Progress dialog with elapsed timer
+    final progressCtl = _ProgressController();
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator()),
+      builder: (_) => _GeneratingDialog(
+        tNative: t,
+        startTs: startTs,
+        controller: progressCtl,
+      ),
     );
     try {
       final data = await _repository.generateStory(
@@ -119,7 +132,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
         token: me.token,
       );
       if (!mounted) return;
-      Navigator.of(context).pop(); // close loading
+      Navigator.of(context).pop(); // close loading dialog
       me.setStoryTabTitle(data['title']?.toString() ?? '');
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -129,7 +142,8 @@ class _StoryTabPageState extends State<StoryTabPage> {
             author: data['author']?.toString() ?? '',
             content: data['content']?.toString() ?? '',
             targetLanguage: data['target_language']?.toString() ??
-                me.targetLanguage ?? 'en',
+                me.targetLanguage ??
+                'en',
             nativeLanguage: data['native_language']?.toString() ??
                 widget.nativeLanguage,
           ),
@@ -139,8 +153,10 @@ class _StoryTabPageState extends State<StoryTabPage> {
     } catch (e) {
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      final msg = e is ApiException ? e.message : 'Generation failed';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    } finally {
+      _generating = false;
     }
   }
 
@@ -408,6 +424,70 @@ class _GenerateResult {
   final String genre;
   final String level;
   final bool isPublic;
+}
+
+class _ProgressController {
+  bool cancelled = false;
+}
+
+class _GeneratingDialog extends StatefulWidget {
+  const _GeneratingDialog({
+    required this.tNative,
+    required this.startTs,
+    required this.controller,
+  });
+  final String Function(String) tNative;
+  final DateTime startTs;
+  final _ProgressController controller;
+
+  @override
+  State<_GeneratingDialog> createState() => _GeneratingDialogState();
+}
+
+class _GeneratingDialogState extends State<_GeneratingDialog> {
+  Duration _elapsed = Duration.zero;
+  late final Stream<Duration> _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Stream.periodic(const Duration(seconds: 1), (_) {
+      return DateTime.now().difference(widget.startTs);
+    });
+    _ticker.listen((d) {
+      if (mounted) setState(() => _elapsed = d);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final secs = _elapsed.inSeconds;
+    return AlertDialog(
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 8),
+          SizedBox(
+            width: 48,
+            height: 48,
+            child: CircularProgressIndicator(color: cs.primary, strokeWidth: 3),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            widget.tNative('generate_story'),
+            style: TextStyle(
+                fontWeight: FontWeight.w700, color: cs.onSurface),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${secs}s',
+            style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _GenerateStoryDialog extends StatefulWidget {
