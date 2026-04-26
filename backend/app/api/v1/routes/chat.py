@@ -184,19 +184,15 @@ _ACADEMIC_SKILL_HINTS = {
         "structure, topic sentences, cohesion, formal vocabulary, hedging, "
         "citation language, abstracts, and revision. When the learner provides "
         "a sentence or paragraph, improve it and briefly explain the most "
-        "important change. Ask for one focused rewrite or next sentence."
+        "important change. For the selected discipline, teach useful academic "
+        "phrases and ask for one focused rewrite or next sentence."
     ),
-    "research_methods": (
-        "Research Methods. Coach the learner on research questions, hypotheses, "
-        "variables, sampling, instruments, methodology sections, limitations, "
-        "ethics, and clear descriptions of procedures. Help the learner express "
-        "methods accurately in academic language. Ask one targeted follow-up."
-    ),
-    "presentation_skills": (
-        "Presentation Skills. Coach the learner on conference/class presentation "
-        "openings, slide transitions, signposting, explaining charts, handling "
-        "Q&A, summarizing findings, and confident academic speaking. Give short "
-        "practice lines and ask the learner to say or adapt one."
+    "academic_reading": (
+        "Academic Reading. Coach the learner on reading discipline-specific "
+        "academic texts, identifying research aims, methods, evidence, results, "
+        "limitations, stance, and key vocabulary. Help the learner summarize, "
+        "paraphrase, infer meaning from context, and discuss the text critically. "
+        "Ask one focused comprehension or summary task."
     ),
 }
 

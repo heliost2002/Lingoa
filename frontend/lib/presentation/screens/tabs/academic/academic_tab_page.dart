@@ -11,7 +11,8 @@ class AcademicTabPage extends StatefulWidget {
   });
 
   final String nativeLanguage;
-  final void Function(String title, String skill)? onOpenAcademicLesson;
+  final void Function(String title, String skill, String topicKey)?
+      onOpenAcademicLesson;
 
   @override
   State<AcademicTabPage> createState() => _AcademicTabPageState();
@@ -19,21 +20,41 @@ class AcademicTabPage extends StatefulWidget {
 
 class _AcademicTabPageState extends State<AcademicTabPage> {
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
-  final List<_AcademicLessonData> _items = const [
-    _AcademicLessonData(
+
+  static const List<_AcademicSectionData> _sections = [
+    _AcademicSectionData(
       titleKey: 'academic_writing',
       skill: 'academic_writing',
       icon: Icons.edit_note_rounded,
+      topicKeys: [
+        'academic_writing_business_case',
+        'academic_writing_engineering_report',
+        'academic_writing_computer_science_proposal',
+        'academic_writing_medical_case',
+        'academic_writing_education_study',
+        'academic_writing_psychology_review',
+        'academic_writing_economics_brief',
+        'academic_writing_environmental_report',
+        'academic_writing_legal_memo',
+        'academic_writing_tourism_report',
+      ],
     ),
-    _AcademicLessonData(
-      titleKey: 'research_methods',
-      skill: 'research_methods',
-      icon: Icons.science_rounded,
-    ),
-    _AcademicLessonData(
-      titleKey: 'presentation_skills',
-      skill: 'presentation_skills',
-      icon: Icons.co_present_rounded,
+    _AcademicSectionData(
+      titleKey: 'academic_reading',
+      skill: 'academic_reading',
+      icon: Icons.menu_book_rounded,
+      topicKeys: [
+        'academic_reading_business_article',
+        'academic_reading_engineering_standard',
+        'academic_reading_computer_science_paper',
+        'academic_reading_medical_abstract',
+        'academic_reading_education_article',
+        'academic_reading_psychology_report',
+        'academic_reading_economics_commentary',
+        'academic_reading_environmental_assessment',
+        'academic_reading_legal_case',
+        'academic_reading_tourism_market',
+      ],
     ),
   ];
 
@@ -62,12 +83,51 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
             ),
           ),
           const SizedBox(height: 16),
-          ..._items.map(
-            (item) => ListTile(
+          ..._sections.map(_buildSection),
+          const SizedBox(height: 96),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSection(_AcademicSectionData section) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(section.icon, color: cs.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  t(section.titleKey),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Divider(height: 1, color: cs.outlineVariant),
+          const SizedBox(height: 8),
+          ...section.topicKeys.map(
+            (topicKey) => ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(item.icon, color: cs.primary),
+              dense: true,
               title: Text(
-                t(item.titleKey),
+                t(topicKey),
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: cs.onSurface,
@@ -78,27 +138,32 @@ class _AcademicTabPageState extends State<AcademicTabPage> {
                 color: cs.onSurfaceVariant,
               ),
               onTap: () {
-                final title = t(item.titleKey);
+                final title = t(topicKey);
                 context.read<MeController>().setAcademicTabTitle(title);
-                widget.onOpenAcademicLesson?.call(title, item.skill);
+                widget.onOpenAcademicLesson?.call(
+                  title,
+                  section.skill,
+                  topicKey,
+                );
               },
             ),
           ),
-          const SizedBox(height: 80),
         ],
       ),
     );
   }
 }
 
-class _AcademicLessonData {
-  const _AcademicLessonData({
+class _AcademicSectionData {
+  const _AcademicSectionData({
     required this.titleKey,
     required this.skill,
     required this.icon,
+    required this.topicKeys,
   });
 
   final String titleKey;
   final String skill;
   final IconData icon;
+  final List<String> topicKeys;
 }

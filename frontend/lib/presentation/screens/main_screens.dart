@@ -168,6 +168,7 @@ class ConversationDetailScreen extends StatefulWidget {
     this.topic,
     this.chatMode = 'conversation',
     this.academicSkill,
+    this.academicTopicKey,
   });
 
   final String title;
@@ -181,6 +182,7 @@ class ConversationDetailScreen extends StatefulWidget {
   final String? topic;
   final String chatMode;
   final String? academicSkill;
+  final String? academicTopicKey;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -236,6 +238,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     if (widget.chatMode == 'academic' &&
         widget.academicSkill != null &&
         widget.academicSkill!.isNotEmpty) {
+      final topicKey = widget.academicTopicKey;
+      if (topicKey != null && topicKey.isNotEmpty) {
+        return 'academic:${widget.academicSkill}:$topicKey';
+      }
       return 'academic:${widget.academicSkill}';
     }
     if (widget.level != null && widget.level!.isNotEmpty) {
@@ -1352,7 +1358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 AcademicTabPage(
                   nativeLanguage: widget.nativeLanguage,
-                  onOpenAcademicLesson: (title, skill) {
+                  onOpenAcademicLesson: (title, skill, topicKey) {
                     me.setAcademicTabTitle(title);
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -1367,6 +1373,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           topic: title,
                           chatMode: 'academic',
                           academicSkill: skill,
+                          academicTopicKey: topicKey,
                         ),
                       ),
                     );
