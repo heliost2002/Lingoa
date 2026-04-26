@@ -92,6 +92,8 @@ class LingoraRepository {
     required String targetLanguage,
     String? level,
     String? topic,
+    String mode = 'conversation',
+    String? academicSkill,
     bool teachingMode = false,
     String? token,
   }) async {
@@ -105,6 +107,8 @@ class LingoraRepository {
         'target_language': targetLanguage,
         if (level != null) 'level': level,
         if (topic != null) 'topic': topic,
+        'mode': mode,
+        if (academicSkill != null) 'academic_skill': academicSkill,
         'teaching_mode': teachingMode,
       }),
     );
@@ -126,7 +130,8 @@ class LingoraRepository {
         'target_language': targetLanguage,
       }),
     );
-    return _expectSuccess(response, fallbackMessage: 'Vocabulary lookup failed');
+    return _expectSuccess(response,
+        fallbackMessage: 'Vocabulary lookup failed');
   }
 
   Future<Map<String, dynamic>> analyzeGrammar({
@@ -185,7 +190,8 @@ class LingoraRepository {
       }),
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiException('Failed to save message', statusCode: response.statusCode);
+      throw ApiException('Failed to save message',
+          statusCode: response.statusCode);
     }
   }
 
@@ -207,7 +213,8 @@ class LingoraRepository {
       if (decoded is List) return decoded;
       return [];
     }
-    throw ApiException('Failed to load history', statusCode: response.statusCode);
+    throw ApiException('Failed to load history',
+        statusCode: response.statusCode);
   }
 
   Future<void> clearChatHistory({
@@ -222,7 +229,8 @@ class LingoraRepository {
       headers: token != null ? _authHeaders(token) : {},
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiException('Failed to clear history', statusCode: response.statusCode);
+      throw ApiException('Failed to clear history',
+          statusCode: response.statusCode);
     }
   }
 
@@ -264,7 +272,8 @@ class LingoraRepository {
       if (decoded is List) return decoded;
       return [];
     }
-    throw ApiException('Failed to load vocabulary', statusCode: response.statusCode);
+    throw ApiException('Failed to load vocabulary',
+        statusCode: response.statusCode);
   }
 
   Future<void> deleteWord({required int id, String? token}) async {
@@ -273,7 +282,8 @@ class LingoraRepository {
       headers: token != null ? _authHeaders(token) : {},
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiException('Failed to delete word', statusCode: response.statusCode);
+      throw ApiException('Failed to delete word',
+          statusCode: response.statusCode);
     }
   }
 

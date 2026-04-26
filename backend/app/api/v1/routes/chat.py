@@ -178,6 +178,28 @@ _LEVEL_CURRICULUM = {
     ),
 }
 
+_ACADEMIC_SKILL_HINTS = {
+    "academic_writing": (
+        "Academic Writing. Coach the learner on thesis statements, paragraph "
+        "structure, topic sentences, cohesion, formal vocabulary, hedging, "
+        "citation language, abstracts, and revision. When the learner provides "
+        "a sentence or paragraph, improve it and briefly explain the most "
+        "important change. Ask for one focused rewrite or next sentence."
+    ),
+    "research_methods": (
+        "Research Methods. Coach the learner on research questions, hypotheses, "
+        "variables, sampling, instruments, methodology sections, limitations, "
+        "ethics, and clear descriptions of procedures. Help the learner express "
+        "methods accurately in academic language. Ask one targeted follow-up."
+    ),
+    "presentation_skills": (
+        "Presentation Skills. Coach the learner on conference/class presentation "
+        "openings, slide transitions, signposting, explaining charts, handling "
+        "Q&A, summarizing findings, and confident academic speaking. Give short "
+        "practice lines and ask the learner to say or adapt one."
+    ),
+}
+
 
 class ChatRequest(BaseModel):
     prompt: str
@@ -186,6 +208,8 @@ class ChatRequest(BaseModel):
     target_language: str | None = None
     level: str | None = None
     topic: str | None = None
+    mode: Literal["conversation", "academic"] = "conversation"
+    academic_skill: str | None = None
     teaching_mode: bool = False
 
 
@@ -388,9 +412,15 @@ async def chat(
     native = _normalize_lang(user.native_language or payload.native_language, "en")
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
-    style_hint = _CASUAL_STYLE_HINTS.get(
-        target,
-        "Use natural conversational wording, not overly formal textbook style.",
+    is_academic_mode = payload.mode == "academic"
+    style_hint = (
+        "Use clear, natural academic language appropriate for university study. "
+        "Prefer precise wording, formal tone, and useful academic phrases."
+        if is_academic_mode
+        else _CASUAL_STYLE_HINTS.get(
+            target,
+            "Use natural conversational wording, not overly formal textbook style.",
+        )
     )
     script_hint = _NATIVE_SCRIPT_HINTS.get(target, "")
     translator_messages = [
@@ -434,7 +464,29 @@ async def chat(
             )
 
     topic_hint = ""
-    if payload.topic and payload.topic.strip():
+    academic_hint = ""
+    if is_academic_mode:
+        skill_key = (payload.academic_skill or "").strip()
+        skill_hint = _ACADEMIC_SKILL_HINTS.get(
+            skill_key,
+            "Academic Skills. Coach the learner on academic communication, "
+            "formal phrasing, clarity, structure, and accuracy.",
+        )
+        topic_label = payload.topic.strip() if payload.topic else "Academic Skills"
+        academic_hint = (
+            f"You are an academic language tutor. The lesson focus is: "
+            f"\"{topic_label}\". {skill_hint} "
+            "Behave like a focused 1-on-1 academic coach:\n"
+            "- Start with a short, practical task if the conversation is new.\n"
+            "- If the learner writes a draft, revise it in the target language, "
+            "then explain 1-2 key improvements briefly.\n"
+            "- Teach reusable academic sentence patterns and ask the learner to "
+            "apply one immediately.\n"
+            "- Keep feedback specific, concise, and actionable.\n"
+            "- Stay on academic study, writing, research, or presentation tasks. "
+            "Do not drift into casual roleplay. "
+        )
+    elif payload.topic and payload.topic.strip():
         if payload.teaching_mode:
             topic_hint = (
                 f"You are an experienced, warm, and patient human language teacher "
@@ -472,6 +524,7 @@ async def chat(
         f"Always answer only in {target_label}. "
         f"{level_hint}"
         f"{curriculum_hint}"
+        f"{academic_hint}"
         f"{topic_hint}"
         f"{style_hint} "
         f"{script_hint} "
