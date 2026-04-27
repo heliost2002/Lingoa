@@ -375,9 +375,53 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     }
   }
 
-  void _toggleGrammarMode() {
+  Future<void> _stopListeningMode() async {
+    if (!_isListening) return;
+    await _speech.stop();
+    if (mounted) {
+      setState(() => _isListening = false);
+    }
+  }
+
+  Future<void> _toggleListeningMode() async {
+    if (_isListening) {
+      await _toggleListening();
+      return;
+    }
+    if (!_speechAvailable) return;
+
+    if (_vocabMode || _selectionMode == 'grammar') {
+      setState(() {
+        _vocabMode = false;
+        _selectionMode = null;
+      });
+    }
+    await _toggleListening();
+  }
+
+  Future<void> _toggleVocabMode() async {
+    final enable = !_vocabMode;
+    await _stopListeningMode();
+    if (!mounted) return;
+
     setState(() {
-      _selectionMode = _selectionMode == 'grammar' ? null : 'grammar';
+      _vocabMode = enable;
+      if (enable) {
+        _selectionMode = null;
+      }
+    });
+  }
+
+  Future<void> _toggleGrammarMode() async {
+    final enable = _selectionMode != 'grammar';
+    await _stopListeningMode();
+    if (!mounted) return;
+
+    setState(() {
+      _selectionMode = enable ? 'grammar' : null;
+      if (enable) {
+        _vocabMode = false;
+      }
     });
   }
 
@@ -616,21 +660,21 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       Icons.more_vert_rounded,
                       color: cs.onSurfaceVariant,
                     ),
-                    onSelected: (value) {
+                    onSelected: (value) async {
                       switch (value) {
                         case 'mic':
                           if (!_sending) {
-                            _toggleListening();
+                            await _toggleListeningMode();
                           }
                           break;
                         case 'vocab':
                           if (!_sending) {
-                            setState(() => _vocabMode = !_vocabMode);
+                            await _toggleVocabMode();
                           }
                           break;
                         case 'grammar':
                           if (!_sending) {
-                            _toggleGrammarMode();
+                            await _toggleGrammarMode();
                           }
                           break;
                         case 'reset':
@@ -926,26 +970,68 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Widget _buildTappableText(String text, Color textColor) {
     final words = _splitWords(text);
+    final isCjkOrJapanese =
+        RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]').hasMatch(text);
+    final tappablePattern =
+        RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AFA-Za-z0-9]+');
     return Wrap(
-      children: words.map((word) {
-        final trimmed = word.trim();
-        if (trimmed.isEmpty) {
-          return Text(' ', style: TextStyle(color: textColor, height: 1.35));
-        }
-        return GestureDetector(
-          onTap: () => _lookupWord(trimmed),
-          child: Text(
-            word,
-            style: TextStyle(
-              color: textColor,
-              height: 1.35,
-              decoration: TextDecoration.underline,
-              decorationColor: textColor.withValues(alpha: 0.3),
-              decorationStyle: TextDecorationStyle.dotted,
-            ),
-          ),
-        );
-      }).toList(),
+      children: [
+        for (var i = 0; i < words.length; i++) ...[
+          ...() {
+            final token = words[i];
+            final segments = <Widget>[];
+            var cursor = 0;
+
+            for (final match in tappablePattern.allMatches(token)) {
+              if (match.start > cursor) {
+                segments.add(
+                  Text(
+                    token.substring(cursor, match.start),
+                    style: TextStyle(color: textColor, height: 1.35),
+                  ),
+                );
+              }
+
+              final tappableText = match.group(0)!;
+              segments.add(
+                GestureDetector(
+                  onTap: () => _lookupWord(tappableText),
+                  child: Text(
+                    tappableText,
+                    style: TextStyle(
+                      color: textColor,
+                      height: 1.35,
+                      decoration: TextDecoration.underline,
+                      decorationColor: textColor.withValues(alpha: 0.3),
+                      decorationStyle: TextDecorationStyle.dotted,
+                    ),
+                  ),
+                ),
+              );
+              cursor = match.end;
+            }
+
+            if (cursor < token.length) {
+              segments.add(
+                Text(
+                  token.substring(cursor),
+                  style: TextStyle(color: textColor, height: 1.35),
+                ),
+              );
+            }
+
+            if (segments.isEmpty) {
+              segments.add(
+                Text(token, style: TextStyle(color: textColor, height: 1.35)),
+              );
+            }
+
+            return segments;
+          }(),
+          if (!isCjkOrJapanese && i < words.length - 1)
+            Text(' ', style: TextStyle(color: textColor, height: 1.35)),
+        ],
+      ],
     );
   }
 
