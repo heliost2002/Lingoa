@@ -58,7 +58,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   List<String> _suggestions = [];
   bool _suggestionsLoading = false;
   bool _showSuggestions = false;
-  bool _teachingMode = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -318,7 +317,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         topic: widget.topic,
         mode: widget.chatMode,
         academicSkill: widget.academicSkill,
-        teachingMode: _teachingMode,
         token: widget.token,
       );
       final translatedPrompt = _stripHtml(
@@ -612,87 +610,104 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                   ),
-                  if (widget.topic != null &&
-                      widget.level == null &&
-                      widget.chatMode != 'academic')
-                    IconButton(
-                      tooltip: _tNative('teaching_mode'),
-                      onPressed: _sending
-                          ? null
-                          : () =>
-                              setState(() => _teachingMode = !_teachingMode),
-                      icon: Icon(
-                        Icons.school_rounded,
-                        size: 20,
-                        color: _teachingMode ? cs.primary : cs.onSurfaceVariant,
+                  PopupMenuButton<String>(
+                    tooltip: _tNative('settings'),
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      color: cs.onSurfaceVariant,
+                    ),
+                    onSelected: (value) {
+                      switch (value) {
+                        case 'mic':
+                          if (!_sending) {
+                            _toggleListening();
+                          }
+                          break;
+                        case 'vocab':
+                          if (!_sending) {
+                            setState(() => _vocabMode = !_vocabMode);
+                          }
+                          break;
+                        case 'grammar':
+                          if (!_sending) {
+                            _toggleGrammarMode();
+                          }
+                          break;
+                        case 'reset':
+                          _confirmResetConversation();
+                          break;
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      PopupMenuItem<String>(
+                        value: 'mic',
+                        enabled: !_sending,
+                        child: Row(
+                          children: [
+                            Icon(
+                              _isListening
+                                  ? Icons.mic_rounded
+                                  : Icons.mic_none_rounded,
+                              size: 18,
+                              color:
+                                  _isListening ? cs.error : cs.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(_tNative('mic_button'))),
+                          ],
+                        ),
                       ),
-                    ),
-                  IconButton(
-                    tooltip: _tNative('mic_button'),
-                    onPressed: _sending ? null : _toggleListening,
-                    icon: Icon(
-                      _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                      size: 20,
-                      color: _isListening ? cs.error : cs.onSurfaceVariant,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: _tNative('vocab_button'),
-                    onPressed: _sending
-                        ? null
-                        : () => setState(() => _vocabMode = !_vocabMode),
-                    icon: Icon(
-                      Icons.translate_rounded,
-                      size: 20,
-                      color: _vocabMode ? cs.primary : cs.onSurfaceVariant,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: _tNative('grammar_button'),
-                    onPressed: _sending ? null : _toggleGrammarMode,
-                    icon: Icon(
-                      Icons.auto_stories_rounded,
-                      size: 20,
-                      color: _selectionMode == 'grammar'
-                          ? cs.primary
-                          : cs.onSurfaceVariant,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: _tNative('reset_conversation'),
-                    onPressed: _confirmResetConversation,
-                    icon: Icon(
-                      Icons.autorenew_rounded,
-                      size: 20,
-                      color: _messages.isEmpty || _sending
-                          ? cs.outline
-                          : cs.onSurfaceVariant,
-                    ),
+                      PopupMenuItem<String>(
+                        value: 'vocab',
+                        enabled: !_sending,
+                        child: Row(
+                          children: [
+                            Icon(Icons.translate_rounded,
+                                size: 18,
+                                color: _vocabMode
+                                    ? cs.primary
+                                    : cs.onSurfaceVariant),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(_tNative('vocab_button'))),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem<String>(
+                        value: 'grammar',
+                        enabled: !_sending,
+                        child: Row(
+                          children: [
+                            Icon(Icons.auto_stories_rounded,
+                                size: 18,
+                                color: _selectionMode == 'grammar'
+                                    ? cs.primary
+                                    : cs.onSurfaceVariant),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(_tNative('grammar_button')))
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem<String>(
+                        value: 'reset',
+                        enabled: !_sending,
+                        child: Row(
+                          children: [
+                            Icon(Icons.autorenew_rounded,
+                                size: 18,
+                                color: _messages.isEmpty || _sending
+                                    ? cs.outline
+                                    : cs.onSurfaceVariant),
+                            const SizedBox(width: 10),
+                            Expanded(
+                                child: Text(_tNative('reset_conversation'))),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            if (_teachingMode)
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: cs.primaryContainer,
-                child: Row(
-                  children: [
-                    Icon(Icons.school_rounded,
-                        size: 16, color: cs.onPrimaryContainer),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _tNative('teaching_mode_hint'),
-                        style: TextStyle(
-                            color: cs.onPrimaryContainer, fontSize: 13),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             if (_isListening)
               Container(
                 width: double.infinity,
@@ -715,30 +730,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     ),
                     TextButton(
                       onPressed: _toggleListening,
-                      child: Text(_tNative('exit_selection_mode')),
-                    ),
-                  ],
-                ),
-              ),
-            if (_selectionMode == 'grammar')
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: cs.primaryContainer,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _tNative('grammar_mode_hint'),
-                        style: TextStyle(
-                          color: cs.onPrimaryContainer,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _selectionMode = null),
                       child: Text(_tNative('exit_selection_mode')),
                     ),
                   ],
