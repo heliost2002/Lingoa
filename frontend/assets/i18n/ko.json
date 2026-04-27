@@ -1,5 +1,4 @@
 {
-  "academic_writing": "학술 글쓰기",
   "account": "계정",
   "ai_typing": "AI가 입력 중...",
   "analyzing": "분석 중...",
@@ -305,7 +304,6 @@
   "suggest_button": "제안",
   "suggest_loading": "제안을 가져오는 중...",
   "support": "지원",
-  "tab_academic": "학술",
   "tab_conversation": "대화",
   "tab_general": "일반",
   "tab_learn": "학습",

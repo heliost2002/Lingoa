@@ -1,5 +1,4 @@
 {
-  "academic_writing": "学術的なライティング",
   "account": "アカウント",
   "ai_typing": "AIが入力中...",
   "analyzing": "分析中...",
@@ -305,7 +304,6 @@
   "suggest_button": "提案",
   "suggest_loading": "提案を取得中...",
   "support": "サポート",
-  "tab_academic": "学術",
   "tab_conversation": "会話",
   "tab_general": "一般",
   "tab_learn": "学習",

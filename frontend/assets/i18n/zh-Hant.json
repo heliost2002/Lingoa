@@ -1,5 +1,4 @@
 {
-  "academic_writing": "學術寫作",
   "account": "帳戶",
   "ai_typing": "AI 輸入中...",
   "analyzing": "分析中...",
@@ -305,7 +304,6 @@
   "suggest_button": "建議",
   "suggest_loading": "正在獲取建議...",
   "support": "支援",
-  "tab_academic": "學術",
   "tab_conversation": "對話",
   "tab_general": "一般",
   "tab_learn": "學習",

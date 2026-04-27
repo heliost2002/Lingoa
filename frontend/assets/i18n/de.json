@@ -1,5 +1,4 @@
 {
-  "academic_writing": "Akademisches Schreiben",
   "account": "Konto",
   "ai_typing": "KI tippt...",
   "analyzing": "Analyse läuft...",
@@ -305,7 +304,6 @@
   "suggest_button": "Vorschläge",
   "suggest_loading": "Vorschläge werden geladen...",
   "support": "Support",
-  "tab_academic": "Akademisch",
   "tab_conversation": "Konversation",
   "tab_general": "Allgemein",
   "tab_learn": "Lernen",
