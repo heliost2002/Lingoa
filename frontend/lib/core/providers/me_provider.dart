@@ -18,7 +18,6 @@ class MeController extends ChangeNotifier {
   String? _nativeLanguage;
   String? _targetLanguage;
   String? _currentLessonTitle;
-  String? _academicTabTitle;
   String? _storyTabTitle;
   String? _learnTabTitle;
 
@@ -32,7 +31,6 @@ class MeController extends ChangeNotifier {
   String? get nativeLanguage => _nativeLanguage;
   String? get targetLanguage => _targetLanguage;
   String? get currentLessonTitle => _currentLessonTitle;
-  String? get academicTabTitle => _academicTabTitle;
   String? get storyTabTitle => _storyTabTitle;
   String? get learnTabTitle => _learnTabTitle;
   String t(String key) => AppStrings.of(_nativeLanguage ?? 'en', key);
@@ -92,14 +90,6 @@ class MeController extends ChangeNotifier {
       return;
     }
     _currentLessonTitle = value;
-    notifyListeners();
-  }
-
-  void setAcademicTabTitle(String? value) {
-    if (_academicTabTitle == value) {
-      return;
-    }
-    _academicTabTitle = value;
     notifyListeners();
   }
 
@@ -191,7 +181,6 @@ class MeController extends ChangeNotifier {
     _nativeLanguage = null;
     _targetLanguage = null;
     _currentLessonTitle = null;
-    _academicTabTitle = null;
     _storyTabTitle = null;
     _learnTabTitle = null;
     notifyListeners();

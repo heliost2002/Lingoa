@@ -17,9 +17,6 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.token,
     this.level,
     this.topic,
-    this.chatMode = 'conversation',
-    this.academicSkill,
-    this.academicTopicKey,
   });
 
   final String title;
@@ -31,9 +28,6 @@ class ConversationDetailScreen extends StatefulWidget {
   final String? token;
   final String? level;
   final String? topic;
-  final String chatMode;
-  final String? academicSkill;
-  final String? academicTopicKey;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -85,15 +79,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   };
 
   String? get _scopeKey {
-    if (widget.chatMode == 'academic' &&
-        widget.academicSkill != null &&
-        widget.academicSkill!.isNotEmpty) {
-      final topicKey = widget.academicTopicKey;
-      if (topicKey != null && topicKey.isNotEmpty) {
-        return 'academic:${widget.academicSkill}:$topicKey';
-      }
-      return 'academic:${widget.academicSkill}';
-    }
     if (widget.level != null && widget.level!.isNotEmpty) {
       return 'level:${widget.level}';
     }
@@ -301,6 +286,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       _messages.add(_ChatEntry(role: 'user', content: text));
     });
     _inputController.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
     _scrollToBottom();
 
     try {
@@ -315,15 +301,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         targetLanguage: widget.targetLanguage,
         level: widget.level,
         topic: widget.topic,
-        mode: widget.chatMode,
-        academicSkill: widget.academicSkill,
         token: widget.token,
       );
       final translatedPrompt = _stripHtml(
         data['translated_prompt']?.toString().trim() ?? '',
       );
-      final translatedPromptPhonetic =
-          _stripHtml(data['translated_prompt_phonetic']?.toString().trim() ?? '');
+      final translatedPromptPhonetic = _stripHtml(
+          data['translated_prompt_phonetic']?.toString().trim() ?? '');
       final reply = _stripHtml(data['reply']?.toString() ?? '');
       final replyPhonetic =
           _stripHtml(data['reply_phonetic']?.toString().trim() ?? '');
@@ -627,10 +611,21 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
     return Scaffold(
       backgroundColor: cs.surface,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Column(
-          children: [
+      resizeToAvoidBottomInset: false,
+      body: ColoredBox(
+        color: cs.surface,
+        child: SafeArea(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: AnimatedPadding(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Column(
+                children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 4, 8),
               child: Row(
@@ -697,7 +692,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                                   _isListening ? cs.error : cs.onSurfaceVariant,
                             ),
                             const SizedBox(width: 10),
-                            Expanded(child: Text(_tNative('mic_button'))),
+                            Expanded(
+                                child: Text(
+                              _tNative('mic_button'),
+                              style: TextStyle(
+                                color: _isListening
+                                    ? cs.error
+                                    : cs.onSurfaceVariant,
+                              ),
+                            )),
                           ],
                         ),
                       ),
@@ -712,7 +715,15 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                                     ? cs.primary
                                     : cs.onSurfaceVariant),
                             const SizedBox(width: 10),
-                            Expanded(child: Text(_tNative('vocab_button'))),
+                            Expanded(
+                                child: Text(
+                              _tNative('vocab_button'),
+                              style: TextStyle(
+                                color: _vocabMode
+                                    ? cs.primary
+                                    : cs.onSurfaceVariant,
+                              ),
+                            )),
                           ],
                         ),
                       ),
@@ -727,26 +738,32 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                                     ? cs.primary
                                     : cs.onSurfaceVariant),
                             const SizedBox(width: 10),
-                            Expanded(child: Text(_tNative('grammar_button')))
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem<String>(
-                        value: 'reset',
-                        enabled: !_sending,
-                        child: Row(
-                          children: [
-                            Icon(Icons.autorenew_rounded,
-                                size: 18,
-                                color: _messages.isEmpty || _sending
-                                    ? cs.outline
-                                    : cs.onSurfaceVariant),
-                            const SizedBox(width: 10),
                             Expanded(
-                                child: Text(_tNative('reset_conversation'))),
+                                child: Text(
+                              _tNative('grammar_button'),
+                              style: TextStyle(
+                                color: _selectionMode == 'grammar'
+                                    ? cs.primary
+                                    : cs.onSurfaceVariant,
+                              ),
+                            ))
                           ],
                         ),
                       ),
+                      if (_messages.isNotEmpty && !_sending) ...[
+                        PopupMenuItem<String>(
+                          value: 'reset',
+                          enabled: !_sending,
+                          child: Row(
+                            children: [
+                              const Icon(Icons.autorenew_rounded, size: 18),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                  child: Text(_tNative('reset_conversation'))),
+                            ],
+                          ),
+                        )
+                      ],
                     ],
                   ),
                 ],
@@ -782,6 +799,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             Expanded(
               child: SingleChildScrollView(
                 controller: _scrollController,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -895,7 +914,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ),
               ],
             ),
-          ],
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -972,8 +994,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     final words = _splitWords(text);
     final isCjkOrJapanese =
         RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]').hasMatch(text);
-    final tappablePattern =
-        RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AFA-Za-z0-9]+');
+    final tappablePattern = RegExp(
+        r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AFA-Za-z0-9]+');
     return Wrap(
       children: [
         for (var i = 0; i < words.length; i++) ...[
@@ -1116,6 +1138,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   ],
                   const SizedBox(height: 8),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.max,
                     children: [
                       GestureDetector(
                         onTap: () => _speak(entry.content),
@@ -1125,7 +1149,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           color: cs.onSurfaceVariant,
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: entry.isTranslating
                             ? null

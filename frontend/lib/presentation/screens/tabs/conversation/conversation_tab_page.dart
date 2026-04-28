@@ -105,7 +105,6 @@ const List<String> _educationTopicKeys = [
   'conv_topic_library_use',
   'conv_topic_school_rules',
   'conv_topic_note_taking',
-  'conv_topic_academic_writing',
   'conv_topic_graduation',
 ];
 

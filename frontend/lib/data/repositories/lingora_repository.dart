@@ -94,7 +94,6 @@ class LingoraRepository {
     String? level,
     String? topic,
     String mode = 'conversation',
-    String? academicSkill,
     bool teachingMode = false,
     String? token,
   }) async {
@@ -109,7 +108,6 @@ class LingoraRepository {
         if (level != null) 'level': level,
         if (topic != null) 'topic': topic,
         'mode': mode,
-        if (academicSkill != null) 'academic_skill': academicSkill,
         'teaching_mode': teachingMode,
       }),
     );
