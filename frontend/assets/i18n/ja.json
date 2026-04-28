@@ -199,6 +199,8 @@
   "delete_account_desc": "アカウントを完全に削除します",
   "delete_account_message": "これによりアカウントと関連データが完全に削除されます。",
   "delete_account_title": "アカウントを削除しますか？",
+  "delete_story_message": "「{title}」を削除してもよろしいですか？この操作は元に戻せません。",
+  "delete_story_title": "ストーリーを削除しますか？",
   "dictionary": "辞書",
   "dont_know": "わからない",
   "email_cannot_change": "メール（変更不可）",

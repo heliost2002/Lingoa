@@ -199,6 +199,8 @@
   "delete_account_desc": "Lösche dein Konto dauerhaft",
   "delete_account_message": "Dies löscht dein Konto und alle zugehörigen Daten dauerhaft.",
   "delete_account_title": "Konto löschen?",
+  "delete_story_message": "Möchten Sie „{title}\" wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
+  "delete_story_title": "Geschichte löschen?",
   "dictionary": "Wörterbuch",
   "dont_know": "Weiß nicht",
   "email_cannot_change": "E-Mail (kann nicht geändert werden)",

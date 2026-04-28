@@ -199,6 +199,8 @@
   "delete_account_desc": "Permanently remove your account",
   "delete_account_message": "This will permanently delete your account and all related data.",
   "delete_account_title": "Delete account?",
+  "delete_story_message": "Are you sure you want to delete \"{title}\"? This cannot be undone.",
+  "delete_story_title": "Delete story?",
   "dictionary": "Dictionary",
   "dont_know": "Don't know",
   "email_cannot_change": "Email (cannot change)",

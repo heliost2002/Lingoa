@@ -366,7 +366,15 @@ class _StoryTabPageState extends State<StoryTabPage> {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                if (isMine)
+                  IconButton(
+                    tooltip: t('confirm_delete'),
+                    icon: Icon(Icons.delete_outline_rounded, color: cs.error),
+                    onPressed: () => _confirmDeleteStory(id, title),
+                  )
+                else
+                  Icon(Icons.chevron_right_rounded,
+                      color: cs.onSurfaceVariant),
               ],
             ),
           ),
@@ -374,23 +382,33 @@ class _StoryTabPageState extends State<StoryTabPage> {
       ),
     );
 
-    if (!isMine) return card;
-    return Dismissible(
-      key: ValueKey('mine-$id'),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: cs.errorContainer,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Icon(Icons.delete_rounded, color: cs.onErrorContainer),
+    return card;
+  }
+
+  Future<void> _confirmDeleteStory(int id, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('delete_story_title')),
+        content: Text(t('delete_story_message').replaceAll('{title}', title)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(t('cancel')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(t('confirm_delete')),
+          ),
+        ],
       ),
-      onDismissed: (_) => _deleteMyStory(id),
-      child: card,
     );
+    if (confirmed == true) {
+      await _deleteMyStory(id);
+    }
   }
 
   Widget _chip(ColorScheme cs, String text) {

@@ -199,6 +199,8 @@
   "delete_account_desc": "Supprimer définitivement votre compte",
   "delete_account_message": "Cela supprimera définitivement votre compte et toutes les données associées.",
   "delete_account_title": "Supprimer le compte ?",
+  "delete_story_message": "Voulez-vous vraiment supprimer « {title} » ? Cette action est irréversible.",
+  "delete_story_title": "Supprimer l'histoire ?",
   "dictionary": "Dictionnaire",
   "dont_know": "Je ne sais pas",
   "email_cannot_change": "E-mail (ne peut pas être modifié)",

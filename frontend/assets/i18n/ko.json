@@ -199,6 +199,8 @@
   "delete_account_desc": "계정을 영구 삭제합니다",
   "delete_account_message": "이 작업은 계정과 관련 데이터를 영구 삭제합니다.",
   "delete_account_title": "계정을 삭제하시겠습니까?",
+  "delete_story_message": "\"{title}\"을(를) 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
+  "delete_story_title": "스토리를 삭제하시겠습니까?",
   "dictionary": "사전",
   "dont_know": "모르겠어요",
   "email_cannot_change": "이메일 (변경 불가)",

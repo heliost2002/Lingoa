@@ -199,6 +199,8 @@
   "delete_account_desc": "Eliminar permanentemente tu cuenta",
   "delete_account_message": "Esto eliminará permanentemente tu cuenta y todos los datos relacionados.",
   "delete_account_title": "¿Eliminar cuenta?",
+  "delete_story_message": "¿Está seguro de que desea eliminar «{title}»? Esto no se puede deshacer.",
+  "delete_story_title": "¿Eliminar la historia?",
   "dictionary": "Diccionario",
   "dont_know": "No lo sé",
   "email_cannot_change": "Correo electrónico (no se puede cambiar)",
