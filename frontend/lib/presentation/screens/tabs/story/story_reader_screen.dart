@@ -46,7 +46,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   final ScrollController _scrollCtl = ScrollController();
   final List<GlobalKey> _sentenceKeys = [];
 
-  late List<String> _sentences;
+  late List<_StorySentence> _sentences;
   int _currentIdx = 0;
   bool _playing = false;
 
@@ -72,29 +72,28 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     super.dispose();
   }
 
-  List<String> _splitIntoSentences(String content) {
+  List<_StorySentence> _splitIntoSentences(String content) {
     // Keep paragraphs + split by sentence punctuation (including CJK)
     final text = content.trim();
     if (text.isEmpty) return [];
-    final pieces = <String>[];
+    final pieces = <_StorySentence>[];
     final buf = StringBuffer();
     final enders = {'.', '!', '?', '。', '！', '？', '\n'};
     for (var i = 0; i < text.length; i++) {
       final ch = text[i];
       buf.write(ch);
       if (enders.contains(ch)) {
-        // Consume any following ending punctuation / newlines together
         while (i + 1 < text.length && enders.contains(text[i + 1])) {
           buf.write(text[i + 1]);
           i++;
         }
         final trimmed = buf.toString().trim();
-        if (trimmed.isNotEmpty) pieces.add(trimmed);
+        if (trimmed.isNotEmpty) pieces.add(_StorySentence(text: trimmed));
         buf.clear();
       }
     }
     final rest = buf.toString().trim();
-    if (rest.isNotEmpty) pieces.add(rest);
+    if (rest.isNotEmpty) pieces.add(_StorySentence(text: rest));
     return pieces;
   }
 
@@ -116,7 +115,44 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   Future<void> _speakCurrent() async {
     if (_sentences.isEmpty) return;
     await _applyVoice();
-    await _tts.speak(_sentences[_currentIdx]);
+    await _tts.speak(_sentences[_currentIdx].text);
+  }
+
+  Future<void> _speakOne(String text) async {
+    await _tts.stop();
+    await _applyVoice();
+    await _tts.speak(text);
+  }
+
+  Future<void> _translateSentence(int i) async {
+    if (i < 0 || i >= _sentences.length) return;
+    final s = _sentences[i];
+    if (s.translating || (s.translation != null && s.translation!.isNotEmpty)) {
+      return;
+    }
+    setState(() => s.translating = true);
+    try {
+      final me = context.read<MeController>();
+      final data = await _repository.translateSentence(
+        text: s.text,
+        nativeLanguage: widget.nativeLanguage,
+        targetLanguage: widget.targetLanguage,
+        token: me.token,
+      );
+      if (!mounted) return;
+      setState(() {
+        s.translation = data['translation']?.toString() ?? '';
+        s.phonetic = data['phonetic']?.toString() ?? '';
+        s.translating = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => s.translating = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    }
   }
 
   void _onTtsComplete() {
@@ -259,11 +295,12 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: List.generate(_sentences.length, (i) {
                     final active = i == _currentIdx;
+                    final s = _sentences[i];
                     return Container(
                       key: _sentenceKeys[i],
-                      margin: const EdgeInsets.only(bottom: 6),
+                      margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 4),
+                          horizontal: 6, vertical: 6),
                       decoration: active
                           ? BoxDecoration(
                               color: cs.primaryContainer
@@ -271,11 +308,87 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                               borderRadius: BorderRadius.circular(6),
                             )
                           : null,
-                      child: buildTappableText(
-                        text: _sentences[i],
-                        textColor: cs.onSurface,
-                        onTapWord: _onWordTap,
-                        fontSize: 16,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          buildTappableText(
+                            text: s.text,
+                            textColor: cs.onSurface,
+                            onTapWord: _onWordTap,
+                            fontSize: 16,
+                          ),
+                          if (s.phonetic != null && s.phonetic!.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              s.phonetic!,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: cs.onSurfaceVariant,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () => _speakOne(s.text),
+                                child: Icon(
+                                  Icons.volume_up_rounded,
+                                  size: 18,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: s.translating
+                                    ? null
+                                    : () => _translateSentence(i),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.g_translate_rounded,
+                                      size: 14,
+                                      color: cs.primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      s.translating
+                                          ? _tNative('translating')
+                                          : _tNative('translate_sentence'),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: cs.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (s.translation != null &&
+                              s.translation!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: cs.surfaceContainerHighest
+                                    .withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                s.translation!,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: cs.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     );
                   }),
@@ -361,4 +474,13 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
       ),
     );
   }
+}
+
+class _StorySentence {
+  _StorySentence({required this.text});
+
+  final String text;
+  String? translation;
+  String? phonetic;
+  bool translating = false;
 }

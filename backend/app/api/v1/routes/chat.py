@@ -243,6 +243,7 @@ class TranslateSentenceRequest(BaseModel):
 class TranslateSentenceResponse(BaseModel):
     original: str
     translation: str
+    phonetic: str = ""
 
 
 class GrammarRequest(BaseModel):
@@ -638,6 +639,7 @@ async def translate_sentence(
     target = _normalize_lang(user.target_language or payload.target_language, "en")
     native = _normalize_lang(user.native_language or payload.native_language, "en")
     native_label = _LANG_LABELS.get(native, native)
+    target_label = _LANG_LABELS.get(target, target)
 
     messages = [
         {
@@ -653,8 +655,17 @@ async def translate_sentence(
     ]
     translated = await _ollama_chat(messages, max_tokens=256)
 
+    phonetic = ""
+    if target in {"zh-Hant", "ja", "ko"}:
+        try:
+            phonetic = await _to_phonetic(text, target, target_label)
+        except HTTPException:
+            phonetic = ""
+
     return TranslateSentenceResponse(
-        original=text, translation=_strip_wrapping(translated)
+        original=text,
+        translation=_strip_wrapping(translated),
+        phonetic=_strip_wrapping(phonetic),
     )
 
 
