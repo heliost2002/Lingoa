@@ -52,6 +52,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   List<String> _suggestions = [];
   bool _suggestionsLoading = false;
   bool _showSuggestions = false;
+  bool _teachingMode = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -301,6 +302,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         targetLanguage: widget.targetLanguage,
         level: widget.level,
         topic: widget.topic,
+        teachingMode: _teachingMode,
         token: widget.token,
       );
       final translatedPrompt = _stripHtml(
@@ -672,6 +674,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                             await _toggleGrammarMode();
                           }
                           break;
+                        case 'teaching':
+                          if (!_sending) {
+                            setState(() => _teachingMode = !_teachingMode);
+                          }
+                          break;
                         case 'reset':
                           _confirmResetConversation();
                           break;
@@ -750,6 +757,31 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           ],
                         ),
                       ),
+                      if (widget.topic != null && widget.level == null)
+                        PopupMenuItem<String>(
+                          value: 'teaching',
+                          enabled: !_sending,
+                          child: Row(
+                            children: [
+                              Icon(Icons.school_rounded,
+                                  size: 18,
+                                  color: _teachingMode
+                                      ? cs.primary
+                                      : cs.onSurfaceVariant),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _tNative('teaching_mode'),
+                                  style: TextStyle(
+                                    color: _teachingMode
+                                        ? cs.primary
+                                        : cs.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (_messages.isNotEmpty && !_sending) ...[
                         PopupMenuItem<String>(
                           value: 'reset',
@@ -792,6 +824,29 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     TextButton(
                       onPressed: _toggleListening,
                       child: Text(_tNative('exit_selection_mode')),
+                    ),
+                  ],
+                ),
+              ),
+            if (_teachingMode)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                color: cs.primaryContainer,
+                child: Row(
+                  children: [
+                    Icon(Icons.school_rounded,
+                        size: 16, color: cs.onPrimaryContainer),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _tNative('teaching_mode_hint'),
+                        style: TextStyle(
+                          color: cs.onPrimaryContainer,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ],
                 ),
