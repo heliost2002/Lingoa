@@ -204,18 +204,6 @@ class LingoraRepository {
     }
   }
 
-  Future<List<dynamic>> getPublicStories(
-      {String? targetLanguage, String? token}) async {
-    final query = targetLanguage != null && targetLanguage.isNotEmpty
-        ? '?target_language=$targetLanguage'
-        : '';
-    final response = await http.get(
-      Uri.parse('$_storyUrl/public$query'),
-      headers: token != null ? _authHeaders(token) : {},
-    );
-    return _decodeList(response, 'Failed to load public stories');
-  }
-
   Future<List<dynamic>> getMyStories({String? token}) async {
     final response = await http.get(
       Uri.parse('$_storyUrl/mine'),

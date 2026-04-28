@@ -138,6 +138,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   Future<void> _initTts() async {
+    try {
+      // Helps avoid occasional "no sound" issues on some platforms.
+      await _flutterTts.awaitSpeakCompletion(true);
+    } catch (_) {
+      // Not supported on all platforms/versions.
+    }
     await _flutterTts.setSpeechRate(0.5);
     await _flutterTts.setPitch(1.0);
     await _flutterTts.setVolume(1.0);
@@ -149,9 +155,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   }
 
   Future<void> _speak(String text) async {
-    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+    final value = text.trim();
+    if (value.isEmpty) {
+      return;
+    }
+    await _stopListeningMode();
+    await _flutterTts.stop();
+    final lang =
+        _ttsLangMap[widget.targetLanguage] ?? 'en-US';
     await _flutterTts.setLanguage(lang);
-    await _flutterTts.speak(text);
+    await _flutterTts.speak(value);
   }
 
   Future<void> _toggleSuggestions() async {

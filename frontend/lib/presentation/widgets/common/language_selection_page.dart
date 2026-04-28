@@ -155,8 +155,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                 t('you_are_studying'),
                 style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E2A3A),
+                  fontWeight: FontWeight.w700
                 ),
               ),
               const SizedBox(height: 8),
@@ -181,8 +180,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
                 t('main_language'),
                 style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1E2A3A),
+                  fontWeight: FontWeight.w700
                 ),
               ),
               const SizedBox(height: 8),

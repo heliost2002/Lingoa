@@ -246,7 +246,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
             children: [
               Text(
                 uiT('username'),
-                style: const TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
               _profileTextField(
@@ -254,7 +253,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               const SizedBox(height: 14),
               Text(
                 uiT('email_cannot_change'),
-                style: const TextStyle(color: Color(0xFF5A6575)),
               ),
               const SizedBox(height: 8),
               _profileTextField(context, me.loading ? uiT('loading') : email),
