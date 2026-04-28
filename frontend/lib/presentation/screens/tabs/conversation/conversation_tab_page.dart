@@ -105,7 +105,6 @@ const List<String> _educationTopicKeys = [
   'conv_topic_library_use',
   'conv_topic_school_rules',
   'conv_topic_note_taking',
-  'conv_topic_academic_writing',
   'conv_topic_graduation',
 ];
 
@@ -324,18 +323,22 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     widget.onOpenTopicChat?.call(topicT(topicKey));
   }
 
-  void _openAllTopics(_TopicGroupData group) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
+  Future<void> _openAllTopics(_TopicGroupData group) async {
+    final String? selectedTopicKey = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
         builder: (_) => _AllTopicsPage(
           sectionTitle: topicT(group.sectionTitleKey),
           topicKeys: group.topicKeys,
           translateTopic: topicT,
-          onTopicTapped: (topicKey) =>
-              _openTopicChat(topicKey, imagePath: group.imageAsset),
         ),
       ),
     );
+
+    if (!mounted || selectedTopicKey == null) {
+      return;
+    }
+
+    _openTopicChat(selectedTopicKey, imagePath: group.imageAsset);
   }
 
   String _imageForTopicKey(String? topicKey) {
@@ -509,13 +512,11 @@ class _AllTopicsPage extends StatelessWidget {
     required this.sectionTitle,
     required this.topicKeys,
     required this.translateTopic,
-    required this.onTopicTapped,
   });
 
   final String sectionTitle;
   final List<String> topicKeys;
   final String Function(String key) translateTopic;
-  final ValueChanged<String> onTopicTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -539,10 +540,7 @@ class _AllTopicsPage extends StatelessWidget {
                 Icons.chevron_right_rounded,
                 color: cs.onSurfaceVariant,
               ),
-              onTap: () {
-                onTopicTapped(topicKey);
-                Navigator.of(context).pop();
-              },
+              onTap: () => Navigator.of(context).pop(topicKey),
             ),
           );
         },
