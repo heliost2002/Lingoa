@@ -367,19 +367,20 @@ class _StoryTabPageState extends State<StoryTabPage> {
                   ),
                 ),
                 if (isMine)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: cs.errorContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      tooltip: t('confirm_delete'),
-                      icon: Icon(
-                        Icons.delete_rounded,
-                        color: cs.onErrorContainer,
-                        size: 20,
+                  Material(
+                    color: const Color(0xFFE53935),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => _confirmDeleteStory(id, title),
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.delete_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ),
-                      onPressed: () => _confirmDeleteStory(id, title),
                     ),
                   )
                 else
