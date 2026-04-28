@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
-import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/core/providers/voice_prefs.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_sheet.dart';
@@ -27,6 +26,7 @@ class StoryReaderScreen extends StatefulWidget {
     required this.content,
     required this.targetLanguage,
     required this.nativeLanguage,
+    required this.token,
   });
 
   final int storyId;
@@ -35,6 +35,7 @@ class StoryReaderScreen extends StatefulWidget {
   final String content;
   final String targetLanguage;
   final String nativeLanguage;
+  final String? token;
 
   @override
   State<StoryReaderScreen> createState() => _StoryReaderScreenState();
@@ -132,12 +133,11 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     }
     setState(() => s.translating = true);
     try {
-      final me = context.read<MeController>();
       final data = await _repository.translateSentence(
         text: s.text,
         nativeLanguage: widget.nativeLanguage,
         targetLanguage: widget.targetLanguage,
-        token: me.token,
+        token: widget.token,
       );
       if (!mounted) return;
       setState(() {
@@ -216,14 +216,13 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   }
 
   void _onWordTap(String word) {
-    final me = context.read<MeController>();
     showDictionarySheet(
       context: context,
       word: word,
       repository: _repository,
       nativeLanguage: widget.nativeLanguage,
       targetLanguage: widget.targetLanguage,
-      token: me.token,
+      token: widget.token,
       tNative: _tNative,
     );
   }
