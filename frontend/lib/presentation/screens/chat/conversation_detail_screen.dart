@@ -628,347 +628,405 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               ),
               child: Column(
                 children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 4, 8),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: cs.onSurface,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                  ),
-                  PopupMenuButton<String>(
-                    tooltip: _tNative('settings'),
-                    icon: Icon(
-                      Icons.more_vert_rounded,
-                      color: cs.onSurfaceVariant,
-                    ),
-                    onSelected: (value) async {
-                      switch (value) {
-                        case 'mic':
-                          if (!_sending) {
-                            await _toggleListeningMode();
-                          }
-                          break;
-                        case 'vocab':
-                          if (!_sending) {
-                            await _toggleVocabMode();
-                          }
-                          break;
-                        case 'grammar':
-                          if (!_sending) {
-                            await _toggleGrammarMode();
-                          }
-                          break;
-                        case 'teaching':
-                          if (!_sending) {
-                            setState(() => _teachingMode = !_teachingMode);
-                          }
-                          break;
-                        case 'reset':
-                          _confirmResetConversation();
-                          break;
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      PopupMenuItem<String>(
-                        value: 'mic',
-                        enabled: !_sending,
-                        child: Row(
-                          children: [
-                            Icon(
-                              _isListening
-                                  ? Icons.mic_rounded
-                                  : Icons.mic_none_rounded,
-                              size: 18,
-                              color:
-                                  _isListening ? cs.error : cs.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                                child: Text(
-                              _tNative('mic_button'),
-                              style: TextStyle(
-                                color: _isListening
-                                    ? cs.error
-                                    : cs.onSurfaceVariant,
-                              ),
-                            )),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem<String>(
-                        value: 'vocab',
-                        enabled: !_sending,
-                        child: Row(
-                          children: [
-                            Icon(Icons.translate_rounded,
-                                size: 18,
-                                color: _vocabMode
-                                    ? cs.primary
-                                    : cs.onSurfaceVariant),
-                            const SizedBox(width: 10),
-                            Expanded(
-                                child: Text(
-                              _tNative('vocab_button'),
-                              style: TextStyle(
-                                color: _vocabMode
-                                    ? cs.primary
-                                    : cs.onSurfaceVariant,
-                              ),
-                            )),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem<String>(
-                        value: 'grammar',
-                        enabled: !_sending,
-                        child: Row(
-                          children: [
-                            Icon(Icons.auto_stories_rounded,
-                                size: 18,
-                                color: _selectionMode == 'grammar'
-                                    ? cs.primary
-                                    : cs.onSurfaceVariant),
-                            const SizedBox(width: 10),
-                            Expanded(
-                                child: Text(
-                              _tNative('grammar_button'),
-                              style: TextStyle(
-                                color: _selectionMode == 'grammar'
-                                    ? cs.primary
-                                    : cs.onSurfaceVariant,
-                              ),
-                            ))
-                          ],
-                        ),
-                      ),
-                      if (widget.topic != null && widget.level == null)
-                        PopupMenuItem<String>(
-                          value: 'teaching',
-                          enabled: !_sending,
-                          child: Row(
-                            children: [
-                              Icon(Icons.school_rounded,
-                                  size: 18,
-                                  color: _teachingMode
-                                      ? cs.primary
-                                      : cs.onSurfaceVariant),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _tNative('teaching_mode'),
-                                  style: TextStyle(
-                                    color: _teachingMode
-                                        ? cs.primary
-                                        : cs.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 4, 8),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: cs.onSurface,
                           ),
+                          onPressed: () => Navigator.of(context).pop(),
                         ),
-                      if (_messages.isNotEmpty && !_sending) ...[
-                        PopupMenuItem<String>(
-                          value: 'reset',
-                          enabled: !_sending,
-                          child: Row(
-                            children: [
-                              const Icon(Icons.autorenew_rounded, size: 18),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                  child: Text(_tNative('reset_conversation'))),
-                            ],
-                          ),
-                        )
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (_isListening)
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: cs.errorContainer,
-                child: Row(
-                  children: [
-                    Icon(Icons.mic_rounded,
-                        size: 16, color: cs.onErrorContainer),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _tNative('listening'),
-                        style: TextStyle(
-                          color: cs.onErrorContainer,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _toggleListening,
-                      child: Text(_tNative('exit_selection_mode')),
-                    ),
-                  ],
-                ),
-              ),
-            if (_teachingMode)
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: cs.primaryContainer,
-                child: Row(
-                  children: [
-                    Icon(Icons.school_rounded,
-                        size: 16, color: cs.onPrimaryContainer),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _tNative('teaching_mode_hint'),
-                        style: TextStyle(
-                          color: cs.onPrimaryContainer,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.speaker,
-                      style: TextStyle(
-                        color: cs.onSurface,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _tLang('conv_intro_title'),
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontWeight: FontWeight.w600,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
                               color: cs.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            _tLang('conv_intro_body'),
-                            style: TextStyle(color: cs.onSurfaceVariant),
+                        ),
+                        PopupMenuButton<String>(
+                          tooltip: _tNative('settings'),
+                          icon: Icon(
+                            Icons.more_vert_rounded,
+                            color: cs.onSurfaceVariant,
+                          ),
+                          onSelected: (value) async {
+                            switch (value) {
+                              case 'mic':
+                                if (!_sending) {
+                                  await _toggleListeningMode();
+                                }
+                                break;
+                              case 'vocab':
+                                if (!_sending) {
+                                  await _toggleVocabMode();
+                                }
+                                break;
+                              case 'grammar':
+                                if (!_sending) {
+                                  await _toggleGrammarMode();
+                                }
+                                break;
+                              case 'teaching':
+                                if (!_sending) {
+                                  setState(
+                                      () => _teachingMode = !_teachingMode);
+                                }
+                                break;
+                              case 'reset':
+                                _confirmResetConversation();
+                                break;
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem<String>(
+                              value: 'mic',
+                              enabled: !_sending,
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    _isListening
+                                        ? Icons.mic_rounded
+                                        : Icons.mic_none_rounded,
+                                    size: 18,
+                                    color: _isListening
+                                        ? cs.error
+                                        : cs.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                      child: Text(
+                                    _tNative('mic_button'),
+                                    style: TextStyle(
+                                      color: _isListening
+                                          ? cs.error
+                                          : cs.onSurfaceVariant,
+                                    ),
+                                  )),
+                                ],
+                              ),
+                            ),
+                            PopupMenuItem<String>(
+                              value: 'vocab',
+                              enabled: !_sending,
+                              child: Row(
+                                children: [
+                                  Icon(Icons.translate_rounded,
+                                      size: 18,
+                                      color: _vocabMode
+                                          ? cs.primary
+                                          : cs.onSurfaceVariant),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                      child: Text(
+                                    _tNative('vocab_button'),
+                                    style: TextStyle(
+                                      color: _vocabMode
+                                          ? cs.primary
+                                          : cs.onSurfaceVariant,
+                                    ),
+                                  )),
+                                ],
+                              ),
+                            ),
+                            PopupMenuItem<String>(
+                              value: 'grammar',
+                              enabled: !_sending,
+                              child: Row(
+                                children: [
+                                  Icon(Icons.auto_stories_rounded,
+                                      size: 18,
+                                      color: _selectionMode == 'grammar'
+                                          ? cs.primary
+                                          : cs.onSurfaceVariant),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                      child: Text(
+                                    _tNative('grammar_button'),
+                                    style: TextStyle(
+                                      color: _selectionMode == 'grammar'
+                                          ? cs.primary
+                                          : cs.onSurfaceVariant,
+                                    ),
+                                  ))
+                                ],
+                              ),
+                            ),
+                            if (widget.topic != null && widget.level == null)
+                              PopupMenuItem<String>(
+                                value: 'teaching',
+                                enabled: !_sending,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.school_rounded,
+                                        size: 18,
+                                        color: _teachingMode
+                                            ? cs.primary
+                                            : cs.onSurfaceVariant),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _tNative('teaching_mode'),
+                                        style: TextStyle(
+                                          color: _teachingMode
+                                              ? cs.primary
+                                              : cs.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (_messages.isNotEmpty && !_sending) ...[
+                              const PopupMenuDivider(),
+                              PopupMenuItem<String>(
+                                value: 'reset',
+                                enabled: !_sending,
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.autorenew_rounded,
+                                        size: 18),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                        child: Text(
+                                            _tNative('reset_conversation'))),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_isListening)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      color: cs.errorContainer,
+                      child: Row(
+                        children: [
+                          Icon(Icons.mic_rounded,
+                              size: 16, color: cs.onErrorContainer),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _tNative('listening'),
+                              style: TextStyle(
+                                color: cs.onErrorContainer,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _toggleListening,
+                            child: Text(_tNative('exit_selection_mode')),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const SizedBox(height: 16),
-                    ..._messages.map(_buildMessage),
-                    if (_sending) _buildTypingIndicator(),
-                  ],
-                ),
-              ),
-            ),
-            if (_showSuggestions)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                decoration: BoxDecoration(
-                  color: cs.surfaceContainer,
-                  border: Border(
-                      top: BorderSide(
-                          color: cs.outlineVariant.withValues(alpha: 0.3))),
-                ),
-                child: _suggestionsLoading
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: cs.primary),
+                  if (_vocabMode)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      color: cs.secondaryContainer,
+                      child: Row(
+                        children: [
+                          Icon(Icons.translate_rounded,
+                              size: 16, color: cs.onSecondaryContainer),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _tNative('vocab_mode_hint'),
+                              style: TextStyle(
+                                color: cs.onSecondaryContainer,
+                                fontSize: 13,
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _tNative('suggest_loading'),
-                                style: TextStyle(
-                                    fontSize: 13, color: cs.onSurfaceVariant),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      )
-                    : Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: _suggestions
-                            .map((s) => ActionChip(
-                                  label: Text(s,
-                                      style: TextStyle(
-                                          fontSize: 13, color: cs.onSurface)),
-                                  backgroundColor: cs.surfaceContainerHighest,
-                                  side: BorderSide(color: cs.outlineVariant),
-                                  onPressed: () => _useSuggestion(s),
-                                ))
-                            .toList(),
+                        ],
                       ),
-              ),
-            Row(
-              children: [
-                IconButton(
-                  tooltip: _tNative('suggest_button'),
-                  onPressed: _sending ? null : _toggleSuggestions,
-                  icon: Icon(
-                    Icons.lightbulb_outline_rounded,
-                    color: _showSuggestions ? cs.primary : cs.onSurfaceVariant,
+                    ),
+                  if (_selectionMode == 'grammar')
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      color: cs.secondaryContainer,
+                      child: Row(
+                        children: [
+                          Icon(Icons.auto_stories_rounded,
+                              size: 16, color: cs.onSecondaryContainer),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _tNative('grammar_mode_hint'),
+                              style: TextStyle(
+                                color: cs.onSecondaryContainer,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (_teachingMode)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      color: cs.primaryContainer,
+                      child: Row(
+                        children: [
+                          Icon(Icons.school_rounded,
+                              size: 16, color: cs.onPrimaryContainer),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _tNative('teaching_mode_hint'),
+                              style: TextStyle(
+                                color: cs.onPrimaryContainer,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.speaker,
+                            style: TextStyle(
+                              color: cs.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: cs.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _tLang('conv_intro_title'),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  _tLang('conv_intro_body'),
+                                  style: TextStyle(color: cs.onSurfaceVariant),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const SizedBox(height: 16),
+                          ..._messages.map(_buildMessage),
+                          if (_sending) _buildTypingIndicator(),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: EnhancedChatInputWidget(
-                    textController: _inputController,
-                    onSendMessage: _sendMessage,
-                    hintText: widget.placeholder,
-                    enabled: !_sending,
-                    isSending: _sending,
+                  if (_showSuggestions)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainer,
+                        border: Border(
+                            top: BorderSide(
+                                color:
+                                    cs.outlineVariant.withValues(alpha: 0.3))),
+                      ),
+                      child: _suggestionsLoading
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: cs.primary),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      _tNative('suggest_loading'),
+                                      style: TextStyle(
+                                          fontSize: 13,
+                                          color: cs.onSurfaceVariant),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: _suggestions
+                                  .map((s) => ActionChip(
+                                        label: Text(s,
+                                            style: TextStyle(
+                                                fontSize: 13,
+                                                color: cs.onSurface)),
+                                        backgroundColor:
+                                            cs.surfaceContainerHighest,
+                                        side: BorderSide(
+                                            color: cs.outlineVariant),
+                                        onPressed: () => _useSuggestion(s),
+                                      ))
+                                  .toList(),
+                            ),
+                    ),
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: _tNative('suggest_button'),
+                        onPressed: _sending ? null : _toggleSuggestions,
+                        icon: Icon(
+                          Icons.lightbulb_outline_rounded,
+                          color: _showSuggestions
+                              ? cs.primary
+                              : cs.onSurfaceVariant,
+                        ),
+                      ),
+                      Expanded(
+                        child: EnhancedChatInputWidget(
+                          textController: _inputController,
+                          onSendMessage: _sendMessage,
+                          hintText: widget.placeholder,
+                          enabled: !_sending,
+                          isSending: _sending,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
                 ],
               ),
             ),

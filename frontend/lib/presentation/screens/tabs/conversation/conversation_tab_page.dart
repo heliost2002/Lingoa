@@ -277,7 +277,7 @@ class ConversationTabPage extends StatefulWidget {
 }
 
 class _ConversationTabPageState extends State<ConversationTabPage> {
-  String? _selectedLessonKey;
+  late String _selectedLessonKey;
   String _selectedTopicImage = _defaultTopicImage;
 
   String uiT(String key) => AppStrings.of(widget.nativeLanguage, key);
@@ -288,26 +288,24 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     super.initState();
     _selectedLessonKey = _technologyTopicKeys.first;
     _selectedTopicImage = _imageForTopicKey(_selectedLessonKey);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _selectedLessonKey == null) {
-        return;
-      }
-      widget.onLessonSelected?.call(topicT(_selectedLessonKey!));
-    });
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _notifyLessonSelected());
   }
 
   @override
   void didUpdateWidget(covariant ConversationTabPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.targetLanguage != widget.targetLanguage &&
-        _selectedLessonKey != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _selectedLessonKey == null) {
-          return;
-        }
-        widget.onLessonSelected?.call(topicT(_selectedLessonKey!));
-      });
+    if (oldWidget.targetLanguage != widget.targetLanguage) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _notifyLessonSelected());
     }
+  }
+
+  void _notifyLessonSelected() {
+    if (!mounted) {
+      return;
+    }
+    widget.onLessonSelected?.call(topicT(_selectedLessonKey));
   }
 
   void _selectLesson(String topicKey, {String? imagePath}) {
@@ -341,11 +339,7 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     _openTopicChat(selectedTopicKey, imagePath: group.imageAsset);
   }
 
-  String _imageForTopicKey(String? topicKey) {
-    if (topicKey == null) {
-      return _defaultTopicImage;
-    }
-
+  String _imageForTopicKey(String topicKey) {
     for (final group in _topicGroups) {
       if (group.topicKeys.contains(topicKey)) {
         return group.imageAsset;
@@ -353,6 +347,25 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     }
 
     return _defaultTopicImage;
+  }
+
+  Widget _imageErrorPlaceholder({
+    required double width,
+    required double height,
+    required double iconSize,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: width,
+      height: height,
+      color: cs.surfaceContainerHighest,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.image_not_supported_outlined,
+        size: iconSize,
+        color: cs.onSurfaceVariant,
+      ),
+    );
   }
 
   @override
@@ -367,7 +380,7 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              _selectedLessonKey == null ? '-' : topicT(_selectedLessonKey!),
+              topicT(_selectedLessonKey),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
@@ -391,16 +404,10 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
                 height: 170,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
-                  return Container(
+                  return _imageErrorPlaceholder(
                     width: double.infinity,
                     height: 170,
-                    color: cs.surfaceContainerHighest,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 28,
-                      color: cs.onSurfaceVariant,
-                    ),
+                    iconSize: 28,
                   );
                 },
               ),
@@ -457,16 +464,10 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
                   height: 52,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
-                    return Container(
+                    return _imageErrorPlaceholder(
                       width: 52,
                       height: 52,
-                      color: cs.surfaceContainerHighest,
-                      alignment: Alignment.center,
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        size: 18,
-                        color: cs.onSurfaceVariant,
-                      ),
+                      iconSize: 18,
                     );
                   },
                 ),
