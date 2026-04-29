@@ -55,29 +55,37 @@ Widget buildTappableText({
   double fontSize = 15,
 }) {
   final words = splitWordsForLookup(text);
-  return Wrap(
-    children: words.map((word) {
-      final trimmed = word.trim();
-      if (trimmed.isEmpty) {
-        return Text(' ',
-            style: TextStyle(color: textColor, fontSize: fontSize, height: 1.45));
-      }
-      return GestureDetector(
-        onTap: () => onTapWord(trimmed),
-        child: Text(
-          word,
-          style: TextStyle(
-            color: textColor,
-            fontSize: fontSize,
-            height: 1.45,
-            decoration: TextDecoration.underline,
-            decorationColor: textColor.withValues(alpha: 0.3),
-            decorationStyle: TextDecorationStyle.dotted,
-          ),
-        ),
-      );
-    }).toList(),
+  final cjkPattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯]');
+  final isCjk = cjkPattern.hasMatch(text);
+  final textStyle = TextStyle(
+    color: textColor,
+    fontSize: fontSize,
+    height: 1.45,
+    decoration: TextDecoration.underline,
+    decorationColor: textColor.withValues(alpha: 0.3),
+    decorationStyle: TextDecorationStyle.dotted,
   );
+  final spaceStyle = TextStyle(
+    color: textColor,
+    fontSize: fontSize,
+    height: 1.45,
+  );
+  final children = <Widget>[];
+  for (var i = 0; i < words.length; i++) {
+    final word = words[i];
+    final trimmed = word.trim();
+    if (trimmed.isEmpty) continue;
+    children.add(
+      GestureDetector(
+        onTap: () => onTapWord(trimmed),
+        child: Text(word, style: textStyle),
+      ),
+    );
+    if (!isCjk && i < words.length - 1) {
+      children.add(Text(' ', style: spaceStyle));
+    }
+  }
+  return Wrap(children: children);
 }
 
 /// Open the shared Dictionary bottom sheet.
