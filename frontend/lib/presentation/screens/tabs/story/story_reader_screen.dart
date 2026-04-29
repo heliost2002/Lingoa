@@ -160,7 +160,9 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     if (_currentIdx < _sentences.length - 1) {
       setState(() => _currentIdx++);
       _scrollToCurrent();
-      _speakCurrent();
+      Future.microtask(() {
+        if (!_disposed && _playing) _speakCurrent();
+      });
     } else {
       setState(() => _playing = false);
     }
