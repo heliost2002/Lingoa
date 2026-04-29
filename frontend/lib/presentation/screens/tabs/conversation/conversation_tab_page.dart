@@ -398,20 +398,18 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
             const SizedBox(height: 14),
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: Container(
+              child: Image.asset(
+                _selectedTopicImage,
                 width: double.infinity,
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: Image.asset(
-                  _selectedTopicImage,
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return _imageErrorPlaceholder(
-                      width: double.infinity,
-                      height: 170,
-                      iconSize: 28,
-                    );
-                  },
-                ),
+                height: 170,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return _imageErrorPlaceholder(
+                    width: double.infinity,
+                    height: 170,
+                    iconSize: 28,
+                  );
+                },
               ),
             ),
             const SizedBox(height: 16),
