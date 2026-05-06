@@ -118,7 +118,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   token: widget.token,
                   nativeLanguage: widget.nativeLanguage,
                   onLogout: widget.onLogout,
-                  onOpenLearnTab: () => setState(() => _selectedNav = 2),
                   onNativeLanguageChanged: widget.onNativeLanguageChanged,
                   themeMode: widget.themeMode,
                   onThemeModeChanged: widget.onThemeModeChanged,

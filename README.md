@@ -39,16 +39,54 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8001
 ```
 
 Health check:
-- `http://127.0.0.1:8000/health`
-- `http://127.0.0.1:8000/health/db`
+- `http://127.0.0.1:8001/health`
+- `http://127.0.0.1:8001/health/db`
+
+## 2.5) Run Ollama locally (no Docker)
+
+The backend calls Ollama's HTTP API at `${LLM_BASE_URL}/api/chat`.
+
+### Install Ollama
+
+- Windows/macOS/Linux: install from `https://ollama.com`.
+
+### Start Ollama + pull model (equivalent to the docker-compose entrypoint)
+
+PowerShell (Windows):
+
+```powershell
+$env:OLLAMA_KEEP_ALIVE = "-1"
+$env:OLLAMA_NUM_PARALLEL = "1"
+
+ollama serve
+```
+
+In a second terminal:
+
+```powershell
+ollama pull llama3
+```
+
+Verify Ollama is listening:
+
+- `http://127.0.0.1:11434/api/tags`
+
+### Backend .env settings
+
+Create `backend/.env` (or set environment variables) with:
+
+```env
+LLM_BASE_URL=http://127.0.0.1:11434
+LLM_MODEL=llama3
+```
 
 Lesson API (example module):
-- `http://127.0.0.1:8000/api/v1/lessons`
-- `http://127.0.0.1:8000/api/v1/lessons/1`
+- `http://127.0.0.1:8001/api/v1/lessons`
+- `http://127.0.0.1:8001/api/v1/lessons/1`
 
 ## 3) Run frontend (Flutter)
 
@@ -57,13 +95,6 @@ cd frontend
 flutter pub get
 flutter run
 ```
-
-Frontend UI in `frontend/lib/main.dart` was implemented to match the provided screenshot layout:
-- top greeting row + PRO button
-- blue coach card
-- Vocadaily card
-- lesson intro section
-- bottom CTA + tab bar
 
 ## CI/CD (GitHub Actions)
 

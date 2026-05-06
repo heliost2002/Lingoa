@@ -12,7 +12,6 @@ class GeneralTabPage extends StatefulWidget {
     required this.token,
     required this.nativeLanguage,
     required this.onLogout,
-    required this.onOpenLearnTab,
     required this.onNativeLanguageChanged,
     required this.themeMode,
     required this.onThemeModeChanged,
@@ -21,7 +20,6 @@ class GeneralTabPage extends StatefulWidget {
   final String? token;
   final String nativeLanguage;
   final VoidCallback onLogout;
-  final VoidCallback onOpenLearnTab;
   final ValueChanged<String> onNativeLanguageChanged;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
@@ -143,18 +141,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         return uiT('theme_dark');
       case ThemeMode.system:
         return uiT('theme_system');
-    }
-  }
-
-  String _voiceSpeedLabel(String speed) {
-    switch (speed) {
-      case 'slow':
-        return uiT('voice_slow');
-      case 'fast':
-        return uiT('voice_fast');
-      case 'normal':
-      default:
-        return uiT('voice_normal');
     }
   }
 
@@ -641,22 +627,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
         ),
         _settingsRow(
-          label: uiT('language_level'),
-          value: uiT('level_a1'),
-          onTap: widget.onOpenLearnTab,
-          trailing:
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
-        ),
-        _settingsRow(
-          label: uiT('voice_speed'),
-          value: _voiceSpeedLabel(me.voiceSpeed),
-          onTap: () {
-            _showSpeedPicker(context, me);
-          },
-          trailing:
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA3B2)),
-        ),
-        _settingsRow(
           label: uiT('theme_mode'),
           value: _themeModeLabel(widget.themeMode),
           onTap: _openThemeModePicker,
@@ -765,33 +735,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           ),
         ],
       ),
-    );
-  }
-
-  void _showSpeedPicker(BuildContext context, MeController me) {
-    final current = me.voiceSpeed;
-
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (_) {
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: ['slow', 'normal', 'fast'].map((e) {
-            final selected = current == e;
-            return ListTile(
-              title: Text(_voiceSpeedLabel(e)),
-              trailing: selected
-                  ? const Icon(Icons.check, color: Color(0xFF2F66EE))
-                  : null,
-              onTap: () {
-                me.setVoiceSpeed(e);
-                Navigator.pop(context);
-              },
-            );
-          }).toList(),
-        );
-      },
     );
   }
 }

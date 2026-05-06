@@ -156,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? t('login')
                             : t('register'),
                     style: const TextStyle(
-                      color: Colors.black,
+                      color: Colors.white,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
