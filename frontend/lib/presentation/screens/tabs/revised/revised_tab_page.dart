@@ -4,6 +4,7 @@ import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/revised/flashcard_screen.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/revised/quick_quiz_screen.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_sheet.dart';
 
 class RevisedTabPage extends StatefulWidget {
@@ -91,6 +92,10 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
       initiallySaved: true,
       savedWordId: id is int ? id : int.tryParse(id?.toString() ?? ''),
     );
+
+    if (mounted) {
+      await _loadWords(showLoading: false);
+    }
   }
 
   void _showDeleteMenu(BuildContext ctx, int id) {
@@ -183,7 +188,16 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
                     subtitle: t('multiple_choice'),
                     icon: Icons.help_outline_rounded,
                     color: const Color(0xFF2F66EE),
-                    onTap: null,
+                    onTap: _words.isEmpty
+                        ? null
+                        : () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => QuickQuizScreen(
+                                  words: _words,
+                                  nativeLanguage: widget.nativeLanguage,
+                                ),
+                              ),
+                            ),
                   ),
                 ],
               ),
