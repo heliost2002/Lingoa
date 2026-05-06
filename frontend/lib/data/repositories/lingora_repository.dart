@@ -175,7 +175,6 @@ class LingoraRepository {
     required String level,
     required String targetLanguage,
     required String nativeLanguage,
-    bool isPublic = false,
     String? token,
   }) async {
     try {
@@ -189,7 +188,6 @@ class LingoraRepository {
               'level': level,
               'target_language': targetLanguage,
               'native_language': nativeLanguage,
-              'is_public': isPublic,
             }),
           )
           .timeout(const Duration(seconds: 240));
@@ -202,18 +200,6 @@ class LingoraRepository {
         'Story generation timed out. The server is busy — please try again.',
       );
     }
-  }
-
-  Future<List<dynamic>> getPublicStories(
-      {String? targetLanguage, String? token}) async {
-    final query = targetLanguage != null && targetLanguage.isNotEmpty
-        ? '?target_language=$targetLanguage'
-        : '';
-    final response = await http.get(
-      Uri.parse('$_storyUrl/public$query'),
-      headers: token != null ? _authHeaders(token) : {},
-    );
-    return _decodeList(response, 'Failed to load public stories');
   }
 
   Future<List<dynamic>> getMyStories({String? token}) async {

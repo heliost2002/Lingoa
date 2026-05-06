@@ -4,14 +4,17 @@ import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/revised/flashcard_screen.dart';
+import 'package:lingora_frontend/presentation/widgets/common/dictionary_sheet.dart';
 
 class RevisedTabPage extends StatefulWidget {
   const RevisedTabPage({
     super.key,
     required this.nativeLanguage,
+    this.isActive = false,
   });
 
   final String nativeLanguage;
+  final bool isActive;
 
   @override
   State<RevisedTabPage> createState() => _RevisedTabPageState();
@@ -21,17 +24,31 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
   final LingoraRepository _repository = LingoraRepository();
   List<Map<String, dynamic>> _words = [];
   bool _loading = true;
+  bool _busy = false;
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   @override
   void initState() {
     super.initState();
-    _loadWords();
+    _loadWords(showLoading: true);
   }
 
-  Future<void> _loadWords() async {
+  @override
+  void didUpdateWidget(covariant RevisedTabPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _loadWords(showLoading: false);
+    }
+  }
+
+  Future<void> _loadWords({required bool showLoading}) async {
+    if (_busy) return;
+    _busy = true;
     final me = context.read<MeController>();
+    if (showLoading && mounted) {
+      setState(() => _loading = true);
+    }
     try {
       final raw = await _repository.getSavedWords(token: me.token);
       if (mounted) {
@@ -42,6 +59,8 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
       }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
+    } finally {
+      _busy = false;
     }
   }
 
@@ -53,6 +72,25 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
         setState(() => _words.removeWhere((w) => w['id'] == id));
       }
     } catch (_) {}
+  }
+
+  Future<void> _openDictionary(Map<String, dynamic> w) async {
+    final me = context.read<MeController>();
+    final word = w['word']?.toString() ?? '';
+    final target = w['target_language']?.toString() ?? '';
+    final id = w['id'];
+    if (word.trim().isEmpty) return;
+    await showDictionarySheet(
+      context: context,
+      word: word,
+      repository: _repository,
+      nativeLanguage: widget.nativeLanguage,
+      targetLanguage: target.isNotEmpty ? target : 'en',
+      token: me.token,
+      tNative: t,
+      initiallySaved: true,
+      savedWordId: id is int ? id : int.tryParse(id?.toString() ?? ''),
+    );
   }
 
   void _showDeleteMenu(BuildContext ctx, int id) {
@@ -94,7 +132,7 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
     return Container(
       color: cs.surface,
       child: RefreshIndicator(
-        onRefresh: _loadWords,
+        onRefresh: () => _loadWords(showLoading: false),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 140),
@@ -184,83 +222,108 @@ class _RevisedTabPageState extends State<RevisedTabPage> {
                   ),
                 )
               else
-                ...List.generate(_words.length, (i) {
-                  final w = _words[i];
-                  return Dismissible(
-                    key: ValueKey(w['id']),
-                    direction: DismissDirection.endToStart,
-                    background: Container(
-                      alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.only(right: 20),
-                      decoration: BoxDecoration(
-                        color: cs.errorContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(Icons.delete_rounded,
-                          color: cs.onErrorContainer),
-                    ),
-                    onDismissed: (_) => _deleteWord(w['id'] as int),
-                    child: GestureDetector(
-                      onLongPress: () =>
-                          _showDeleteMenu(context, w['id'] as int),
-                      onSecondaryTapUp: (details) => _showDeleteContextMenu(
-                          context, details.globalPosition, w['id'] as int),
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: cs.surfaceContainer,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: cs.outlineVariant.withValues(alpha: 0.4)),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    w['word']?.toString() ?? '',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: cs.primary,
-                                    ),
+                Builder(
+                  builder: (_) {
+                    final dividerColor =
+                        cs.outlineVariant.withValues(alpha: 0.55);
+                    return Column(
+                      children: [
+                        Divider(height: 1, color: dividerColor),
+                        ...List.generate(_words.length, (i) {
+                          final w = _words[i];
+                          final id = w['id'] as int;
+                          final word = w['word']?.toString() ?? '';
+                          final translation =
+                              w['translation']?.toString() ?? '';
+
+                          return Dismissible(
+                            key: ValueKey(id),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 16),
+                              color: cs.errorContainer,
+                              child: Icon(
+                                Icons.delete_rounded,
+                                color: cs.onErrorContainer,
+                              ),
+                            ),
+                            onDismissed: (_) => _deleteWord(id),
+                            child: GestureDetector(
+                              onTap: () => _openDictionary(w),
+                              onLongPress: () => _showDeleteMenu(context, id),
+                              onSecondaryTapUp: (details) =>
+                                  _showDeleteContextMenu(
+                                context,
+                                details.globalPosition,
+                                id,
+                              ),
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(color: dividerColor),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    w['translation']?.toString() ?? '',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: cs.onSurfaceVariant,
-                                    ),
-                                  ),
-                                  if (w['part_of_speech'] != null &&
-                                      (w['part_of_speech'] as String)
-                                          .isNotEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 4),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      flex: 4,
                                       child: Text(
-                                        w['part_of_speech'].toString(),
+                                        word,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 12,
-                                          color: cs.onSurfaceVariant,
-                                          fontStyle: FontStyle.italic,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: cs.primary,
                                         ),
                                       ),
                                     ),
-                                ],
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      flex: 5,
+                                      child: Text(
+                                        translation,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: cs.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            Icon(Icons.chevron_right_rounded,
-                                color: cs.onSurfaceVariant),
-                          ],
-                        ),
+                          );
+                        }),
+                      ],
+                    );
+                  },
+                ),
+              if (!_loading)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '${t('vocabulary_list')}: ${_words.length}',
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  );
-                }),
+                  ),
+                ),
             ],
           ),
         ),

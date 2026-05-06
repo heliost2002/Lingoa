@@ -340,7 +340,7 @@ async def generate_story(
         author=current_user,
         full_text=content,
         word_count=_count_words(content, target),
-        is_public=bool(payload.is_public),
+        is_public=False,
     )
     db.add(row)
     db.commit()
@@ -365,11 +365,7 @@ def list_public_stories(
     current_user: str = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[StorySummary]:
-    q = db.query(StoryModel).filter(StoryModel.is_public.is_(True))
-    if target_language:
-        q = q.filter(StoryModel.target_language == target_language)
-    rows = q.order_by(StoryModel.updated_at.desc()).all()
-    return [StorySummary.model_validate(r) for r in rows]
+    raise HTTPException(status_code=404, detail="Public stories are disabled")
 
 
 @router.get("/story/mine", response_model=list[StorySummary])
@@ -395,7 +391,7 @@ def get_story(
     row = db.query(StoryModel).filter(StoryModel.id == story_id).first()
     if row is None:
         raise HTTPException(status_code=404, detail="Story not found")
-    if not row.is_public and row.username != current_user:
+    if row.username != current_user:
         raise HTTPException(status_code=403, detail="Forbidden")
     return StoryFull(
         id=row.id,
@@ -503,29 +499,5 @@ _SEED_STORIES = [
 
 
 def ensure_seed_stories(db: Session) -> None:
-    """Insert public demo stories if they don't already exist (keyed by title)."""
-    existing_titles = {
-        t for (t,) in db.query(StoryModel.title)
-        .filter(StoryModel.is_public.is_(True))
-        .all()
-    }
-    inserted = False
-    for s in _SEED_STORIES:
-        if s["title"] in existing_titles:
-            continue
-        row = StoryModel(
-            username="system",
-            target_language=s["target_language"],
-            native_language=s["native_language"],
-            level=s["level"],
-            genre=s["genre"],
-            title=s["title"],
-            author=s["author"],
-            full_text=s["full_text"],
-            word_count=_count_words(s["full_text"], s["target_language"]),
-            is_public=True,
-        )
-        db.add(row)
-        inserted = True
-    if inserted:
-        db.commit()
+    """No-op: public demo stories are disabled."""
+    return

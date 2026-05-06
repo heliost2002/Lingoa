@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/voice_prefs.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
-import 'package:lingora_frontend/presentation/widgets/common/dictionary_sheet.dart';
+import 'package:lingora_frontend/presentation/widgets/common/dictionary_lookup_text.dart';
 import 'package:lingora_frontend/presentation/widgets/common/voice_picker_dialog.dart';
 
 const _ttsLangMap = {
@@ -57,8 +57,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   void initState() {
     super.initState();
     _sentences = _splitIntoSentences(widget.content);
-    _sentenceKeys
-        .addAll(List.generate(_sentences.length, (_) => GlobalKey()));
+    _sentenceKeys.addAll(List.generate(_sentences.length, (_) => GlobalKey()));
     _tts.setCompletionHandler(_onTtsComplete);
   }
 
@@ -217,24 +216,11 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     }
   }
 
-  void _onWordTap(String word) {
-    showDictionarySheet(
-      context: context,
-      word: word,
-      repository: _repository,
-      nativeLanguage: widget.nativeLanguage,
-      targetLanguage: widget.targetLanguage,
-      token: widget.token,
-      tNative: _tNative,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final progress = _sentences.isEmpty
-        ? 0.0
-        : (_currentIdx + 1) / _sentences.length;
+    final progress =
+        _sentences.isEmpty ? 0.0 : (_currentIdx + 1) / _sentences.length;
 
     return Scaffold(
       backgroundColor: cs.surface,
@@ -304,18 +290,22 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                           horizontal: 6, vertical: 6),
                       decoration: active
                           ? BoxDecoration(
-                              color: cs.primaryContainer
-                                  .withValues(alpha: 0.35),
+                              color:
+                                  cs.primaryContainer.withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(6),
                             )
                           : null,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          buildTappableText(
+                          DictionaryLookupText(
                             text: s.text,
                             textColor: cs.onSurface,
-                            onTapWord: _onWordTap,
+                            repository: _repository,
+                            nativeLanguage: widget.nativeLanguage,
+                            targetLanguage: widget.targetLanguage,
+                            token: widget.token,
+                            tNative: _tNative,
                             fontSize: 16,
                           ),
                           if (s.phonetic != null && s.phonetic!.isNotEmpty) ...[
@@ -427,10 +417,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 4,
-                          backgroundColor:
-                              cs.surfaceContainerHighest,
-                          valueColor:
-                              AlwaysStoppedAnimation(cs.primary),
+                          backgroundColor: cs.surfaceContainerHighest,
+                          valueColor: AlwaysStoppedAnimation(cs.primary),
                         ),
                       ),
                     ],

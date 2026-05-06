@@ -13,7 +13,7 @@ const _ttsLocaleMap = {
   'es': 'es',
 };
 
-const _rates = [0.6, 0.8, 1.0, 1.2, 1.5, 2.0];
+const _rates = [0.6, 0.8, 1.0, 1.2, 1.5];
 
 /// `rate` values are stored in 0.0-2.0 scale (flutter_tts convention).
 /// Display label multiplies by 1.0 (so 1.0 == "1X").

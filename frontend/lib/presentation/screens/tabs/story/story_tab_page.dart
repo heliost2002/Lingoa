@@ -15,15 +15,14 @@ class StoryTabPage extends StatefulWidget {
 
 class _StoryTabPageState extends State<StoryTabPage> {
   final LingoraRepository _repository = LingoraRepository();
-  List<Map<String, dynamic>> _publicStories = [];
   List<Map<String, dynamic>> _myStories = [];
   bool _loading = true;
   bool _generating = false;
-  int _tabIndex = 0;
-  String _search = '';
-  final _searchController = TextEditingController();
 
-  String t(String key) => AppStrings.of(widget.nativeLanguage, key);
+  String t(String key) {
+    final me = context.read<MeController>();
+    return AppStrings.of(me.nativeLanguage ?? widget.nativeLanguage, key);
+  }
 
   @override
   void initState() {
@@ -33,7 +32,6 @@ class _StoryTabPageState extends State<StoryTabPage> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -41,14 +39,9 @@ class _StoryTabPageState extends State<StoryTabPage> {
     final me = context.read<MeController>();
     setState(() => _loading = true);
     try {
-      final target = me.targetLanguage;
-      final pub = await _repository.getPublicStories(
-          targetLanguage: target, token: me.token);
       final mine = await _repository.getMyStories(token: me.token);
       if (!mounted) return;
       setState(() {
-        _publicStories =
-            pub.map((e) => Map<String, dynamic>.from(e as Map)).toList();
         _myStories =
             mine.map((e) => Map<String, dynamic>.from(e as Map)).toList();
         _loading = false;
@@ -78,7 +71,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
             targetLanguage: full['target_language']?.toString() ??
                 me.targetLanguage ?? 'en',
             nativeLanguage: full['native_language']?.toString() ??
-                widget.nativeLanguage,
+                me.nativeLanguage ?? widget.nativeLanguage,
             token: me.token,
           ),
         ),
@@ -128,8 +121,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
         genre: result.genre,
         level: result.level,
         targetLanguage: me.targetLanguage ?? 'en',
-        nativeLanguage: widget.nativeLanguage,
-        isPublic: result.isPublic,
+        nativeLanguage: me.nativeLanguage ?? widget.nativeLanguage,
         token: me.token,
       );
       if (!mounted) return;
@@ -146,7 +138,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
                 me.targetLanguage ??
                 'en',
             nativeLanguage: data['native_language']?.toString() ??
-                widget.nativeLanguage,
+                me.nativeLanguage ?? widget.nativeLanguage,
             token: me.token,
           ),
         ),
@@ -160,17 +152,6 @@ class _StoryTabPageState extends State<StoryTabPage> {
     } finally {
       _generating = false;
     }
-  }
-
-  List<Map<String, dynamic>> get _filteredList {
-    final list = _tabIndex == 0 ? _publicStories : _myStories;
-    if (_search.trim().isEmpty) return list;
-    final q = _search.toLowerCase();
-    return list.where((s) {
-      final title = (s['title'] ?? '').toString().toLowerCase();
-      final author = (s['author'] ?? '').toString().toLowerCase();
-      return title.contains(q) || author.contains(q);
-    }).toList();
   }
 
   @override
@@ -188,18 +169,32 @@ class _StoryTabPageState extends State<StoryTabPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      t('library'),
-                      style: TextStyle(
-                        color: cs.onSurface,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          t('generated_stories_title'),
+                          style: TextStyle(
+                            color: cs.onSurface,
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          t('story_list_subtitle'),
+                          style: TextStyle(
+                            color: cs.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const SizedBox(width: 12),
                   FilledButton.icon(
                     onPressed: _openGenerateDialog,
                     icon: const Icon(Icons.auto_awesome_rounded, size: 18),
@@ -208,31 +203,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
                 ],
               ),
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  _tabBtn(0, t('public_texts')),
-                  const SizedBox(width: 8),
-                  _tabBtn(1, t('my_texts')),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _searchController,
-                onChanged: (v) => setState(() => _search = v),
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: t('search_stories'),
-                  isDense: true,
-                  filled: true,
-                  fillColor:
-                      cs.surfaceContainerHighest.withValues(alpha: 0.6),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 4),
               if (_loading)
                 const Center(
                   child: Padding(
@@ -240,7 +211,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
                     child: CircularProgressIndicator(),
                   ),
                 )
-              else if (_filteredList.isEmpty)
+              else if (_myStories.isEmpty)
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.all(32),
@@ -251,38 +222,35 @@ class _StoryTabPageState extends State<StoryTabPage> {
                   ),
                 )
               else
-                ..._filteredList.map(_buildStoryCard),
+                ...[
+                  Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: cs.outlineVariant.withValues(alpha: 0.35),
+                  ),
+                  ..._myStories.expand((s) sync* {
+                    yield _buildStoryCard(s);
+                    yield Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: cs.outlineVariant.withValues(alpha: 0.35),
+                    );
+                  }),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      t('story_total_count')
+                          .replaceAll('{count}', _myStories.length.toString()),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cs.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _tabBtn(int index, String label) {
-    final cs = Theme.of(context).colorScheme;
-    final selected = _tabIndex == index;
-    return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _tabIndex = index),
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? cs.primaryContainer : cs.surfaceContainer,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: selected ? cs.primary : cs.outlineVariant,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: selected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
           ),
         ),
       ),
@@ -297,105 +265,81 @@ class _StoryTabPageState extends State<StoryTabPage> {
     final genre = s['genre']?.toString() ?? '';
     final level = s['level']?.toString() ?? '';
     final wordCount = s['word_count'] ?? 0;
-    final isMine = _tabIndex == 1;
 
-    final card = Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainer,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => _openStory(s),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(Icons.menu_book_rounded,
-                      color: cs.onPrimaryContainer, size: 30),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
-                          fontSize: 15,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openStory(s),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            children: [
+              const SizedBox(width: 4),
+              Icon(
+                Icons.menu_book_rounded,
+                color: cs.primary,
+                size: 26,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                        fontSize: 15,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        author.isEmpty ? '—' : author,
-                        style: TextStyle(
-                          color: cs.primary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          _chip(cs, genre),
-                          const SizedBox(width: 6),
-                          _chip(cs, level),
-                          const SizedBox(width: 6),
-                          Text(
-                            '$wordCount ${t('word_count_suffix')}',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: cs.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                if (isMine)
-                  Material(
-                    color: const Color(0xFFE53935),
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => _confirmDeleteStory(id, title),
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(
-                          Icons.delete_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      author.isEmpty ? '—' : author,
+                      style: TextStyle(
+                        color: cs.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  )
-                else
-                  Icon(Icons.chevron_right_rounded,
-                      color: cs.onSurfaceVariant),
-              ],
-            ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _chip(cs, genre),
+                        _chip(cs, level),
+                        Text(
+                          '$wordCount ${t('word_count_suffix')}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () => _confirmDeleteStory(id, title),
+                tooltip: t('delete_story_title'),
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: cs.onSurfaceVariant.withValues(alpha: 0.65),
+                ),
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
         ),
       ),
     );
-
-    return card;
   }
 
   Future<void> _confirmDeleteStory(int id, String title) async {
@@ -449,12 +393,10 @@ class _GenerateResult {
     required this.prompt,
     required this.genre,
     required this.level,
-    required this.isPublic,
   });
   final String prompt;
   final String genre;
   final String level;
-  final bool isPublic;
 }
 
 class _ProgressController {
@@ -533,7 +475,6 @@ class _GenerateStoryDialogState extends State<_GenerateStoryDialog> {
   final _promptCtl = TextEditingController();
   String _genre = 'fantasy';
   String _level = 'A2';
-  bool _isPublic = false;
 
   static const _genres = [
     'fantasy',
@@ -603,12 +544,6 @@ class _GenerateStoryDialogState extends State<_GenerateStoryDialog> {
               ],
             ),
             const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(t('make_public')),
-              value: _isPublic,
-              onChanged: (v) => setState(() => _isPublic = v),
-            ),
           ],
         ),
       ),
@@ -622,7 +557,6 @@ class _GenerateStoryDialogState extends State<_GenerateStoryDialog> {
             prompt: _promptCtl.text.trim(),
             genre: _genre,
             level: _level,
-            isPublic: _isPublic,
           )),
           child: Text(t('generate_story')),
         ),

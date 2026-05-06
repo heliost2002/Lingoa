@@ -113,7 +113,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 StoryTabPage(nativeLanguage: widget.nativeLanguage),
                 LearnTabPage(nativeLanguage: widget.nativeLanguage),
-                RevisedTabPage(nativeLanguage: widget.nativeLanguage),
+                RevisedTabPage(
+                  nativeLanguage: widget.nativeLanguage,
+                  isActive: _selectedNav == 3,
+                ),
                 GeneralTabPage(
                   token: widget.token,
                   nativeLanguage: widget.nativeLanguage,

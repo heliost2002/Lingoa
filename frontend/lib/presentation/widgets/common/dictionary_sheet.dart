@@ -13,19 +13,54 @@ const _ttsLangMap = {
 };
 
 const _compoundPrefixes = {
-  'in', 'on', 'at', 'to', 'of', 'by', 'up', 'an', 'am', 'im', 'um',
-  'the', 'der', 'die', 'das', 'den', 'dem', 'des',
-  'ein', 'eine', 'einem', 'einen',
-  'le', 'la', 'les', 'un', 'une', 'el', 'los', 'las', 'del',
-  'no', 'の', 'を', 'に', 'は', 'が', 'で', 'と', 'も', 'へ',
+  'in',
+  'on',
+  'at',
+  'to',
+  'of',
+  'by',
+  'up',
+  'an',
+  'am',
+  'im',
+  'um',
+  'the',
+  'der',
+  'die',
+  'das',
+  'den',
+  'dem',
+  'des',
+  'ein',
+  'eine',
+  'einem',
+  'einen',
+  'le',
+  'la',
+  'les',
+  'un',
+  'une',
+  'el',
+  'los',
+  'las',
+  'del',
+  'no',
+  'の',
+  'を',
+  'に',
+  'は',
+  'が',
+  'で',
+  'と',
+  'も',
+  'へ',
 };
 
 /// Split text into "tappable units" for dictionary lookup.
 /// CJK = split by character; Korean = split by whitespace; Latin = whitespace
 /// with common articles/prepositions merged into compound units.
 List<String> splitWordsForLookup(String text) {
-  final cjkPattern =
-      RegExp(r'[一-鿿぀-ゟ゠-ヿ]');
+  final cjkPattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ]');
   if (cjkPattern.hasMatch(text)) {
     return text.split('').where((c) => c.trim().isNotEmpty).toList();
   }
@@ -53,36 +88,65 @@ Widget buildTappableText({
   required Color textColor,
   required void Function(String word) onTapWord,
   double fontSize = 15,
+  double height = 1.45,
 }) {
   final words = splitWordsForLookup(text);
-  final cjkPattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯]');
-  final isCjk = cjkPattern.hasMatch(text);
-  final textStyle = TextStyle(
+  final cjkOrKoreanPattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯]');
+  final isCjkOrKorean = cjkOrKoreanPattern.hasMatch(text);
+
+  final tappablePattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯A-Za-z0-9]+');
+  final tappableStyle = TextStyle(
     color: textColor,
     fontSize: fontSize,
-    height: 1.45,
+    height: height,
     decoration: TextDecoration.underline,
     decorationColor: textColor.withValues(alpha: 0.3),
     decorationStyle: TextDecorationStyle.dotted,
   );
-  final spaceStyle = TextStyle(
+  final plainStyle = TextStyle(
     color: textColor,
     fontSize: fontSize,
-    height: 1.45,
+    height: height,
   );
+
   final children = <Widget>[];
   for (var i = 0; i < words.length; i++) {
-    final word = words[i];
-    final trimmed = word.trim();
-    if (trimmed.isEmpty) continue;
-    children.add(
-      GestureDetector(
-        onTap: () => onTapWord(trimmed),
-        child: Text(word, style: textStyle),
-      ),
-    );
-    if (!isCjk && i < words.length - 1) {
-      children.add(Text(' ', style: spaceStyle));
+    final token = words[i];
+    if (token.trim().isEmpty) continue;
+
+    var cursor = 0;
+    var hadTappable = false;
+    for (final match in tappablePattern.allMatches(token)) {
+      hadTappable = true;
+      if (match.start > cursor) {
+        children.add(
+          Text(token.substring(cursor, match.start), style: plainStyle),
+        );
+      }
+      final tappableText = match.group(0)!.trim();
+      if (tappableText.isNotEmpty) {
+        children.add(
+          GestureDetector(
+            onTap: () => onTapWord(tappableText),
+            child: Text(match.group(0)!, style: tappableStyle),
+          ),
+        );
+      } else {
+        children.add(Text(match.group(0)!, style: plainStyle));
+      }
+      cursor = match.end;
+    }
+
+    if (hadTappable) {
+      if (cursor < token.length) {
+        children.add(Text(token.substring(cursor), style: plainStyle));
+      }
+    } else {
+      children.add(Text(token, style: plainStyle));
+    }
+
+    if (!isCjkOrKorean && i < words.length - 1) {
+      children.add(Text(' ', style: plainStyle));
     }
   }
   return Wrap(children: children);
@@ -97,6 +161,8 @@ Future<void> showDictionarySheet({
   required String targetLanguage,
   required String? token,
   required String Function(String) tNative,
+  bool initiallySaved = false,
+  int? savedWordId,
 }) {
   if (word.trim().isEmpty) return Future.value();
   return showModalBottomSheet(
@@ -109,6 +175,8 @@ Future<void> showDictionarySheet({
       targetLanguage: targetLanguage,
       token: token,
       tNative: tNative,
+      initiallySaved: initiallySaved,
+      savedWordId: savedWordId,
     ),
   );
 }
@@ -122,6 +190,8 @@ class DictionarySheet extends StatefulWidget {
     required this.targetLanguage,
     required this.token,
     required this.tNative,
+    this.initiallySaved = false,
+    this.savedWordId,
   });
 
   final String word;
@@ -130,6 +200,8 @@ class DictionarySheet extends StatefulWidget {
   final String targetLanguage;
   final String? token;
   final String Function(String) tNative;
+  final bool initiallySaved;
+  final int? savedWordId;
 
   @override
   State<DictionarySheet> createState() => _DictionarySheetState();
@@ -143,6 +215,7 @@ class _DictionarySheetState extends State<DictionarySheet> {
   List<Map<String, String>> _examples = [];
   String? _error;
   bool _saved = false;
+  int? _savedWordId;
 
   Future<void> _speak(String text) async {
     final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
@@ -155,7 +228,7 @@ class _DictionarySheetState extends State<DictionarySheet> {
   Future<void> _saveWord() async {
     if (_saved) return;
     try {
-      await widget.repository.saveWord(
+      final saved = await widget.repository.saveWord(
         word: widget.word,
         translation: _translation,
         partOfSpeech: _pos,
@@ -166,13 +239,46 @@ class _DictionarySheetState extends State<DictionarySheet> {
         nativeLanguage: widget.nativeLanguage,
         token: widget.token,
       );
-      if (mounted) setState(() => _saved = true);
+      if (!mounted) return;
+      final id = saved['id'];
+      setState(() {
+        _saved = true;
+        if (id is int) {
+          _savedWordId = id;
+        } else if (id != null) {
+          _savedWordId = int.tryParse(id.toString());
+        }
+      });
     } catch (_) {}
+  }
+
+  Future<void> _removeWord() async {
+    final id = _savedWordId;
+    if (!_saved || id == null) return;
+    try {
+      await widget.repository.deleteWord(id: id, token: widget.token);
+      if (mounted) {
+        setState(() {
+          _saved = false;
+          _savedWordId = null;
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _toggleSaved() async {
+    if (_saved) {
+      await _removeWord();
+    } else {
+      await _saveWord();
+    }
   }
 
   @override
   void initState() {
     super.initState();
+    _saved = widget.initiallySaved;
+    _savedWordId = widget.savedWordId;
     _load();
   }
 
@@ -305,7 +411,7 @@ class _DictionarySheetState extends State<DictionarySheet> {
                 ),
               ),
               IconButton(
-                onPressed: _saved ? null : _saveWord,
+                onPressed: _toggleSaved,
                 icon: Icon(
                   _saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
                   size: 22,
@@ -315,7 +421,8 @@ class _DictionarySheetState extends State<DictionarySheet> {
               ),
               IconButton(
                 onPressed: () => _speak(widget.word),
-                icon: Icon(Icons.volume_up_rounded, size: 22, color: cs.primary),
+                icon:
+                    Icon(Icons.volume_up_rounded, size: 22, color: cs.primary),
                 visualDensity: VisualDensity.compact,
               ),
             ],
