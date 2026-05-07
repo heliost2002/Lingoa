@@ -20,8 +20,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
   bool _generating = false;
 
   String t(String key) {
-    final me = context.read<MeController>();
-    return AppStrings.of(me.nativeLanguage ?? widget.nativeLanguage, key);
+    return AppStrings.of(widget.nativeLanguage, key);
   }
 
   @override
@@ -69,9 +68,10 @@ class _StoryTabPageState extends State<StoryTabPage> {
             author: full['author']?.toString() ?? '',
             content: full['content']?.toString() ?? '',
             targetLanguage: full['target_language']?.toString() ??
-                me.targetLanguage ?? 'en',
-            nativeLanguage: full['native_language']?.toString() ??
-                me.nativeLanguage ?? widget.nativeLanguage,
+                me.targetLanguage ??
+                'en',
+            nativeLanguage:
+                full['native_language']?.toString() ?? widget.nativeLanguage,
             token: me.token,
           ),
         ),
@@ -79,8 +79,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
       if (mounted) _loadAll();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
 
@@ -121,7 +120,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
         genre: result.genre,
         level: result.level,
         targetLanguage: me.targetLanguage ?? 'en',
-        nativeLanguage: me.nativeLanguage ?? widget.nativeLanguage,
+        nativeLanguage: widget.nativeLanguage,
         token: me.token,
       );
       if (!mounted) return;
@@ -137,8 +136,8 @@ class _StoryTabPageState extends State<StoryTabPage> {
             targetLanguage: data['target_language']?.toString() ??
                 me.targetLanguage ??
                 'en',
-            nativeLanguage: data['native_language']?.toString() ??
-                me.nativeLanguage ?? widget.nativeLanguage,
+            nativeLanguage:
+                data['native_language']?.toString() ?? widget.nativeLanguage,
             token: me.token,
           ),
         ),
@@ -221,35 +220,34 @@ class _StoryTabPageState extends State<StoryTabPage> {
                     ),
                   ),
                 )
-              else
-                ...[
-                  Divider(
+              else ...[
+                Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: cs.outlineVariant.withValues(alpha: 0.35),
+                ),
+                ..._myStories.expand((s) sync* {
+                  yield _buildStoryCard(s);
+                  yield Divider(
                     height: 1,
                     thickness: 1,
                     color: cs.outlineVariant.withValues(alpha: 0.35),
-                  ),
-                  ..._myStories.expand((s) sync* {
-                    yield _buildStoryCard(s);
-                    yield Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: cs.outlineVariant.withValues(alpha: 0.35),
-                    );
-                  }),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      t('story_total_count')
-                          .replaceAll('{count}', _myStories.length.toString()),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: cs.onSurfaceVariant,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  );
+                }),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    t('story_total_count')
+                        .replaceAll('{count}', _myStories.length.toString()),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
+                ),
+              ],
             ],
           ),
         ),
@@ -449,8 +447,7 @@ class _GeneratingDialogState extends State<_GeneratingDialog> {
           const SizedBox(height: 20),
           Text(
             widget.tNative('generate_story'),
-            style: TextStyle(
-                fontWeight: FontWeight.w700, color: cs.onSurface),
+            style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurface),
           ),
           const SizedBox(height: 6),
           Text(
@@ -535,8 +532,7 @@ class _GenerateStoryDialogState extends State<_GenerateStoryDialog> {
                     initialValue: _level,
                     decoration: const InputDecoration(isDense: true),
                     items: _levels
-                        .map((l) =>
-                            DropdownMenuItem(value: l, child: Text(l)))
+                        .map((l) => DropdownMenuItem(value: l, child: Text(l)))
                         .toList(),
                     onChanged: (v) => setState(() => _level = v ?? 'A2'),
                   ),

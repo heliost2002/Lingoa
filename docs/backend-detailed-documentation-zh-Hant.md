@@ -127,7 +127,6 @@ JWT 內容重點：
 - `POST /auth/login`
 - `GET /auth/me`
 - `POST /auth/change-password`
-- `POST /auth/language`
 - `DELETE /auth/delete`
 
 行為：
@@ -135,7 +134,6 @@ JWT 內容重點：
 - login：驗證後回傳 token
 - me：回傳個人資料與語言設定
 - change-password：驗證舊密碼後更新
-- language：儲存 native/target language
 - delete：刪除帳號
 
 ## 8.2 Lessons

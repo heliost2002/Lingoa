@@ -14,7 +14,6 @@ class ApiException implements Exception {
 
 class LingoraRepository {
   static final _authBaseUrl = '$kApiBaseUrl/api/v1/auth';
-  static final _languageUrl = '$kApiBaseUrl/api/v1/auth/language';
   static final _chatUrl = '$kApiBaseUrl/api/v1/chat';
   static final _vocabUrl = '$kApiBaseUrl/api/v1/vocab';
   static final _grammarUrl = '$kApiBaseUrl/api/v1/grammar';
@@ -68,22 +67,6 @@ class LingoraRepository {
       throw ApiException('Missing token');
     }
     return token;
-  }
-
-  Future<void> saveLanguage({
-    required String token,
-    required String nativeLanguage,
-    required String targetLanguage,
-  }) async {
-    final response = await http.post(
-      Uri.parse(_languageUrl),
-      headers: _jsonHeaders(token: token),
-      body: jsonEncode({
-        'native_language': nativeLanguage,
-        'target_language': targetLanguage,
-      }),
-    );
-    _expectSuccess(response, fallbackMessage: 'Failed to save languages');
   }
 
   Future<Map<String, dynamic>> sendChat({

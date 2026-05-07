@@ -122,14 +122,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         return;
       }
       widget.onNativeLanguageChanged(selection.nativeLanguage);
-      unawaited(
-        context
-            .read<MeController>()
-            .ensureLoaded(widget.token, force: true)
-            .catchError((_) {
-          // Keep current UI language switched even if profile refresh fails.
-        }),
-      );
     }
   }
 

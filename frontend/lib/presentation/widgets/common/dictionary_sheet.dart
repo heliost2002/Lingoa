@@ -2,16 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
-const _ttsLangMap = {
-  'en': 'en-US',
-  'ja': 'ja-JP',
-  'ko': 'ko-KR',
-  'zh-Hant': 'zh-TW',
-  'fr': 'fr-FR',
-  'de': 'de-DE',
-  'es': 'es-ES',
-};
-
 const _compoundPrefixes = {
   'in',
   'on',
@@ -217,14 +207,6 @@ class _DictionarySheetState extends State<DictionarySheet> {
   bool _saved = false;
   int? _savedWordId;
 
-  Future<void> _speak(String text) async {
-    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-    await _tts.setLanguage(lang);
-    await _tts.setSpeechRate(0.5);
-    await _tts.setPitch(1.0);
-    await _tts.speak(text);
-  }
-
   Future<void> _saveWord() async {
     if (_saved) return;
     try {
@@ -419,12 +401,6 @@ class _DictionarySheetState extends State<DictionarySheet> {
                 ),
                 visualDensity: VisualDensity.compact,
               ),
-              IconButton(
-                onPressed: () => _speak(widget.word),
-                icon:
-                    Icon(Icons.volume_up_rounded, size: 22, color: cs.primary),
-                visualDensity: VisualDensity.compact,
-              ),
             ],
           ),
           if (_pos.isNotEmpty) ...[
@@ -474,14 +450,6 @@ class _DictionarySheetState extends State<DictionarySheet> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        GestureDetector(
-                          onTap: () => _speak(ex['sentence'] ?? ''),
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 2, right: 6),
-                            child: Icon(Icons.volume_up_rounded,
-                                size: 16, color: cs.primary),
-                          ),
-                        ),
                         Expanded(
                           child: Text(
                             ex['sentence'] ?? '',
@@ -494,15 +462,12 @@ class _DictionarySheetState extends State<DictionarySheet> {
                         ),
                       ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 22),
-                      child: Text(
-                        ex['translation'] ?? '',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: cs.onSurfaceVariant,
-                          height: 1.4,
-                        ),
+                    Text(
+                      ex['translation'] ?? '',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurfaceVariant,
+                        height: 1.4,
                       ),
                     ),
                   ],

@@ -28,8 +28,3 @@ class MeResponse(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str
     new_password: str
-
-
-class LanguageSetupRequest(BaseModel):
-    native_language: str
-    target_language: str

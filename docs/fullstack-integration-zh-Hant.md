@@ -35,7 +35,6 @@
   - `POST /api/v1/auth/register`
   - `POST /api/v1/auth/login`
   - `GET /api/v1/auth/me`
-  - `POST /api/v1/auth/language`
   - `POST /api/v1/auth/change-password`
   - `DELETE /api/v1/auth/delete`
 - Backend 實作檔案：

@@ -405,8 +405,8 @@ async def chat(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    target = _normalize_lang(user.target_language or payload.target_language, "en")
-    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target = _normalize_lang(payload.target_language or user.target_language, "en")
+    native = _normalize_lang(payload.native_language or user.native_language, "en")
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
     is_academic_mode = payload.mode == "academic"
@@ -571,8 +571,8 @@ async def vocab_lookup(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    target = _normalize_lang(user.target_language or payload.target_language, "en")
-    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target = _normalize_lang(payload.target_language or user.target_language, "en")
+    native = _normalize_lang(payload.native_language or user.native_language, "en")
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
 
@@ -636,8 +636,8 @@ async def translate_sentence(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    target = _normalize_lang(user.target_language or payload.target_language, "en")
-    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target = _normalize_lang(payload.target_language or user.target_language, "en")
+    native = _normalize_lang(payload.native_language or user.native_language, "en")
     native_label = _LANG_LABELS.get(native, native)
     target_label = _LANG_LABELS.get(target, target)
 
@@ -683,8 +683,8 @@ async def grammar_analysis(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    target = _normalize_lang(user.target_language or payload.target_language, "en")
-    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target = _normalize_lang(payload.target_language or user.target_language, "en")
+    native = _normalize_lang(payload.native_language or user.native_language, "en")
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
 
@@ -719,8 +719,8 @@ async def suggest(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    target = _normalize_lang(user.target_language or payload.target_language, "en")
-    native = _normalize_lang(user.native_language or payload.native_language, "en")
+    target = _normalize_lang(payload.target_language or user.target_language, "en")
+    native = _normalize_lang(payload.native_language or user.native_language, "en")
     target_label = _LANG_LABELS.get(target, target)
     native_label = _LANG_LABELS.get(native, native)
 

@@ -256,8 +256,6 @@ const List<_TopicGroupData> _topicGroups = [
   ),
 ];
 
-const String _defaultTopicImage = 'assets/images/technology.jpg';
-
 class ConversationTabPage extends StatefulWidget {
   const ConversationTabPage({
     super.key,
@@ -277,47 +275,10 @@ class ConversationTabPage extends StatefulWidget {
 }
 
 class _ConversationTabPageState extends State<ConversationTabPage> {
-  late String _selectedLessonKey;
-  String _selectedTopicImage = _defaultTopicImage;
-
   String uiT(String key) => AppStrings.of(widget.nativeLanguage, key);
   String topicT(String key) => AppStrings.of(widget.targetLanguage, key);
 
-  @override
-  void initState() {
-    super.initState();
-    _selectedLessonKey = _technologyTopicKeys.first;
-    _selectedTopicImage = _imageForTopicKey(_selectedLessonKey);
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => _notifyLessonSelected());
-  }
-
-  @override
-  void didUpdateWidget(covariant ConversationTabPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.targetLanguage != widget.targetLanguage) {
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _notifyLessonSelected());
-    }
-  }
-
-  void _notifyLessonSelected() {
-    if (!mounted) {
-      return;
-    }
-    widget.onLessonSelected?.call(topicT(_selectedLessonKey));
-  }
-
-  void _selectLesson(String topicKey, {String? imagePath}) {
-    setState(() {
-      _selectedLessonKey = topicKey;
-      _selectedTopicImage = imagePath ?? _imageForTopicKey(topicKey);
-    });
-    widget.onLessonSelected?.call(topicT(topicKey));
-  }
-
   void _openTopicChat(String topicKey, {String? imagePath}) {
-    _selectLesson(topicKey, imagePath: imagePath);
     widget.onOpenTopicChat?.call(topicT(topicKey));
   }
 
@@ -337,16 +298,6 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
     }
 
     _openTopicChat(selectedTopicKey, imagePath: group.imageAsset);
-  }
-
-  String _imageForTopicKey(String topicKey) {
-    for (final group in _topicGroups) {
-      if (group.topicKeys.contains(topicKey)) {
-        return group.imageAsset;
-      }
-    }
-
-    return _defaultTopicImage;
   }
 
   Widget _imageErrorPlaceholder({
@@ -380,7 +331,7 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              topicT(_selectedLessonKey),
+              uiT('choose_genre'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
@@ -393,23 +344,6 @@ class _ConversationTabPageState extends State<ConversationTabPage> {
               style: TextStyle(
                 fontSize: 14,
                 color: cs.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 14),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                _selectedTopicImage,
-                width: double.infinity,
-                height: 170,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return _imageErrorPlaceholder(
-                    width: double.infinity,
-                    height: 170,
-                    iconSize: 28,
-                  );
-                },
               ),
             ),
             const SizedBox(height: 16),

@@ -73,11 +73,7 @@ API：
 功能：
 - 選擇母語（native）
 - 選擇目標學習語言（target）
-- 寫入後端使用者設定
-
-API：
-- `POST /api/v1/auth/language`
-- Header 需帶 `Authorization: Bearer <token>`
+- 前端在呼叫翻譯/字典等 API 時，會把 `native_language` / `target_language` 附帶在 payload 內
 
 ---
 

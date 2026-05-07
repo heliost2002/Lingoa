@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
-import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
 class LanguageSelectionResult {
   const LanguageSelectionResult({
@@ -37,8 +36,6 @@ class LanguageSelectionPage extends StatefulWidget {
 }
 
 class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
-  final LingoraRepository _repository = LingoraRepository();
-
   String? _native;
   String? _target;
   bool _saving = false;
@@ -87,11 +84,6 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
   }
 
   Future<void> _save() async {
-    final token = widget.token;
-    if (token == null || token.isEmpty) {
-      setState(() => _error = t('not_authenticated'));
-      return;
-    }
     if (_native == null || _target == null) {
       setState(() => _error = t('failed'));
       return;
@@ -103,11 +95,6 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
     });
 
     try {
-      await _repository.saveLanguage(
-        token: token,
-        nativeLanguage: _native!,
-        targetLanguage: _target!,
-      );
       if (mounted) {
         final result = LanguageSelectionResult(
           nativeLanguage: _native!,
@@ -119,9 +106,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
           Navigator.of(context).pop(result);
         }
       }
-    } on ApiException catch (exc) {
-      setState(() => _error = exc.message);
-    } catch (exc) {
+    }catch (exc) {
       setState(() => _error = exc.toString());
     } finally {
       if (mounted) {
@@ -153,10 +138,8 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
             children: [
               Text(
                 t('you_are_studying'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700
-                ),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               RadioGroup<String>(
@@ -178,10 +161,8 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
               const SizedBox(height: 14),
               Text(
                 t('main_language'),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700
-                ),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               RadioGroup<String>(
