@@ -413,34 +413,38 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     });
   }
 
-  static final _cjkOrJapanese = RegExp(r'[一-鿿぀-ゟ゠-ヿ]');
+  // Covers CJK, Hiragana, Katakana, and Hangul — all non-Latin scripts that need no space separator
+  static final _cjkOrJapanese =
+      RegExp(r'[぀-ヿ一-鿿豈-﫿가-힯]');
 
   void _onVocabWordTap(String word) {
+    final isCjk = _cjkOrJapanese.hasMatch(word);
+
     if (_pendingVocabTokens.isEmpty) {
       setState(() => _pendingVocabTokens = [word]);
-    } else if (_pendingVocabTokens.last == word) {
-      // tap lại token cuối → xác nhận tra nếu đủ 2, không thì bỏ chọn
-      if (_pendingVocabTokens.length >= 2) {
-        final isCjk = _cjkOrJapanese.hasMatch(_pendingVocabTokens.first);
-        final sep = isCjk ? '' : ' ';
-        final phrase = _pendingVocabTokens.join(sep);
+      return;
+    }
+
+    // tap lại token cuối → bỏ chọn (hoặc xác nhận nếu CJK đủ 2+)
+    if (_pendingVocabTokens.last == word) {
+      if (isCjk && _pendingVocabTokens.length >= 2) {
+        final phrase = _pendingVocabTokens.join('');
         setState(() => _pendingVocabTokens = []);
         _lookupWord(phrase);
       } else {
         setState(() => _pendingVocabTokens = []);
       }
+      return;
+    }
+
+    if (isCjk) {
+      // CJK: tích lũy, tap lại ký tự cuối để xác nhận
+      setState(() => _pendingVocabTokens = [..._pendingVocabTokens, word]);
     } else {
-      // tích lũy thêm token
-      final isCjk = _cjkOrJapanese.hasMatch(word);
-      if (!isCjk && _pendingVocabTokens.length >= 2) {
-        // ngôn ngữ Latin: chọn đủ 2 từ thì tra luôn
-        const sep = ' ';
-        final phrase = [..._pendingVocabTokens, word].join(sep);
-        setState(() => _pendingVocabTokens = []);
-        _lookupWord(phrase);
-      } else {
-        setState(() => _pendingVocabTokens = [..._pendingVocabTokens, word]);
-      }
+      // Latin: tap từ 2 → tra ngay cụm 2 từ
+      final phrase = [..._pendingVocabTokens, word].join(' ');
+      setState(() => _pendingVocabTokens = []);
+      _lookupWord(phrase);
     }
   }
 
@@ -1174,7 +1178,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               }
 
               final tappableText = match.group(0)!;
-              final isPending = _pendingVocabTokens.contains(tappableText);
+              final isPending = _pendingVocabTokens.isNotEmpty &&
+                  _pendingVocabTokens.contains(tappableText);
               segments.add(
                 GestureDetector(
                   onTap: () => _onVocabWordTap(tappableText),
