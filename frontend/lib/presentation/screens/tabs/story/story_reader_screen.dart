@@ -50,6 +50,34 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   late List<_StorySentence> _sentences;
   int _currentIdx = 0;
   bool _playing = false;
+  List<String> _pendingVocabTokens = [];
+
+  static final _cjkOrJapanese = RegExp(r'[぀-ヿ一-鿿豈-﫿가-힯]');
+
+  void _onWordTapVocab(String word) {
+    final isCjk = _cjkOrJapanese.hasMatch(word);
+    if (_pendingVocabTokens.isEmpty) {
+      setState(() => _pendingVocabTokens = [word]);
+      return;
+    }
+    if (_pendingVocabTokens.last == word) {
+      if (isCjk && _pendingVocabTokens.length >= 2) {
+        final phrase = _pendingVocabTokens.join('');
+        setState(() => _pendingVocabTokens = []);
+        _onWordTap(phrase);
+      } else {
+        setState(() => _pendingVocabTokens = []);
+      }
+      return;
+    }
+    if (isCjk) {
+      setState(() => _pendingVocabTokens = [..._pendingVocabTokens, word]);
+    } else {
+      final phrase = [..._pendingVocabTokens, word].join(' ');
+      setState(() => _pendingVocabTokens = []);
+      _onWordTap(phrase);
+    }
+  }
 
   String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
 
@@ -315,8 +343,10 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
                           buildTappableText(
                             text: s.text,
                             textColor: cs.onSurface,
-                            onTapWord: _onWordTap,
+                            onTapWord: _onWordTapVocab,
                             fontSize: 16,
+                            pendingTokens: _pendingVocabTokens,
+                            pendingColor: cs.primary,
                           ),
                           if (s.phonetic != null && s.phonetic!.isNotEmpty) ...[
                             const SizedBox(height: 4),

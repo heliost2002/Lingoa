@@ -48,37 +48,41 @@ List<String> splitWordsForLookup(String text) {
 }
 
 /// Render `text` as Wrap of tappable words, each opening Dictionary on tap.
+/// [pendingTokens] highlights selected tokens awaiting confirmation.
 Widget buildTappableText({
   required String text,
   required Color textColor,
   required void Function(String word) onTapWord,
   double fontSize = 15,
+  List<String> pendingTokens = const [],
+  Color? pendingColor,
 }) {
   final words = splitWordsForLookup(text);
   final cjkPattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯]');
   final isCjk = cjkPattern.hasMatch(text);
-  final textStyle = TextStyle(
-    color: textColor,
-    fontSize: fontSize,
-    height: 1.45,
-    decoration: TextDecoration.underline,
-    decorationColor: textColor.withValues(alpha: 0.3),
-    decorationStyle: TextDecorationStyle.dotted,
-  );
-  final spaceStyle = TextStyle(
-    color: textColor,
-    fontSize: fontSize,
-    height: 1.45,
-  );
+  final spaceStyle = TextStyle(color: textColor, fontSize: fontSize, height: 1.45);
   final children = <Widget>[];
   for (var i = 0; i < words.length; i++) {
     final word = words[i];
     final trimmed = word.trim();
     if (trimmed.isEmpty) continue;
+    final isPending = pendingTokens.isNotEmpty && pendingTokens.contains(trimmed);
+    final color = isPending ? (pendingColor ?? textColor) : textColor;
     children.add(
       GestureDetector(
         onTap: () => onTapWord(trimmed),
-        child: Text(word, style: textStyle),
+        child: Text(
+          word,
+          style: TextStyle(
+            color: color,
+            fontSize: fontSize,
+            height: 1.45,
+            fontWeight: isPending ? FontWeight.w700 : null,
+            decoration: TextDecoration.underline,
+            decorationColor: color.withValues(alpha: 0.4),
+            decorationStyle: TextDecorationStyle.dotted,
+          ),
+        ),
       ),
     );
     if (!isCjk && i < words.length - 1) {
