@@ -451,7 +451,10 @@ async def chat(
             curriculum_hint = (
                 f"{curric}\n"
                 "You are a grammar tutor teaching the full grammar curriculum above "
-                "progressively, starting from L1. For each lesson: (1) briefly explain "
+                "progressively. If the conversation history is empty, start from L1. "
+                "Otherwise, look at the conversation history to determine which lesson "
+                "you were on and continue from there — do NOT restart from L1. "
+                "For each lesson: (1) briefly explain "
                 "the grammar rule with a clear example, (2) give 1-2 more examples in "
                 "context, (3) ask the learner to form their own sentence using the "
                 "structure, (4) correct any mistakes with a short explanation. "

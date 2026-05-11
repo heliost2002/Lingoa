@@ -53,6 +53,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   bool _suggestionsLoading = false;
   bool _showSuggestions = false;
   bool _teachingMode = false;
+  String? _pendingVocabWord;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -405,10 +406,23 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
     setState(() {
       _vocabMode = enable;
+      _pendingVocabWord = null;
       if (enable) {
         _selectionMode = null;
       }
     });
+  }
+
+  void _onVocabWordTap(String word) {
+    if (_pendingVocabWord == null) {
+      setState(() => _pendingVocabWord = word);
+    } else if (_pendingVocabWord == word) {
+      setState(() => _pendingVocabWord = null);
+    } else {
+      final phrase = '$_pendingVocabWord $word';
+      setState(() => _pendingVocabWord = null);
+      _lookupWord(phrase);
+    }
   }
 
   Future<void> _toggleGrammarMode() async {
@@ -1141,16 +1155,22 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
               }
 
               final tappableText = match.group(0)!;
+              final isPending = _pendingVocabWord == tappableText;
               segments.add(
                 GestureDetector(
-                  onTap: () => _lookupWord(tappableText),
+                  onTap: () => _onVocabWordTap(tappableText),
                   child: Text(
                     tappableText,
                     style: TextStyle(
-                      color: textColor,
+                      color: isPending
+                          ? Theme.of(context).colorScheme.primary
+                          : textColor,
                       height: 1.35,
+                      fontWeight: isPending ? FontWeight.w700 : null,
                       decoration: TextDecoration.underline,
-                      decorationColor: textColor.withValues(alpha: 0.3),
+                      decorationColor: isPending
+                          ? Theme.of(context).colorScheme.primary
+                          : textColor.withValues(alpha: 0.3),
                       decorationStyle: TextDecorationStyle.dotted,
                     ),
                   ),
