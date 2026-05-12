@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingora_frontend/data/models/character_data.dart';
@@ -55,6 +54,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   bool _teachingMode = false;
   List<String> _pendingVocabTokens = [];
 
+  static const Set<String> _compoundPrefixes = {
+    'a',
+    'an',
+    'the',
+    'in',
+    'on',
+    'at',
+    'of',
+    'to',
+    'for',
+    'with',
+  };
+
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
     cleaned = cleaned
@@ -63,11 +75,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         .replaceAll('>', '>')
         .replaceAll('&', '&')
         .replaceAll('"', '"')
-        .replaceAll(''', "'");
+        .replaceAll("'", "'");
     return cleaned.trim();
   }
 
-  String _tLang(String key) => AppStrings.of(widget.targetLanguage, key);
   String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   static const _ttsLangMap = {
@@ -141,8 +152,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   Future<void> _initTts() async {
     try {
       await _flutterTts.awaitSpeakCompletion(true);
-    } catch (_) {
-    }
+    } catch (_) {}
     await _flutterTts.setSpeechRate(0.5);
     await _flutterTts.setPitch(1.0);
     await _flutterTts.setVolume(1.0);
@@ -160,52 +170,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     }
     await _stopListeningMode();
     await _flutterTts.stop();
-    final lang =
-        _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
     await _flutterTts.setLanguage(lang);
     await _flutterTts.speak(value);
-  }
-
-  Future<void> _toggleSuggestions() async {
-    if (_showSuggestions && !_suggestionsLoading) {
-      setState(() {
-        _showSuggestions = false;
-        _suggestions = [];
-      });
-      return;
-    }
-    if (_suggestionsLoading) return;
-    setState(() {
-      _showSuggestions = true;
-      _suggestionsLoading = true;
-      _suggestions = [];
-    });
-
-    try {
-      final history =
-          _messages.map((m) => {'role': m.role, 'content': m.content}).toList();
-      final data = await _repository.getSuggestions(
-        history: history,
-        nativeLanguage: widget.nativeLanguage,
-        targetLanguage: widget.targetLanguage,
-        token: widget.token,
-      );
-      final raw = data['suggestions'] as List<dynamic>? ?? [];
-      if (mounted) {
-        setState(() {
-          _suggestions = raw.map((e) => e.toString()).toList();
-          _suggestionsLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _suggestionsLoading = false;
-          _showSuggestions = false;
-          _suggestions = [];
-        });
-      }
-    }
   }
 
   void _useSuggestion(String text) {
@@ -411,8 +378,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     });
   }
 
-  static final _cjkOrJapanese =
-      RegExp(r'[぀-ヿ一-鿿豈-﫿가-힯]');
+  static final _cjkOrJapanese = RegExp(r'[぀-ヿ一-鿿豈-﫿가-힯]');
 
   void _onVocabWordTap(String word) {
     final isCjk = _cjkOrJapanese.hasMatch(word);
@@ -987,8 +953,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         color: cs.surfaceContainer,
                         border: Border(
                             top: BorderSide(
-                                color:
-                                    cs.outlineVariant.withAlpha(77))),
+                                color: cs.outlineVariant.withAlpha(77))),
                       ),
                       child: _suggestionsLoading
                           ? Center(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingora_frontend/data/models/character_data.dart';
 import 'package:lingora_frontend/presentation/screens/chat/conversation_detail_screen.dart';
 
 class TopicAllScreen extends StatelessWidget {
@@ -81,18 +82,19 @@ class TopicAllScreen extends StatelessWidget {
           return InkWell(
             onTap: () {
               final speaker = _speakerForTitle(item);
+              final character = Character(
+                  name: speaker,
+                  assetPath: 'assets/images/characters/skye.png',
+                  voice: 'Standard');
               onSelect?.call(item);
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => ConversationDetailScreen(
-                    title: item,
-                    speaker: speaker,
-                    placeholder: placeholder,
+                    character: character,
                     userName: userName,
                     nativeLanguage: nativeLanguage,
                     targetLanguage: targetLanguage,
                     token: token,
-                    topic: item,
                   ),
                 ),
               );

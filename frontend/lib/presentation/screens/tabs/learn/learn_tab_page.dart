@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lingora_frontend/data/models/character_data.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
@@ -37,12 +38,14 @@ class LearnTabPage extends StatelessWidget {
     final title = '${level.code} · $levelName';
     me.setLearnTabTitle(title);
 
+    final tutorCharacter = Character(
+        name: 'Tutor',
+        assetPath: 'assets/images/characters/skye.png',
+        voice: 'Standard');
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ConversationDetailScreen(
-          title: title,
-          speaker: 'Tutor',
-          placeholder: t('chat_placeholder'),
+          character: tutorCharacter,
           userName: me.username ?? t('loading'),
           nativeLanguage: nativeLanguage,
           targetLanguage: me.targetLanguage ?? 'en',

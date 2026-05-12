@@ -1,10 +1,10 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
-import 'package:lingora_frontend/data/models/character_data.dart';
+
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
-import 'package:lingora_frontend/presentation/screens/chat/conversation_detail_screen.dart';
+
 import 'package:lingora_frontend/presentation/screens/tabs/tabs.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 
@@ -34,7 +34,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
   late final MeController _meController;
   int _selectedNav = 0;
-  Character? _selectedCharacter;
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
 
