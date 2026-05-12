@@ -347,5 +347,8 @@
   "voice_speed": "Voice speed",
   "word_count_suffix": "words",
   "word_saved": "Word saved!",
-  "you_are_studying": "You are studying"
+  "you_are_studying": "You are studying",
+  "select_tutor": "Select a tutor for your first lesson",
+  "meet_new_tutors": "Meet new tutors",
+  "other_tutors": "Other tutors"
 }

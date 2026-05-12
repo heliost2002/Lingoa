@@ -1,5 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:lingora_frontend/data/models/character_data.dart';
+import 'package:lingora_frontend/data/models/topic_data.dart';
+import 'package:lingora_frontend/presentation/widgets/common/character_avatar_widget.dart';
+import 'package:lingora_frontend/presentation/widgets/common/topic_picker_widget.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
@@ -8,26 +13,20 @@ import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 class ConversationDetailScreen extends StatefulWidget {
   const ConversationDetailScreen({
     super.key,
-    required this.title,
-    required this.speaker,
-    required this.placeholder,
+    required this.character,
     required this.userName,
     required this.nativeLanguage,
     required this.targetLanguage,
     required this.token,
     this.level,
-    this.topic,
   });
 
-  final String title;
-  final String speaker;
-  final String placeholder;
+  final Character character;
   final String userName;
   final String nativeLanguage;
   final String targetLanguage;
   final String? token;
   final String? level;
-  final String? topic;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -44,6 +43,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   String? _selectionMode;
   bool _toolLoading = false;
   bool _vocabMode = false;
+  Topic? _selectedTopic;
 
   final FlutterTts _flutterTts = FlutterTts();
   final stt.SpeechToText _speech = stt.SpeechToText();
@@ -59,11 +59,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
     cleaned = cleaned
         .replaceAll('&nbsp;', ' ')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>')
-        .replaceAll('&amp;', '&')
-        .replaceAll('&quot;', '"')
-        .replaceAll('&#39;', "'");
+        .replaceAll('<', '<')
+        .replaceAll('>', '>')
+        .replaceAll('&', '&')
+        .replaceAll('"', '"')
+        .replaceAll(''', "'");
     return cleaned.trim();
   }
 
@@ -84,8 +84,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     if (widget.level != null && widget.level!.isNotEmpty) {
       return 'level:${widget.level}';
     }
-    if (widget.topic != null && widget.topic!.isNotEmpty) {
-      return 'topic:${widget.topic}';
+    if (_selectedTopic != null) {
+      return 'topic:${_selectedTopic!.id}';
     }
     return null;
   }
@@ -140,10 +140,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Future<void> _initTts() async {
     try {
-      // Helps avoid occasional "no sound" issues on some platforms.
       await _flutterTts.awaitSpeakCompletion(true);
     } catch (_) {
-      // Not supported on all platforms/versions.
     }
     await _flutterTts.setSpeechRate(0.5);
     await _flutterTts.setPitch(1.0);
@@ -315,7 +313,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         nativeLanguage: widget.nativeLanguage,
         targetLanguage: widget.targetLanguage,
         level: widget.level,
-        topic: widget.topic,
+        topic: _selectedTopic?.id,
         teachingMode: _teachingMode,
         token: widget.token,
       );
@@ -413,7 +411,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     });
   }
 
-  // Covers CJK, Hiragana, Katakana, and Hangul — all non-Latin scripts that need no space separator
   static final _cjkOrJapanese =
       RegExp(r'[぀-ヿ一-鿿豈-﫿가-힯]');
 
@@ -425,7 +422,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       return;
     }
 
-    // tap lại token cuối → bỏ chọn (hoặc xác nhận nếu CJK đủ 2+)
     if (_pendingVocabTokens.last == word) {
       if (isCjk && _pendingVocabTokens.length >= 2) {
         final phrase = _pendingVocabTokens.join('');
@@ -438,10 +434,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     }
 
     if (isCjk) {
-      // CJK: tích lũy, tap lại ký tự cuối để xác nhận
       setState(() => _pendingVocabTokens = [..._pendingVocabTokens, word]);
     } else {
-      // Latin: tap từ 2 → tra ngay cụm 2 từ
       final phrase = [..._pendingVocabTokens, word].join(' ');
       setState(() => _pendingVocabTokens = []);
       _lookupWord(phrase);
@@ -657,6 +651,22 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     });
   }
 
+  void _showTopicPicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return TopicPickerWidget(
+          onTopicSelected: (topic) {
+            setState(() {
+              _selectedTopic = topic;
+            });
+            Navigator.of(context).pop();
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -689,9 +699,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           ),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
+                        CharacterAvatarWidget(character: widget.character),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            widget.title,
+                            _selectedTopic?.title ?? widget.character.name,
                             textAlign: TextAlign.center,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -809,7 +821,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                                 ],
                               ),
                             ),
-                            if (widget.topic != null && widget.level == null)
+                            if (_selectedTopic != null && widget.level == null)
                               PopupMenuItem<String>(
                                 value: 'teaching',
                                 enabled: !_sending,
@@ -961,40 +973,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            widget.speaker,
-                            style: TextStyle(
-                              color: cs.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _tLang('conv_intro_title'),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: cs.onSurface,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _tLang('conv_intro_body'),
-                                  style: TextStyle(color: cs.onSurfaceVariant),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const SizedBox(height: 16),
                           ..._messages.map(_buildMessage),
                           if (_sending) _buildTypingIndicator(),
                         ],
@@ -1010,7 +988,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                         border: Border(
                             top: BorderSide(
                                 color:
-                                    cs.outlineVariant.withValues(alpha: 0.3))),
+                                    cs.outlineVariant.withAlpha(77))),
                       ),
                       child: _suggestionsLoading
                           ? Center(
@@ -1054,28 +1032,25 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                                   .toList(),
                             ),
                     ),
-                  Row(
-                    children: [
-                      IconButton(
-                        tooltip: _tNative('suggest_button'),
-                        onPressed: _sending ? null : _toggleSuggestions,
-                        icon: Icon(
-                          Icons.lightbulb_outline_rounded,
-                          color: _showSuggestions
-                              ? cs.primary
-                              : cs.onSurfaceVariant,
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.topic),
+                          onPressed: _showTopicPicker,
                         ),
-                      ),
-                      Expanded(
-                        child: EnhancedChatInputWidget(
-                          textController: _inputController,
-                          onSendMessage: _sendMessage,
-                          hintText: widget.placeholder,
-                          enabled: !_sending,
-                          isSending: _sending,
+                        Expanded(
+                          child: EnhancedChatInputWidget(
+                            textController: _inputController,
+                            onSendMessage: _sendMessage,
+                            hintText: 'Type a message',
+                            enabled: !_sending,
+                            isSending: _sending,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -1086,151 +1061,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     );
   }
 
-  static const _compoundPrefixes = {
-    'in',
-    'on',
-    'at',
-    'to',
-    'of',
-    'by',
-    'up',
-    'an',
-    'am',
-    'im',
-    'um',
-    'the',
-    'der',
-    'die',
-    'das',
-    'den',
-    'dem',
-    'des',
-    'ein',
-    'eine',
-    'einem',
-    'einen',
-    'le',
-    'la',
-    'les',
-    'un',
-    'une',
-    'el',
-    'los',
-    'las',
-    'del',
-    'no',
-    'の',
-    'を',
-    'に',
-    'は',
-    'が',
-    'で',
-    'と',
-    'も',
-    'へ',
-  };
-
-  List<String> _splitWords(String text) {
-    final cjkPattern = RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]');
-    if (cjkPattern.hasMatch(text)) {
-      return text.split('').where((c) => c.trim().isNotEmpty).toList();
-    }
-    final koreanPattern = RegExp(r'[\uAC00-\uD7AF]');
-    if (koreanPattern.hasMatch(text)) {
-      return text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
-    }
-    final raw = text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
-    final result = <String>[];
-    for (var i = 0; i < raw.length; i++) {
-      if (_compoundPrefixes.contains(raw[i].toLowerCase()) &&
-          i + 1 < raw.length) {
-        result.add('${raw[i]} ${raw[i + 1]}');
-        i++;
-      } else {
-        result.add(raw[i]);
-      }
-    }
-    return result;
-  }
-
-  Widget _buildTappableText(String text, Color textColor) {
-    final words = _splitWords(text);
-    final isCjkOrJapanese =
-        RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]').hasMatch(text);
-    final tappablePattern = RegExp(
-        r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AFA-Za-z0-9]+');
-    return Wrap(
-      children: [
-        for (var i = 0; i < words.length; i++) ...[
-          ...() {
-            final token = words[i];
-            final segments = <Widget>[];
-            var cursor = 0;
-
-            for (final match in tappablePattern.allMatches(token)) {
-              if (match.start > cursor) {
-                segments.add(
-                  Text(
-                    token.substring(cursor, match.start),
-                    style: TextStyle(color: textColor, height: 1.35),
-                  ),
-                );
-              }
-
-              final tappableText = match.group(0)!;
-              final isPending = _pendingVocabTokens.isNotEmpty &&
-                  _pendingVocabTokens.contains(tappableText);
-              segments.add(
-                GestureDetector(
-                  onTap: () => _onVocabWordTap(tappableText),
-                  child: Text(
-                    tappableText,
-                    style: TextStyle(
-                      color: isPending
-                          ? Theme.of(context).colorScheme.primary
-                          : textColor,
-                      height: 1.35,
-                      fontWeight: isPending ? FontWeight.w700 : null,
-                      decoration: TextDecoration.underline,
-                      decorationColor: isPending
-                          ? Theme.of(context).colorScheme.primary
-                          : textColor.withValues(alpha: 0.3),
-                      decorationStyle: TextDecorationStyle.dotted,
-                    ),
-                  ),
-                ),
-              );
-              cursor = match.end;
-            }
-
-            if (cursor < token.length) {
-              segments.add(
-                Text(
-                  token.substring(cursor),
-                  style: TextStyle(color: textColor, height: 1.35),
-                ),
-              );
-            }
-
-            if (segments.isEmpty) {
-              segments.add(
-                Text(token, style: TextStyle(color: textColor, height: 1.35)),
-              );
-            }
-
-            return segments;
-          }(),
-          if (!isCjkOrJapanese && i < words.length - 1)
-            Text(' ', style: TextStyle(color: textColor, height: 1.35)),
-        ],
-      ],
-    );
-  }
-
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
     final alignment = isUser ? Alignment.centerRight : Alignment.centerLeft;
-    final name = isUser ? widget.userName : widget.speaker;
+    final name = isUser ? widget.userName : widget.character.name;
     final cs = Theme.of(context).colorScheme;
     final textColor = isUser ? cs.onPrimaryContainer : cs.onSurface;
 
@@ -1280,8 +1114,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ),
                 border: Border.all(
                   color: _selectionMode == 'grammar'
-                      ? cs.primary.withValues(alpha: 0.5)
-                      : cs.outlineVariant.withValues(alpha: 0.45),
+                      ? cs.primary.withAlpha(128)
+                      : cs.outlineVariant.withAlpha(115),
                   width: _selectionMode == 'grammar' ? 1.5 : 1.0,
                 ),
               ),
@@ -1353,7 +1187,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: cs.surface.withValues(alpha: 0.6),
+                        color: cs.surface.withAlpha(153),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -1390,7 +1224,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             bottomLeft: Radius.circular(4),
             bottomRight: Radius.circular(16),
           ),
-          border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.45)),
+          border: Border.all(color: cs.outlineVariant.withAlpha(115)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1410,6 +1244,113 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       ),
     );
   }
+
+  Widget _buildTappableText(String text, Color textColor) {
+    final words = _splitWords(text);
+    final isCjkOrJapanese =
+        RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]').hasMatch(text);
+    final tappablePattern = RegExp(
+        r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AFA-Za-z0-9]+');
+    return Wrap(
+      children: [
+        for (var i = 0; i < words.length; i++) ...[
+          ...() {
+            final token = words[i];
+            final segments = <Widget>[];
+            var cursor = 0;
+
+            for (final match in tappablePattern.allMatches(token)) {
+              if (match.start > cursor) {
+                segments.add(
+                  Text(
+                    token.substring(cursor, match.start),
+                    style: TextStyle(color: textColor, height: 1.35),
+                  ),
+                );
+              }
+
+              final tappableText = match.group(0)!;
+              final isPending = _pendingVocabTokens.isNotEmpty &&
+                  _pendingVocabTokens.contains(tappableText);
+              segments.add(
+                GestureDetector(
+                  onTap: () => _onVocabWordTap(tappableText),
+                  child: Text(
+                    tappableText,
+                    style: TextStyle(
+                      color: isPending
+                          ? Theme.of(context).colorScheme.primary
+                          : textColor,
+                      height: 1.35,
+                      fontWeight: isPending ? FontWeight.w700 : null,
+                      decoration: TextDecoration.underline,
+                      decorationColor: isPending
+                          ? Theme.of(context).colorScheme.primary
+                          : textColor.withAlpha(77),
+                      decorationStyle: TextDecorationStyle.dotted,
+                    ),
+                  ),
+                ),
+              );
+              cursor = match.end;
+            }
+
+            if (cursor < token.length) {
+              segments.add(
+                Text(
+                  token.substring(cursor),
+                  style: TextStyle(color: textColor, height: 1.35),
+                ),
+              );
+            }
+
+            if (segments.isEmpty) {
+              segments.add(
+                Text(token, style: TextStyle(color: textColor, height: 1.35)),
+              );
+            }
+
+            return segments;
+          }(),
+          if (!isCjkOrJapanese && i < words.length - 1)
+            Text(' ', style: TextStyle(color: textColor, height: 1.35)),
+        ],
+      ],
+    );
+  }
+
+  List<String> _splitWords(String text) {
+    final cjkPattern = RegExp(r'[\u4E00-\u9FFF\u3040-\u309F\u30A0-\u30FF]');
+    if (cjkPattern.hasMatch(text)) {
+      return text.split('').where((c) => c.trim().isNotEmpty).toList();
+    }
+    final koreanPattern = RegExp(r'[\uAC00-\uD7AF]');
+    if (koreanPattern.hasMatch(text)) {
+      return text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    }
+    final raw = text.split(RegExp(r'\s+')).where((s) => s.isNotEmpty).toList();
+    final result = <String>[];
+    for (var i = 0; i < raw.length; i++) {
+      if (_compoundPrefixes.contains(raw[i].toLowerCase()) &&
+          i + 1 < raw.length) {
+        result.add('${raw[i]} ${raw[i + 1]}');
+        i++;
+      } else {
+        result.add(raw[i]);
+      }
+    }
+    return result;
+  }
+}
+
+class _ChatEntry {
+  _ChatEntry({required this.role, required this.content, this.phonetic});
+
+  final String role;
+  final String content;
+  final String? phonetic;
+  String? translatedContent;
+  bool isTranslating = false;
 }
 
 class _DictionarySheet extends StatefulWidget {
@@ -1521,7 +1462,7 @@ class _DictionarySheetState extends State<_DictionarySheet> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = '$e';
+          _error = e.toString();
           _loading = false;
         });
       }
@@ -1715,14 +1656,4 @@ class _DictionarySheetState extends State<_DictionarySheet> {
       ),
     );
   }
-}
-
-class _ChatEntry {
-  _ChatEntry({required this.role, required this.content, this.phonetic});
-
-  final String role;
-  final String content;
-  final String? phonetic;
-  String? translatedContent;
-  bool isTranslating = false;
 }

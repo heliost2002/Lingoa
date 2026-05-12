@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/data/models/character_data.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/presentation/screens/chat/conversation_detail_screen.dart';
@@ -33,30 +34,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
   late final MeController _meController;
   int _selectedNav = 0;
-  static const List<String> _speakerPool = [
-    'Leo',
-    'Anna',
-    'Felix',
-    'Sophie',
-    'Max',
-    'Lena',
-    'Jonas',
-    'Mia',
-    'Noah',
-    'Emma',
-    'Lea',
-    'Ryan',
-    'Clara',
-    'Ben',
-    'Olivia',
-  ];
+  Character? _selectedCharacter;
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
-
-  String _speakerForTitle(String item) {
-    final hash = item.runes.fold<int>(0, (sum, c) => sum + c);
-    return _speakerPool[hash % _speakerPool.length];
-  }
 
   @override
   void initState() {
@@ -92,24 +72,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ConversationTabPage(
                   nativeLanguage: widget.nativeLanguage,
                   targetLanguage: me.targetLanguage ?? 'en',
-                  onLessonSelected: me.setCurrentLessonTitle,
-                  onOpenTopicChat: (title) {
-                    me.setCurrentLessonTitle(title);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ConversationDetailScreen(
-                          title: title,
-                          speaker: _speakerForTitle(title),
-                          placeholder: t('chat_placeholder'),
-                          userName: me.username ?? t('loading'),
-                          nativeLanguage: widget.nativeLanguage,
-                          targetLanguage: me.targetLanguage ?? 'en',
-                          token: widget.token,
-                          topic: title,
-                        ),
-                      ),
-                    );
-                  },
                 ),
                 StoryTabPage(nativeLanguage: widget.nativeLanguage),
                 LearnTabPage(nativeLanguage: widget.nativeLanguage),
