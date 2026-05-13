@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
-import 'package:lingora_frontend/presentation/screens/chat/character_selection_page.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/conversation/character_selection_page.dart';
 import 'package:provider/provider.dart';
 
 class ConversationTabPage extends StatelessWidget {

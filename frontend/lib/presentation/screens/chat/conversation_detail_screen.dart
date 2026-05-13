@@ -688,7 +688,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           ),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
-                        CharacterAvatarWidget(character: widget.character),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(

@@ -19,17 +19,23 @@ Lingora/
 
 ## 1) Run PostgreSQL
 
-backend `.env` file's config
+`.env` file's config
 ```env
-DATABASE_URL=postgresql://postgres:your_password@localhost:5432/lingora
+DATABASE_URL=postgresql://postgres:your_password@db:5432/lingora
 JWT_SECRET=your_secret_key_here
 POSTGRES_DB=lingora
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your_password
 ```
 
+### remove volumes and data
 ```bash
-docker compose -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.dev.yml down -v
+```
+
+### start PostgreSQL with Docker Compose
+```bash
+docker compose -f docker-compose.dev.yml up -d --force-recreate
 ```
 
 ## 2) Run backend (FastAPI)
