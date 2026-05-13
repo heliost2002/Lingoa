@@ -83,8 +83,10 @@ class TopicAllScreen extends StatelessWidget {
             onTap: () {
               final speaker = _speakerForTitle(item);
               final character = Character(
+                  id: item,
                   name: speaker,
                   assetPath: 'assets/images/characters/skye.png',
+                  videoPath: '',
                   voice: 'Standard');
               onSelect?.call(item);
               Navigator.of(context).push(
@@ -95,6 +97,8 @@ class TopicAllScreen extends StatelessWidget {
                     nativeLanguage: nativeLanguage,
                     targetLanguage: targetLanguage,
                     token: token,
+                    id: item,
+                    videoPath: '',
                   ),
                 ),
               );

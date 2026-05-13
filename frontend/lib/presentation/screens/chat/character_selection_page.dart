@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lingora_frontend/data/models/character_data.dart';
-import 'package:lingora_frontend/data/models/topic_data.dart';
 import 'package:lingora_frontend/presentation/screens/chat/conversation_detail_screen.dart';
-import 'package:lingora_frontend/presentation/widgets/common/character_avatar_widget.dart';
 
 class CharacterSelectionPage extends StatelessWidget {
   const CharacterSelectionPage({
@@ -82,7 +80,7 @@ class CharacterSelectionPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: cs.primaryContainer.withOpacity(0.5),
+              color: cs.primaryContainer.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(

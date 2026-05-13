@@ -115,7 +115,7 @@ class _CharacterAvatarWidgetState extends State<CharacterAvatarWidget> {
         onTap: () => Navigator.pop(ctx),
         child: Scaffold(
           appBar: AppBar(
-            backgroundColor: Colors.black.withOpacity(0.5),
+            backgroundColor: Colors.black.withValues(alpha: 0.5),
             elevation: 0,
             leading: IconButton(
               icon: const Icon(Icons.close, color: Colors.white),
@@ -181,11 +181,11 @@ class _CharacterAvatarWidgetState extends State<CharacterAvatarWidget> {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.9),
+          color: color.withValues(alpha: 0.9),
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(0.3),
+              color: color.withValues(alpha: 0.3),
               blurRadius: 8,
               spreadRadius: 2,
             ),
@@ -251,7 +251,7 @@ class _CharacterAvatarWidgetState extends State<CharacterAvatarWidget> {
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: cs.primary.withOpacity(0.8),
+                  color: cs.primary.withValues(alpha: 0.8),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

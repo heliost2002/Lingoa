@@ -67,7 +67,7 @@ final List<TopicCategory> topicCategories = [
       Topic(
           id: 'daily_challenges',
           title: 'Daily Challenges',
-          icon: Icons.challenge),
+          icon: Icons.emoji_events),
     ],
   ),
   TopicCategory(
@@ -138,7 +138,7 @@ final List<TopicCategory> topicCategories = [
       Topic(
           id: 'meetings_presentations',
           title: 'Meetings & Presentations',
-          icon: Icons.presentation_meeting),
+          icon: Icons.slideshow),
       Topic(
           id: 'email_communication',
           title: 'Email & Communication',
@@ -273,7 +273,7 @@ final List<TopicCategory> topicCategories = [
           id: 'preventive_care', title: 'Preventive Care', icon: Icons.shield),
       Topic(
           id: 'beauty_skincare', title: 'Beauty & Skincare', icon: Icons.face),
-      Topic(id: 'dental_care', title: 'Dental Care', icon: Icons.tooth),
+      Topic(id: 'dental_care', title: 'Dental Care', icon: Icons.cleaning_services),
       Topic(
           id: 'vaccines_immunity',
           title: 'Vaccines & Immunity',
@@ -303,7 +303,7 @@ final List<TopicCategory> topicCategories = [
       Topic(
           id: 'kitchen_equipment',
           title: 'Kitchen Equipment',
-          icon: Icons.cutting),
+          icon: Icons.kitchen),
       Topic(
           id: 'food_safety',
           title: 'Food Safety',
@@ -325,7 +325,7 @@ final List<TopicCategory> topicCategories = [
           title: 'Food Ordering',
           icon: Icons.delivery_dining),
       Topic(
-          id: 'healthy_eating', title: 'Healthy Eating', icon: Icons.nutrition),
+          id: 'healthy_eating', title: 'Healthy Eating', icon: Icons.apple),
       Topic(id: 'food_reviews', title: 'Food Reviews', icon: Icons.rate_review),
     ],
   ),

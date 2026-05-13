@@ -19,6 +19,8 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.targetLanguage,
     required this.token,
     this.level,
+    this.id,
+    this.videoPath,
   });
 
   final Character character;
@@ -27,6 +29,8 @@ class ConversationDetailScreen extends StatefulWidget {
   final String targetLanguage;
   final String? token;
   final String? level;
+  final String? id;
+  final String? videoPath;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -650,24 +654,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         );
       }
     });
-  }
-
-  void _showTopicPicker() {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return TopicPickerWidget(
-          selectedTopic: _selectedTopic,
-          onTopicSelected: (topic) {
-            setState(() {
-              _selectedTopic = topic;
-            });
-            Navigator.of(context).pop();
-          },
-          nativeLanguage: widget.nativeLanguage,
-        );
-      },
-    );
   }
 
   @override

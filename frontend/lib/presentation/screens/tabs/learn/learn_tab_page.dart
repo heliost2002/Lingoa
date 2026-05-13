@@ -39,8 +39,10 @@ class LearnTabPage extends StatelessWidget {
     me.setLearnTabTitle(title);
 
     final tutorCharacter = Character(
+        id: level.code,
         name: 'Tutor',
         assetPath: 'assets/images/characters/skye.png',
+        videoPath: '',
         voice: 'Standard');
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -51,6 +53,8 @@ class LearnTabPage extends StatelessWidget {
           targetLanguage: me.targetLanguage ?? 'en',
           token: me.token,
           level: level.code,
+          id: level.code,
+          videoPath: '',
         ),
       ),
     );
