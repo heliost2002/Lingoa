@@ -347,5 +347,10 @@
   "voice_speed": "語速",
   "word_count_suffix": "字",
   "word_saved": "單字已儲存！",
-  "you_are_studying": "你正在學習"
+  "you_are_studying": "你正在學習",
+  "select_tutor": "為第一堂課選擇一位家教",
+  "meet_new_tutors": "認識新家教",
+  "other_tutors": "其他家教",
+  "select_your_tutor": "選擇您的家教",
+  "select_a_topic": "選擇一個主題"
 }

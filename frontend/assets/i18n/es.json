@@ -347,5 +347,10 @@
   "voice_speed": "Velocidad de voz",
   "word_count_suffix": "palabras",
   "word_saved": "¡Palabra guardada!",
-  "you_are_studying": "Estás estudiando"
+  "you_are_studying": "Estás estudiando",
+  "select_tutor": "Elige un tutor para tu primera lección",
+  "meet_new_tutors": "Conoce nuevos tutores",
+  "other_tutors": "Otros tutores",
+  "select_your_tutor": "Elige tu tutor",
+  "select_a_topic": "Elige un tema"
 }

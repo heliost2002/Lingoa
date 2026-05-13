@@ -347,5 +347,10 @@
   "voice_speed": "音声速度",
   "word_count_suffix": "語",
   "word_saved": "単語を保存しました！",
-  "you_are_studying": "学習中です"
+  "you_are_studying": "学習中です",
+  "select_tutor": "最初のレッスン用のチューターを選択してください",
+  "meet_new_tutors": "新しいチューターに会う",
+  "other_tutors": "他のチューター",
+  "select_your_tutor": "あなたのチューターを選択してください",
+  "select_a_topic": "トピックを選択してください"
 }

@@ -347,5 +347,10 @@
   "voice_speed": "음성 속도",
   "word_count_suffix": "단어",
   "word_saved": "단어가 저장되었습니다!",
-  "you_are_studying": "학습 중입니다"
+  "you_are_studying": "학습 중입니다",
+  "select_tutor": "첫 번째 수업을 위한 튜터를 선택하세요",
+  "meet_new_tutors": "새로운 튜터를 만나세요",
+  "other_tutors": "다른 튜터",
+  "select_your_tutor": "튜터를 선택하세요",
+  "select_a_topic": "주제를 선택하세요"
 }

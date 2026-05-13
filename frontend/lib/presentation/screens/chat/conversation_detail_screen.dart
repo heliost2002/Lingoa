@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingora_frontend/data/models/character_data.dart';
 import 'package:lingora_frontend/data/models/topic_data.dart';
+import 'package:lingora_frontend/data/models/avatar_animation_state.dart';
 import 'package:lingora_frontend/presentation/widgets/common/character_avatar_widget.dart';
 import 'package:lingora_frontend/presentation/widgets/common/topic_picker_widget.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -36,6 +37,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   final LingoraRepository _repository = LingoraRepository();
 
   final TextEditingController _inputController = TextEditingController();
+  final FocusNode _inputFocusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
   final List<_ChatEntry> _messages = [];
   bool _sending = false;
@@ -43,6 +45,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   bool _toolLoading = false;
   bool _vocabMode = false;
   Topic? _selectedTopic;
+  AvatarAnimationState _avatarState = AvatarAnimationState.idle;
 
   final FlutterTts _flutterTts = FlutterTts();
   final stt.SpeechToText _speech = stt.SpeechToText();
@@ -107,6 +110,18 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     _initTts();
     _initSpeech();
     _loadHistory();
+
+    // Listen to input focus for avatar listening state
+    _inputFocusNode.addListener(_onInputFocusChange);
+  }
+
+  void _onInputFocusChange() {
+    if (!mounted) return;
+    setState(() {
+      _avatarState = _inputFocusNode.hasFocus
+          ? AvatarAnimationState.listening
+          : AvatarAnimationState.idle;
+    });
   }
 
   Future<void> _loadHistory() async {
@@ -156,6 +171,24 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     await _flutterTts.setSpeechRate(0.5);
     await _flutterTts.setPitch(1.0);
     await _flutterTts.setVolume(1.0);
+
+    // Set up TTS completion handler for avatar animation
+    _flutterTts.setCompletionHandler(() {
+      if (mounted) {
+        setState(() {
+          _avatarState = AvatarAnimationState.idle;
+        });
+      }
+    });
+
+    // Set up progress handler to keep speaking state active
+    _flutterTts.setProgressHandler((text, start, end, word) {
+      if (mounted && _avatarState != AvatarAnimationState.speaking) {
+        setState(() {
+          _avatarState = AvatarAnimationState.speaking;
+        });
+      }
+    });
   }
 
   Future<void> _initSpeech() async {
@@ -210,6 +243,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   @override
   void dispose() {
     _inputController.dispose();
+    _inputFocusNode.dispose();
     _scrollController.dispose();
     _flutterTts.stop();
     _speech.stop();
@@ -264,6 +298,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     setState(() {
       _sending = true;
       _messages.add(_ChatEntry(role: 'user', content: text));
+      _avatarState = AvatarAnimationState.thinking; // User sent message, bot thinking
     });
     _inputController.clear();
     FocusManager.instance.primaryFocus?.unfocus();
@@ -622,12 +657,14 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       context: context,
       builder: (context) {
         return TopicPickerWidget(
+          selectedTopic: _selectedTopic,
           onTopicSelected: (topic) {
             setState(() {
               _selectedTopic = topic;
             });
             Navigator.of(context).pop();
           },
+          nativeLanguage: widget.nativeLanguage,
         );
       },
     );
@@ -939,6 +976,30 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Character Avatar Widget
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: CharacterAvatarWidget(
+                              character: widget.character,
+                              height: 280,
+                              expandable: true,
+                              state: _avatarState,
+                            ),
+                          ),
+                          // Topic Picker Widget
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: TopicPickerWidget(
+                              selectedTopic: _selectedTopic,
+                              onTopicSelected: (topic) {
+                                setState(() {
+                                  _selectedTopic = topic;
+                                });
+                              },
+                              nativeLanguage: widget.nativeLanguage,
+                            ),
+                          ),
+                          // Chat Messages
                           ..._messages.map(_buildMessage),
                           if (_sending) _buildTypingIndicator(),
                         ],
@@ -999,22 +1060,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     ),
                   Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.topic),
-                          onPressed: _showTopicPicker,
-                        ),
-                        Expanded(
-                          child: EnhancedChatInputWidget(
-                            textController: _inputController,
-                            onSendMessage: _sendMessage,
-                            hintText: 'Type a message',
-                            enabled: !_sending,
-                            isSending: _sending,
-                          ),
-                        ),
-                      ],
+                    child: EnhancedChatInputWidget(
+                      textController: _inputController,
+                      focusNode: _inputFocusNode,
+                      onSendMessage: _sendMessage,
+                      hintText: 'Type a message',
+                      enabled: !_sending,
+                      isSending: _sending,
                     ),
                   ),
                 ],

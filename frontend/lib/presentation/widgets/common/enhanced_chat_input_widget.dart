@@ -4,6 +4,7 @@ class EnhancedChatInputWidget extends StatefulWidget {
   const EnhancedChatInputWidget({
     super.key,
     required this.textController,
+    this.focusNode,
     required this.onSendMessage,
     required this.hintText,
     this.enabled = true,
@@ -11,6 +12,7 @@ class EnhancedChatInputWidget extends StatefulWidget {
   });
 
   final TextEditingController textController;
+  final FocusNode? focusNode;
   final VoidCallback onSendMessage;
   final String hintText;
   final bool enabled;
@@ -82,6 +84,7 @@ class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
           Expanded(
             child: TextField(
               controller: widget.textController,
+              focusNode: widget.focusNode,
               enabled: widget.enabled,
               style: const TextStyle(fontSize: 14, height: 1.4),
               decoration: InputDecoration(
