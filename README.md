@@ -1,36 +1,48 @@
 # Lingora
-
-Stack:
-- Frontend: Flutter
-- Backend: FastAPI
-- Database: PostgreSQL
-
-## Project structure
-
-```text
-Lingora/
-  frontend/          # Flutter app
-  backend/           # FastAPI service
-  .env               # Environment variables for local development
-  docker-compose.dev.yml
-  docker-compose.prod.yml
-  .github/workflows/ # CI/CD GitHub Actions
-```
+[![Flutter](https://img.shields.io/badge/Flutter-3.7.0%2B-blue.svg)](https://flutter.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.68.0%2B-green.svg)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-blue.svg)](https://www.postgresql.org/)
+[![Ollama](https://img.shields.io/badge/Ollama-0.1%2B-orange.svg)](https://ollama.com/)
 
 ## 1) Run PostgreSQL
 
-backend `.env` file's config
+`.env` file's config
 ```env
-DATABASE_URL=postgresql://postgres:your_password@localhost:5432/lingora
+DATABASE_URL=postgresql://postgres:your_password@db:5432/lingora
 JWT_SECRET=your_secret_key_here
 POSTGRES_DB=lingora
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=your_password
 ```
 
+### remove volumes and data
 ```bash
-docker compose -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.dev.yml down -v
 ```
+
+### start PostgreSQL with Docker Compose
+```bash
+docker compose -f docker-compose.dev.yml up -d --force-recreate
+```
+
+## 1.5) Run Ollama (No Docker)
+Powershell:
+```powershell
+$env:OLLAMA_KEEP_ALIVE = "-1"
+$env:OLLAMA_NUM_PARALLEL = "1"
+ollama serve
+ollama pull llama3
+```
+
+backend/.env:
+```env
+LLM_BASE_URL=http://127.0.0.1:11434
+LLM_MODEL=llama3
+```
+
+Verify Ollama is listening:
+
+-  `http://127.0.0.1:11434/api/tags`
 
 ## 2) Run backend (FastAPI)
 
@@ -46,44 +58,6 @@ Health check:
 - `http://127.0.0.1:8001/health`
 - `http://127.0.0.1:8001/health/db`
 
-## 2.5) Run Ollama locally (no Docker)
-
-The backend calls Ollama's HTTP API at `${LLM_BASE_URL}/api/chat`.
-
-### Install Ollama
-
-- Windows/macOS/Linux: install from `https://ollama.com`.
-
-### Start Ollama + pull model (equivalent to the docker-compose entrypoint)
-
-PowerShell (Windows):
-
-```powershell
-$env:OLLAMA_KEEP_ALIVE = "-1"
-$env:OLLAMA_NUM_PARALLEL = "1"
-
-ollama serve
-```
-
-In a second terminal:
-
-```powershell
-ollama pull llama3
-```
-
-Verify Ollama is listening:
-
-- `http://127.0.0.1:11434/api/tags`
-
-### Backend .env settings
-
-Create `backend/.env` (or set environment variables) with:
-
-```env
-LLM_BASE_URL=http://127.0.0.1:11434
-LLM_MODEL=llama3
-```
-
 Lesson API (example module):
 - `http://127.0.0.1:8001/api/v1/lessons`
 - `http://127.0.0.1:8001/api/v1/lessons/1`
@@ -95,6 +69,13 @@ cd frontend
 flutter pub get
 flutter run
 ```
+
+Frontend UI in `frontend/lib/main.dart` was implemented to match the provided screenshot layout:
+- top greeting row + PRO button
+- blue coach card
+- Vocadaily card
+- lesson intro section
+- bottom CTA + tab bar
 
 ## CI/CD (GitHub Actions)
 
