@@ -133,7 +133,10 @@ class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
                         color: theme.colorScheme.onPrimary,
                       ),
                     )
-                  : const Icon(Icons.send_rounded, size: 18),
+                  : const Icon(
+                      Icons.play_arrow,
+                      size: 20,
+                    ),
             ),
           ),
         ],

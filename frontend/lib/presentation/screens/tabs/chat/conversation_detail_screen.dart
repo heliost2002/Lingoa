@@ -74,7 +74,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     return cleaned.trim();
   }
 
-  String _tLang(String key) => AppStrings.of(widget.targetLanguage, key);
   String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
 
   bool get _topicPickerEnabled => widget.onTopicSelected != null;
@@ -1067,53 +1066,21 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                   Expanded(
-                    child: SingleChildScrollView(
-                      controller: _scrollController,
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.speaker,
-                            style: TextStyle(
-                              color: cs.onSurface,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
+                    child: (_messages.isEmpty && !_sending)
+                        ? _buildEmptyState(cs)
+                        : SingleChildScrollView(
+                            controller: _scrollController,
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  _tLang('conv_intro_title'),
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: cs.onSurface,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _tLang('conv_intro_body'),
-                                  style: TextStyle(color: cs.onSurfaceVariant),
-                                ),
+                                ..._messages.map(_buildMessage),
+                                if (_sending) _buildTypingIndicator(),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          const SizedBox(height: 16),
-                          ..._messages.map(_buildMessage),
-                          if (_sending) _buildTypingIndicator(),
-                        ],
-                      ),
-                    ),
                   ),
                   if (_showSuggestions)
                     Container(
@@ -1200,10 +1167,91 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     );
   }
 
+  Widget _buildEmptyState(ColorScheme cs) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: cs.outlineVariant.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              widget.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _tNative('coach_tip'),
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.4,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        widget.placeholder,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.45,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (_topicPickerEnabled)
+                            ActionChip(
+                              label: Text(_tNative('change_learning_topic')),
+                              backgroundColor: cs.surfaceContainerHighest,
+                              side: BorderSide(color: cs.outlineVariant),
+                              onPressed: _sending ? null : _showTopicPickerSheet,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildMessage(_ChatEntry entry) {
     final isUser = entry.role == 'user';
     final alignment = isUser ? Alignment.centerRight : Alignment.centerLeft;
-    final name = isUser ? widget.userName : widget.speaker;
     final cs = Theme.of(context).colorScheme;
     final textColor = isUser ? cs.onPrimaryContainer : cs.onSurface;
 
@@ -1212,31 +1260,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       children: [
         Align(
           alignment: alignment,
-          child: Padding(
-            padding: EdgeInsets.only(
-              top: 8,
-              left: isUser ? 44 : 0,
-              right: isUser ? 0 : 44,
-            ),
-            child: Text(
-              name,
-              style: TextStyle(
-                color: cs.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ),
-        Align(
-          alignment: alignment,
           child: GestureDetector(
             onTap: _selectionMode == 'grammar'
                 ? () => _onMessageTapped(entry)
                 : null,
             child: Container(
               margin: EdgeInsets.only(
-                top: 6,
+                top: 10,
                 left: isUser ? 44 : 0,
                 right: isUser ? 0 : 44,
                 bottom: 4,
@@ -1289,44 +1319,46 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.max,
                     children: [
-                      GestureDetector(
-                        onTap: () => _speak(entry.content),
-                        child: Icon(
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 36),
+                        tooltip: _tNative('speak'),
+                        onPressed: () => _speak(entry.content),
+                        icon: Icon(
                           Icons.volume_up_rounded,
                           size: 18,
                           color: cs.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      GestureDetector(
-                        onTap: entry.isTranslating
-                            ? null
-                            : () => _translateMessage(entry),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.g_translate_rounded,
-                              size: 14,
-                              color: cs.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              entry.isTranslating
-                                  ? _tNative('translating')
-                                  : _tNative('translate_sentence'),
-                              style: TextStyle(
-                                fontSize: 12,
+                      const SizedBox(width: 6),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 36),
+                        tooltip: entry.isTranslating
+                            ? _tNative('translating')
+                            : _tNative('translate_sentence'),
+                        onPressed:
+                            entry.isTranslating ? null : () => _translateMessage(entry),
+                        icon: entry.isTranslating
+                            ? SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: cs.primary,
+                                ),
+                              )
+                            : Icon(
+                                Icons.g_translate_rounded,
+                                size: 18,
                                 color: cs.primary,
                               ),
-                            ),
-                          ],
-                        ),
                       ),
                     ],
                   ),
