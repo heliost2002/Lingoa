@@ -6,7 +6,6 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.translate,
-    required this.currentLessonTitle,
     required this.storyTabTitle,
     required this.learnTabTitle,
     required this.hideFeedback,
@@ -15,15 +14,14 @@ class HomeBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final String Function(String key) translate;
-  final String? currentLessonTitle;
   final String? storyTabTitle;
   final String? learnTabTitle;
   final bool hideFeedback;
 
   @override
   Widget build(BuildContext context) {
-    final isNotCourseTab = currentIndex == 4 || currentIndex == 3;
     final cs = Theme.of(context).colorScheme;
+    final showFeedbackBanner = !hideFeedback && (currentIndex == 1 || currentIndex == 2);
 
     return Container(
       decoration: BoxDecoration(
@@ -35,7 +33,7 @@ class HomeBottomNavigation extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (!hideFeedback && !isNotCourseTab)
+            if (showFeedbackBanner)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: Container(
@@ -52,13 +50,9 @@ class HomeBottomNavigation extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        switch (currentIndex) {
-                          0 =>
-                            currentLessonTitle ?? translate('current_lesson'),
-                          1 => storyTabTitle ?? translate('tab_story'),
-                          2 => learnTabTitle ?? translate('tab_learn'),
-                          _ => '',
-                        },
+                        currentIndex == 2
+                            ? (learnTabTitle ?? translate('tab_learn'))
+                            : (storyTabTitle ?? translate('tab_story')),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,

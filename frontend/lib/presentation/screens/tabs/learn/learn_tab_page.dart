@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
-import 'package:lingora_frontend/presentation/screens/chat/conversation_detail_screen.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/chat/conversation_detail_screen.dart';
 
 class LearnTabPage extends StatelessWidget {
   const LearnTabPage({

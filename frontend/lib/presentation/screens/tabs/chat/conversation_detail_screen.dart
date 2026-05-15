@@ -3,6 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
+import 'package:lingora_frontend/data/models/topic_data.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_lookup_text.dart';
 
@@ -18,6 +19,9 @@ class ConversationDetailScreen extends StatefulWidget {
     required this.token,
     this.level,
     this.topic,
+    this.showBackButton = true,
+    this.selectedTopic,
+    this.onTopicSelected,
   });
 
   final String title;
@@ -29,6 +33,9 @@ class ConversationDetailScreen extends StatefulWidget {
   final String? token;
   final String? level;
   final String? topic;
+  final bool showBackButton;
+  final Topic? selectedTopic;
+  final ValueChanged<Topic>? onTopicSelected;
 
   @override
   State<ConversationDetailScreen> createState() =>
@@ -69,6 +76,142 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   String _tLang(String key) => AppStrings.of(widget.targetLanguage, key);
   String _tNative(String key) => AppStrings.of(widget.nativeLanguage, key);
+
+  bool get _topicPickerEnabled => widget.onTopicSelected != null;
+
+  void _showTopicPickerSheet() {
+    if (!_topicPickerEnabled) return;
+    final cs = Theme.of(context).colorScheme;
+    final expandedState = {
+      for (final cat in topicCategories) cat.id: false,
+    };
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: cs.surface,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => DraggableScrollableSheet(
+          expand: false,
+          maxChildSize: 0.9,
+          minChildSize: 0.5,
+          builder: (context, scrollController) => Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _tNative('change_learning_topic'),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.close, color: cs.onSurface),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(height: 1, color: cs.outlineVariant),
+              Expanded(
+                child: ListView.builder(
+                  controller: scrollController,
+                  itemCount: topicCategories.length,
+                  itemBuilder: (context, categoryIndex) {
+                    final category = topicCategories[categoryIndex];
+
+                    return Column(
+                      children: [
+                        ExpansionTile(
+                          backgroundColor: cs.surfaceContainerLow,
+                          collapsedBackgroundColor: cs.surface,
+                          title: Row(
+                            children: [
+                              Icon(category.icon, color: cs.primary, size: 24),
+                              const SizedBox(width: 12),
+                              Text(
+                                _tNative(category.titleKey),
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                          onExpansionChanged: (expanded) {
+                            setSheetState(() {
+                              expandedState[category.id] = expanded;
+                            });
+                          },
+                          children: [
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: category.topics.length,
+                              itemBuilder: (context, topicIndex) {
+                                final topic = category.topics[topicIndex];
+                                final isSelected =
+                                    widget.selectedTopic?.id == topic.id;
+
+                                return ListTile(
+                                  leading: Icon(
+                                    topic.icon,
+                                    color: isSelected
+                                        ? cs.primary
+                                        : cs.onSurfaceVariant,
+                                    size: 20,
+                                  ),
+                                  title: Text(
+                                    _tNative(topic.titleKey),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                      color:
+                                          isSelected ? cs.primary : cs.onSurface,
+                                    ),
+                                  ),
+                                  trailing: isSelected
+                                      ? Icon(Icons.check,
+                                          color: cs.primary, size: 24)
+                                      : null,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 32,
+                                    vertical: 8,
+                                  ),
+                                  onTap: () {
+                                    widget.onTopicSelected?.call(topic);
+                                    Navigator.pop(ctx);
+                                  },
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                        if (categoryIndex < topicCategories.length - 1)
+                          Divider(
+                            height: 1,
+                            color: cs.outlineVariant,
+                            indent: 16,
+                            endIndent: 16,
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   static const _ttsLangMap = {
     'en': 'en-US',
@@ -628,13 +771,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 4, 8),
                     child: Row(
                       children: [
-                        IconButton(
-                          icon: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            color: cs.onSurface,
-                          ),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
+                        if (widget.showBackButton)
+                          IconButton(
+                            icon: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: cs.onSurface,
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                          )
+                        else
+                          const SizedBox(width: 48, height: 48),
                         Expanded(
                           child: Text(
                             widget.title,
@@ -655,6 +801,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           ),
                           onSelected: (value) async {
                             switch (value) {
+                              case 'change_topic':
+                                _showTopicPickerSheet();
+                                break;
                               case 'mic':
                                 if (!_sending) {
                                   await _toggleListeningMode();
@@ -682,6 +831,25 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                             }
                           },
                           itemBuilder: (context) => [
+                            if (_topicPickerEnabled)
+                              PopupMenuItem<String>(
+                                value: 'change_topic',
+                                enabled: !_sending,
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.topic_outlined,
+                                        size: 18, color: cs.onSurfaceVariant),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _tNative('change_learning_topic'),
+                                        style: TextStyle(
+                                            color: cs.onSurfaceVariant),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             PopupMenuItem<String>(
                               value: 'mic',
                               enabled: !_sending,

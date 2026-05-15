@@ -30,7 +30,6 @@ class MeController extends ChangeNotifier {
   String? get email => _email;
   String? get nativeLanguage => _nativeLanguage;
   String? get targetLanguage => _targetLanguage;
-  String? get currentLessonTitle => _currentLessonTitle;
   String? get storyTabTitle => _storyTabTitle;
   String? get learnTabTitle => _learnTabTitle;
   String t(String key) => AppStrings.of(_nativeLanguage ?? 'en', key);

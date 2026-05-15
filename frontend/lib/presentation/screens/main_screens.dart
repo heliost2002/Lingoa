@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
-import 'package:lingora_frontend/presentation/screens/chat/conversation_detail_screen.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/tabs.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 
@@ -33,30 +32,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final LingoraRepository _repository = LingoraRepository();
   late final MeController _meController;
   int _selectedNav = 0;
-  static const List<String> _speakerPool = [
-    'Leo',
-    'Anna',
-    'Felix',
-    'Sophie',
-    'Max',
-    'Lena',
-    'Jonas',
-    'Mia',
-    'Noah',
-    'Emma',
-    'Lea',
-    'Ryan',
-    'Clara',
-    'Ben',
-    'Olivia',
-  ];
 
   String t(String key) => AppStrings.of(widget.nativeLanguage, key);
-
-  String _speakerForTitle(String item) {
-    final hash = item.runes.fold<int>(0, (sum, c) => sum + c);
-    return _speakerPool[hash % _speakerPool.length];
-  }
 
   @override
   void initState() {
@@ -89,28 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: IndexedStack(
               index: _selectedNav,
               children: [
-                ConversationTabPage(
-                  nativeLanguage: widget.nativeLanguage,
-                  targetLanguage: me.targetLanguage ?? 'en',
-                  onLessonSelected: me.setCurrentLessonTitle,
-                  onOpenTopicChat: (title) {
-                    me.setCurrentLessonTitle(title);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ConversationDetailScreen(
-                          title: title,
-                          speaker: _speakerForTitle(title),
-                          placeholder: t('chat_placeholder'),
-                          userName: me.username ?? t('loading'),
-                          nativeLanguage: widget.nativeLanguage,
-                          targetLanguage: me.targetLanguage ?? 'en',
-                          token: widget.token,
-                          topic: title,
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                ChatTabPage(nativeLanguage: widget.nativeLanguage),
                 StoryTabPage(nativeLanguage: widget.nativeLanguage),
                 LearnTabPage(nativeLanguage: widget.nativeLanguage),
                 RevisedTabPage(
@@ -132,7 +88,6 @@ class _HomeScreenState extends State<HomeScreen> {
             currentIndex: _selectedNav,
             onTap: (i) => setState(() => _selectedNav = i),
             translate: t,
-            currentLessonTitle: me.currentLessonTitle,
             storyTabTitle: me.storyTabTitle,
             learnTabTitle: me.learnTabTitle,
             hideFeedback: me.hideFeedback,
