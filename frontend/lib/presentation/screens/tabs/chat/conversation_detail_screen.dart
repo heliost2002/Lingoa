@@ -301,11 +301,17 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     if (value.isEmpty) {
       return;
     }
-    await _stopListeningMode();
-    await _flutterTts.stop();
-    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-    await _flutterTts.setLanguage(lang);
-    await _flutterTts.speak(value);
+    try {
+      await _stopListeningMode();
+      await _flutterTts.stop();
+      final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+      await _flutterTts.setLanguage(lang);
+      await _flutterTts.setPitch(1.0);
+      await _flutterTts.setVolume(1.0);
+      await _flutterTts.speak(value);
+    } catch (e) {
+      debugPrint('TTS error: $e');
+    }
   }
 
   Future<void> _toggleSuggestions() async {

@@ -114,14 +114,22 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
 
   Future<void> _speakCurrent() async {
     if (_sentences.isEmpty) return;
-    await _applyVoice();
-    await _tts.speak(_sentences[_currentIdx].text);
+    try {
+      await _applyVoice();
+      await _tts.speak(_sentences[_currentIdx].text);
+    } catch (e) {
+      debugPrint('TTS error in Story: $e');
+    }
   }
 
   Future<void> _speakOne(String text) async {
-    await _tts.stop();
-    await _applyVoice();
-    await _tts.speak(text);
+    try {
+      await _tts.stop();
+      await _applyVoice();
+      await _tts.speak(text);
+    } catch (e) {
+      debugPrint('TTS error in Story one: $e');
+    }
   }
 
   Future<void> _translateSentence(int i) async {
