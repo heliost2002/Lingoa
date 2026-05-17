@@ -111,28 +111,41 @@ class _SelectableTextWrapper extends StatefulWidget {
 
 class _SelectableTextWrapperState extends State<_SelectableTextWrapper> {
   late TextEditingController _controller;
+  late FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.text);
+    _focusNode = FocusNode();
+    _controller.addListener(_onSelectionChanged);
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_onSelectionChanged);
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
+  }
+
+  void _onSelectionChanged() {
+    setState(() {
+      // Rebuild to show/hide button based on selection
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final hasSelection = _controller.selection.start < _controller.selection.end;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         TextField(
           controller: _controller,
+          focusNode: _focusNode,
           readOnly: true,
           maxLines: null,
           expands: false,
@@ -148,7 +161,7 @@ class _SelectableTextWrapperState extends State<_SelectableTextWrapper> {
           ),
           enableInteractiveSelection: true,
         ),
-        if (_controller.selection.start < _controller.selection.end)
+        if (hasSelection)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: SizedBox(
