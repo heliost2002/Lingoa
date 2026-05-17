@@ -215,6 +215,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   static const _ttsLangMap = {
     'en': 'en-US',
+    'vi': 'vi-VN',
     'ja': 'ja-JP',
     'ko': 'ko-KR',
     'zh-Hant': 'zh-TW',

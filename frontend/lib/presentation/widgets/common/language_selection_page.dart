@@ -45,6 +45,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
 
   static const List<String> _languageCodes = [
     'en',
+    'vi',
     'zh-Hant',
     'ja',
     'ko',
@@ -64,6 +65,8 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
     switch (code) {
       case 'en':
         return t('lang_english');
+      case 'vi':
+        return t('lang_vietnamese');
       case 'zh-Hant':
         return t('lang_zh_hant');
       case 'ja':
