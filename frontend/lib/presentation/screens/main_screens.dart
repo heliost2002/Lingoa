@@ -44,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final langPrefs = context.read<LanguagePrefs>();
     _meController.setNativeLanguage(langPrefs.nativeLanguage);
     _meController.setTargetLanguage(langPrefs.targetLanguage);
+    _meController.loadLocalPreferences();
     _meController.ensureLoaded(widget.token);
   }
 

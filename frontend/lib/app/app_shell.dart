@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/presentation/screens/main_screens.dart';
-import 'package:lingora_frontend/core/providers/theme_provider.dart';
-import 'package:lingora_frontend/core/providers/voice_prefs.dart';
+import 'package:lingora_frontend/core/providers/theme_prefs.dart';
 import 'package:lingora_frontend/core/providers/language_prefs.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/language_selection_page.dart';
@@ -45,7 +44,6 @@ class LingoraApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeController()..load()),
-        ChangeNotifierProvider(create: (_) => VoicePrefs()..load()),
         ChangeNotifierProvider(create: (_) => LanguagePrefs()..load()),
       ],
       child: Consumer<ThemeController>(

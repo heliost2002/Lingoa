@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 
 class MeController extends ChangeNotifier {
+  static const _hideFeedbackKey = 'hide_feedback';
+
   MeController({required LingoraRepository repository})
       : _repository = repository;
 
   final LingoraRepository _repository;
 
   bool _loading = false;
-  bool _hideFeedback = false;
-  String _voiceSpeed = 'normal';
   // token/username/email use database
   String? _token;
   String? _username;
   String? _email;
-  // native/target language use localstorage
+  // native/target language/voice speed/hide feedback use localstorage
   String? _nativeLanguage;
   String? _targetLanguage;
+  bool _hideFeedback = false;
+  String _voiceSpeed = 'normal';
 
   bool get loading => _loading;
   bool get hideFeedback => _hideFeedback;
@@ -28,6 +31,24 @@ class MeController extends ChangeNotifier {
   String? get nativeLanguage => _nativeLanguage;
   String? get targetLanguage => _targetLanguage;
   String t(String key) => AppStrings.of(_nativeLanguage ?? 'en', key);
+
+  Future<void> loadLocalPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    final storedHideFeedback = prefs.getBool(_hideFeedbackKey);
+    if (storedHideFeedback != null && _hideFeedback != storedHideFeedback) {
+      _hideFeedback = storedHideFeedback;
+      notifyListeners();
+    }
+  }
+
+  void setUsernameLocal(String value) {
+    final next = value.trim();
+    if (next.isEmpty || _username == next) {
+      return;
+    }
+    _username = next;
+    notifyListeners();
+  }
 
   String? languageLabel(String? code) {
     if (code == null || code.isEmpty) {
@@ -59,6 +80,12 @@ class MeController extends ChangeNotifier {
     }
     _hideFeedback = value;
     notifyListeners();
+    _saveHideFeedback(value);
+  }
+
+  Future<void> _saveHideFeedback(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hideFeedbackKey, value);
   }
 
   void setVoiceSpeed(String value) {
@@ -137,7 +164,6 @@ class MeController extends ChangeNotifier {
           nextTargetLanguage.isNotEmpty) {
         _targetLanguage = nextTargetLanguage;
       }
-      _hideFeedback = data['hide_feedback'] == true;
       final rawVoiceSpeed = data['voice_speed']?.toString();
       _voiceSpeed = (rawVoiceSpeed == 'slow' ||
               rawVoiceSpeed == 'normal' ||

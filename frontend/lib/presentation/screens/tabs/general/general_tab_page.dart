@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
 import 'package:lingora_frontend/core/providers/language_prefs.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
@@ -34,6 +35,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   bool _didLoadMe = false;
   final _repository = LingoraRepository();
 
+  final _renameController = TextEditingController();
+
   final _oldPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -48,10 +51,63 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
 
   @override
   void dispose() {
+    _renameController.dispose();
     _oldPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openRenameDialog(MeController me) async {
+    if (me.loading) {
+      return;
+    }
+
+    _renameController.text = (me.username ?? '').trim();
+    _renameController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _renameController.text.length,
+    );
+
+    final nextName = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(uiT('username')),
+          content: TextField(
+            controller: _renameController,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: uiT('username'),
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+            onSubmitted: (_) {
+              Navigator.of(context).pop(_renameController.text);
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(null),
+              child: Text(uiT('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_renameController.text),
+              child: Text(uiT('confirm')),
+            ),
+          ],
+        );
+      },
+    );
+
+    final trimmed = nextName?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return;
+    }
+
+    me.setUsernameLocal(trimmed);
   }
 
   @override
@@ -226,22 +282,53 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         _profileSectionCard(
           context: context,
           title: uiT('personal_info'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                uiT('username'),
-              ),
-              const SizedBox(height: 8),
-              _profileTextField(
-                  context, me.loading ? uiT('loading') : username),
-              const SizedBox(height: 14),
-              Text(
-                uiT('email_cannot_change'),
-              ),
-              const SizedBox(height: 8),
-              _profileTextField(context, me.loading ? uiT('loading') : email),
-            ],
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _openRenameDialog(me),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 左邊大頭照 icon
+                const CircleAvatar(
+                  radius: 28,
+                  child: Icon(Icons.person, size: 32),
+                ),
+                const SizedBox(width: 16),
+                // 右邊名字大、郵件小
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              me.loading ? uiT('loading') : username,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium, // 名字大字
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.edit_rounded,
+                            size: 18,
+                            color: Color(0xFF8A93A3),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        me.loading ? uiT('loading') : email,
+                        style: Theme.of(context).textTheme.bodySmall, // 郵件小字
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -370,26 +457,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           const SizedBox(height: 12),
           child,
         ],
-      ),
-    );
-  }
-
-  Widget _profileTextField(BuildContext context, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      width: 250,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Text(
-        value,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 14,
-        ),
       ),
     );
   }
@@ -599,6 +666,16 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     }
   }
 
+  Future<void> _openSupport() async {
+    final Uri supportUri = Uri.parse('https://flutter.dev');
+    if (!await launchUrl(
+      supportUri,
+      mode: LaunchMode.externalApplication,
+    )) {
+      throw Exception('Could not launch $supportUri');
+    }
+  }
+
   // General Tab settings
   Widget _generalTab() {
     final me = context.watch<MeController>();
@@ -642,6 +719,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           label: uiT('support'),
           trailing:
               const Icon(Icons.open_in_new_rounded, color: Color(0xFF9AA3B2)),
+          onTap: _openSupport,
         ),
       ],
     );
