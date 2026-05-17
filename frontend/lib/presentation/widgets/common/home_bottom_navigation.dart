@@ -21,7 +21,7 @@ class HomeBottomNavigation extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outlineVariant)),
+        border: const Border(top: BorderSide(color: Color(0xFFE6E8EF))),
       ),
       child: SafeArea(
         top: false,

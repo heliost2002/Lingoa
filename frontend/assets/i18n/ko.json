@@ -1,4 +1,5 @@
 {
+  "version": "버전",
   "feedback_conversation": "선택한 주제에 대해 캐릭터와 자유롭게 대화하기",
   "feedback_story": "문장을 하나씩 읽으며 음성 지원 제공",
   "feedback_learn": "CEFR 수준(A1–C1)에 따른 체계적인 과정",
@@ -209,7 +210,6 @@
   "delete_story_title": "스토리를 삭제하시겠습니까?",
   "dictionary": "사전",
   "dont_know": "모르겠어요",
-  "email_cannot_change": "이메일 (변경 불가)",
   "examples": "예문",
   "exit_selection_mode": "취소",
   "failed": "실패",
@@ -345,8 +345,6 @@
   "translate_sentence": "번역",
   "translating": "번역 중...",
   "tutorial": "튜토리얼",
-  "upgrade_pro": "PRO로 업그레이드",
-  "username": "사용자 이름",
   "view_all": "모두 보기",
   "vocab_button": "어휘",
   "vocab_mode_hint": "메시지를 탭하여 단어를 찾아보세요",

@@ -142,8 +142,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               children: [
                 Row(
                   children: [
-                    _profileTab(uiT('general'), 0),
-                    _profileTab(uiT('account'), 1),
+                    _settingsTab(uiT('general'), 0),
+                    _settingsTab(uiT('account'), 1),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -241,7 +241,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     }
   }
 
-  Widget _profileTab(String label, int index) {
+  Widget _settingsTab(String label, int index) {
     final selected = _tabIndex == index;
     return Expanded(
       child: InkWell(
@@ -253,8 +253,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: selected
-                    ? const Color(0xFF2B66D9)
-                    : const Color(0xFF8C95A5),
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
@@ -262,7 +262,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               height: 3,
               width: 44,
               decoration: BoxDecoration(
-                color: selected ? const Color(0xFF2B66D9) : Colors.transparent,
+                color: selected
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
@@ -511,7 +513,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         const SizedBox(height: 12),
         Row(
           children: [
-            OutlinedButton(
+            TextButton(
               onPressed: _changingPassword
                   ? null
                   : () {
@@ -688,6 +690,26 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
 
     return Column(
       children: [
+        _profileSectionCard(
+          context: context,
+          title: 'Lingoa',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${uiT('version')}: 1.0.0',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                uiT('coach_tip'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ),
         _settingsRow(
           label: uiT('you_are_studying'),
           value: targetLabel,
@@ -732,10 +754,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       Widget? trailing}) {
     final row = Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
-          bottom:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          bottom: BorderSide(color: Color(0xFFE6E8EF)),
         ),
       ),
       child: Row(
@@ -782,10 +803,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
-          bottom:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          bottom: BorderSide(color: Color(0xFFE6E8EF)),
         ),
       ),
       child: Row(
@@ -801,8 +821,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           ),
           Switch(
             value: value,
-            activeTrackColor: const Color(0xFF1F4EA8),
-            activeThumbColor: Colors.white,
+            activeTrackColor:
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.24),
+            activeThumbColor: Theme.of(context).colorScheme.primary,
             onChanged: onChanged,
           ),
         ],

@@ -1,4 +1,5 @@
 {
+  "version": "version",
   "feedback_conversation":  "Freely chat with the character on a selected topic",
   "feedback_story": "Read stories sentence by sentence with text-to-speech support",
   "feedback_learn": "Structured courses following CEFR levels (A1–C1)",
@@ -209,7 +210,6 @@
   "delete_story_title": "Delete story?",
   "dictionary": "Dictionary",
   "dont_know": "Don't know",
-  "email_cannot_change": "Email (cannot change)",
   "examples": "Examples",
   "exit_selection_mode": "Cancel",
   "failed": "Failed",
@@ -345,8 +345,6 @@
   "translate_sentence": "Translate",
   "translating": "Translating...",
   "tutorial": "Tutorial",
-  "upgrade_pro": "Upgrade to PRO",
-  "username": "Username",
   "view_all": "View all",
   "vocab_button": "Vocabulary",
   "vocab_mode_hint": "Tap a message to look up vocabulary",

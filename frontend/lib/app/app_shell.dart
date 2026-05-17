@@ -20,7 +20,7 @@ class MainApp extends StatelessWidget {
         builder: (context, themeController, _) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            title: 'Lingora',
+            title: 'Lingoa',
             themeMode: themeController.themeMode,
             theme: warmThemeLight,
             darkTheme: warmThemeDark,

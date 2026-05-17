@@ -41,7 +41,6 @@ class LearnTabPage extends StatelessWidget {
         builder: (_) => ConversationDetailScreen(
           title: title,
           speaker: 'Tutor',
-          placeholder: t('chat_placeholder'),
           userName: me.username ?? t('loading'),
           nativeLanguage: nativeLanguage,
           targetLanguage: me.targetLanguage ?? 'en',

@@ -12,7 +12,6 @@ class ConversationDetailScreen extends StatefulWidget {
     super.key,
     required this.title,
     required this.speaker,
-    required this.placeholder,
     required this.userName,
     required this.nativeLanguage,
     required this.targetLanguage,
@@ -26,7 +25,6 @@ class ConversationDetailScreen extends StatefulWidget {
 
   final String title;
   final String speaker;
-  final String placeholder;
   final String userName;
   final String nativeLanguage;
   final String targetLanguage;
@@ -172,8 +170,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                                       fontWeight: isSelected
                                           ? FontWeight.w600
                                           : FontWeight.w400,
-                                      color:
-                                          isSelected ? cs.primary : cs.onSurface,
+                                      color: isSelected
+                                          ? cs.primary
+                                          : cs.onSurface,
                                     ),
                                   ),
                                   trailing: isSelected
@@ -1149,9 +1148,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                       ),
                       Expanded(
                         child: EnhancedChatInputWidget(
+                          nativeLanguage: widget.nativeLanguage,
                           textController: _inputController,
                           onSendMessage: _sendMessage,
-                          hintText: widget.placeholder,
                           enabled: !_sending,
                           isSending: _sending,
                         ),
@@ -1215,15 +1214,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           color: cs.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        widget.placeholder,
-                        style: TextStyle(
-                          fontSize: 14,
-                          height: 1.45,
-                          color: cs.onSurface,
-                        ),
-                      ),
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
@@ -1234,7 +1224,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                               label: Text(_tNative('change_learning_topic')),
                               backgroundColor: cs.surfaceContainerHighest,
                               side: BorderSide(color: cs.outlineVariant),
-                              onPressed: _sending ? null : _showTopicPickerSheet,
+                              onPressed:
+                                  _sending ? null : _showTopicPickerSheet,
                             ),
                         ],
                       ),
@@ -1253,7 +1244,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     final isUser = entry.role == 'user';
     final alignment = isUser ? Alignment.centerRight : Alignment.centerLeft;
     final cs = Theme.of(context).colorScheme;
-    final textColor = isUser ? cs.onPrimaryContainer : cs.onSurface;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1265,36 +1255,41 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                 ? () => _onMessageTapped(entry)
                 : null,
             child: Container(
+              decoration: BoxDecoration(
+                color: isUser
+                    ? cs.primary.withValues(alpha: 0.1)
+                    : cs.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               margin: EdgeInsets.only(
                 top: 10,
-                left: isUser ? 44 : 0,
-                right: isUser ? 0 : 44,
-                bottom: 4,
+                left: isUser ? 32 : 0,
+                right: isUser ? 0 : 32,
+                bottom: 6,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color:
-                    isUser ? cs.primaryContainer : cs.surfaceContainerHighest,
-                borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(16),
-                  topRight: const Radius.circular(16),
-                  bottomLeft: Radius.circular(isUser ? 16 : 4),
-                  bottomRight: Radius.circular(isUser ? 4 : 16),
-                ),
-                border: Border.all(
-                  color: _selectionMode == 'grammar'
-                      ? cs.primary.withValues(alpha: 0.5)
-                      : cs.outlineVariant.withValues(alpha: 0.45),
-                  width: _selectionMode == 'grammar' ? 1.5 : 1.0,
-                ),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    entry.role == 'user' ? widget.userName : widget.speaker,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
                   if (_vocabMode)
                     DictionaryLookupText(
                       text: entry.content,
-                      textColor: textColor,
+                      textColor: cs.onSurface,
                       repository: _repository,
                       nativeLanguage: widget.nativeLanguage,
                       targetLanguage: widget.targetLanguage,
@@ -1306,81 +1301,43 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   else
                     Text(
                       entry.content,
-                      style: TextStyle(color: textColor, height: 1.35),
-                    ),
-                  if (entry.phonetic != null && entry.phonetic!.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      entry.phonetic!,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: cs.onSurfaceVariant,
-                        fontStyle: FontStyle.italic,
+                        color: cs.onSurface,
+                        fontSize: 14,
+                        height: 1.35,
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 36),
-                        tooltip: _tNative('speak'),
-                        onPressed: () => _speak(entry.content),
-                        icon: Icon(
-                          Icons.volume_up_rounded,
-                          size: 18,
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 36),
-                        tooltip: entry.isTranslating
-                            ? _tNative('translating')
-                            : _tNative('translate_sentence'),
-                        onPressed:
-                            entry.isTranslating ? null : () => _translateMessage(entry),
-                        icon: entry.isTranslating
-                            ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: cs.primary,
-                                ),
-                              )
-                            : Icon(
-                                Icons.g_translate_rounded,
-                                size: 18,
-                                color: cs.primary,
-                              ),
-                      ),
-                    ],
-                  ),
                   if (entry.translatedContent != null) ...[
                     const SizedBox(height: 6),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: cs.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        entry.translatedContent!,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: cs.onSurfaceVariant,
-                          height: 1.4,
-                        ),
+                    Text(
+                      entry.translatedContent!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: cs.onSurface.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (entry.phonetic != null)
+                          IconButton(
+                            tooltip: _tNative('phonetic'),
+                            onPressed: () => _speak(entry.phonetic!),
+                            icon: Icon(Icons.volume_up_rounded,
+                                size: 16, color: cs.onSurfaceVariant),
+                          ),
+                        IconButton(
+                          tooltip: _tNative('translate'),
+                          onPressed: () => _translateMessage(entry),
+                          icon: Icon(Icons.translate_rounded,
+                              size: 16, color: cs.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
