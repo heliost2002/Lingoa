@@ -7,38 +7,8 @@ import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/language_selection_page.dart';
 import 'package:lingora_frontend/presentation/screens/login/login_page.dart';
 
-class LingoraApp extends StatelessWidget {
-  const LingoraApp({super.key});
-
-  ThemeData _buildTheme(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF2F66EE),
-      brightness: brightness,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: scheme.surface,
-      appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
-        foregroundColor: scheme.onSurface,
-      ),
-      cardColor: scheme.surfaceContainerHighest,
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: scheme.surfaceContainerHighest,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-    );
-  }
-
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -52,8 +22,8 @@ class LingoraApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             title: 'Lingora',
             themeMode: themeController.themeMode,
-            theme: _buildTheme(Brightness.light),
-            darkTheme: _buildTheme(Brightness.dark),
+            theme: warmThemeLight,
+            darkTheme: warmThemeDark,
             home: AuthGate(
               themeMode: themeController.themeMode,
               onThemeModeChanged: (mode) {
@@ -66,6 +36,25 @@ class LingoraApp extends StatelessWidget {
     );
   }
 }
+ThemeData warmThemeLight = ThemeData(
+  colorScheme: ColorScheme.light(
+    primary: Colors.deepOrange,
+    onPrimary: Colors.white,
+    surface: Colors.orange.shade50,
+    onSurface: Colors.brown.shade700,
+    secondary: Colors.amber,
+  ),
+);
+
+ThemeData warmThemeDark = ThemeData(
+  colorScheme: ColorScheme.dark(
+    primary: Colors.deepOrange.shade200,
+    onPrimary: Colors.black,
+    surface: Colors.brown.shade900,
+    onSurface: Colors.orange.shade100,
+    secondary: Colors.amber.shade200,
+  ),
+);
 
 class AuthGate extends StatefulWidget {
   const AuthGate({

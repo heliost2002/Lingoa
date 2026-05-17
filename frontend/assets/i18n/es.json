@@ -1,4 +1,9 @@
 {
+  "feedback_conversation": "Chatea libremente con el personaje sobre un tema seleccionado",
+  "feedback_story": "Lee historias oración por oración con soporte de texto a voz",  
+  "feedback_learn":"Cursos estructurados siguiendo los niveles CEFR (A1–C1)",
+  "feedback_revised": "Enumera tus palabras marcadas con soporte de oraciones generadas por IA y práctica de repaso",
+  "feedback_general": "Operación de la aplicación, temas y ajustes de cuenta",
   "account": "Cuenta",
   "ai_typing": "IA está escribiendo...",
   "analyzing": "Analizando...",

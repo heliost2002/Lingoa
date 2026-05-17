@@ -1,4 +1,9 @@
 {
+  "feedback_conversation": "選んだテーマについてキャラクターと自由に会話する",
+  "feedback_story": "物語を一文ずつ読み上げ、音声読み上げに対応",
+  "feedback_learn": "CEFRレベル（A1〜C1）に沿った体系的なコース",
+  "feedback_revised": "マークした単語を一覧表示し、AI生成の例文と復習練習をサポート",
+  "feedback_general": "アプリの操作、テーマ設定、アカウント設定",
   "account": "アカウント",
   "ai_typing": "AIが入力中...",
   "analyzing": "分析中...",

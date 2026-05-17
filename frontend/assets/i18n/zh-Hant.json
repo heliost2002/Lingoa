@@ -1,4 +1,9 @@
 {
+  "feedback_conversation": "與角色進行選定主題的自由聊天",
+  "feedback_story": "逐句閱讀故事並獲得文字轉語音支持",
+  "feedback_learn": "遵循歐洲語言框架（CEFR）等級（A1-C1）的結構化課程",
+  "feedback_revised": "列舉您標記的單字，可支援 LLM 生成句型與反覆練習",
+  "feedback_general": "操作與主題設定、帳號設定",
   "account": "帳戶",
   "ai_typing": "AI 輸入中...",
   "analyzing": "分析中...",

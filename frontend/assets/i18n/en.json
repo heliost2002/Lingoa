@@ -1,4 +1,9 @@
 {
+  "feedback_conversation":  "Freely chat with the character on a selected topic",
+  "feedback_story": "Read stories sentence by sentence with text-to-speech support",
+  "feedback_learn": "Structured courses following CEFR levels (A1–C1)",
+  "feedback_revised": "List your marked words with LLM-generated sentence support and spaced review practice",
+  "feedback_general": "App operation, theme settings, and account settings",
   "account": "Account",
   "ai_typing": "AI is typing...",
   "analyzing": "Analyzing...",

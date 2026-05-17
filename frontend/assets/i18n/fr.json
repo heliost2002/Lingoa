@@ -1,4 +1,9 @@
 {
+  "feedback_conversation": "Discutez librement avec le personnage sur un sujet choisi",
+  "feedback_story": "Lisez des histoires phrase par phrase avec prise en charge de la synthèse vocale",
+  "feedback_learn": "Cours structurés suivant les niveaux CECR (A1–C1)",
+  "feedback_revised": "Affiche vos mots enregistrés avec génération de phrases par IA et exercices de révision",
+  "feedback_general": "Fonctionnement, thèmes et paramètres de compte",
   "account": "Compte",
   "ai_typing": "L'IA écrit...",
   "analyzing": "Analyse en cours...",
