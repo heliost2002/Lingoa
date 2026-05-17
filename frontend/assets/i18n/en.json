@@ -347,7 +347,7 @@
   "tutorial": "Tutorial",
   "view_all": "View all",
   "vocab_button": "Vocabulary",
-  "vocab_mode_hint": "Tap a message to look up vocabulary",
+  "vocab_mode_hint": "Select text and hold to look up vocabulary",
   "vocab_input_hint": "Edit the text to look up a specific word or phrase",
   "vocab_input_title": "Look up vocabulary",
   "vocab_result_title": "Translation",

@@ -347,7 +347,7 @@
   "tutorial": "Tutorial",
   "view_all": "Ver todo",
   "vocab_button": "Vocabulario",
-  "vocab_mode_hint": "Toca un mensaje para buscar vocabulario",
+  "vocab_mode_hint": "Selecciona texto y mantén presionado para buscar vocabulario",
   "vocab_input_hint": "Edita el texto para buscar una palabra o frase específica",
   "vocab_input_title": "Buscar vocabulario",
   "vocab_result_title": "Traducción",

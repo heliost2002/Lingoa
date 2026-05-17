@@ -347,7 +347,7 @@
   "tutorial": "튜토리얼",
   "view_all": "모두 보기",
   "vocab_button": "어휘",
-  "vocab_mode_hint": "메시지를 탭하여 단어를 찾아보세요",
+  "vocab_mode_hint": "텍스트를 선택하고 길게 누르면 어휘를 조회할 수 있습니다",
   "vocab_input_hint": "특정 단어나 구를 검색하려면 텍스트를 수정하세요",
   "vocab_input_title": "어휘 검색",
   "vocab_result_title": "번역",

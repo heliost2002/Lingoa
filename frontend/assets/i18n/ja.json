@@ -347,7 +347,7 @@
   "tutorial": "チュートリアル",
   "view_all": "すべて表示",
   "vocab_button": "単語",
-  "vocab_mode_hint": "メッセージをタップして語彙を調べます",
+  "vocab_mode_hint": "テキストを選択して長く押すと、単語が調べられます",
   "vocab_input_hint": "特定の単語やフレーズを調べるにはテキストを編集してください",
   "vocab_input_title": "単語を調べる",
   "vocab_result_title": "翻訳",
