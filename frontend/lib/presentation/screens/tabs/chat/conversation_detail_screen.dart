@@ -61,7 +61,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   bool _suggestionsLoading = false;
   bool _showSuggestions = false;
   bool _teachingMode = false;
-  bool _isSpeaking = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -299,18 +298,17 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Future<void> _speak(String text) async {
     final value = text.trim();
-    if (value.isEmpty || _isSpeaking) {
+    if (value.isEmpty) {
+      debugPrint('TTS: Empty text, skipping');
       return;
     }
-    _isSpeaking = true;
+    debugPrint('TTS: Speaking text "${value.substring(0, (value.length > 30 ? 30 : value.length))}..." in ${widget.targetLanguage}');
     try {
       await _stopListeningMode();
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
       await _ttsService.speak(value, lang);
     } catch (e) {
       debugPrint('TTS error: $e');
-    } finally {
-      _isSpeaking = false;
     }
   }
 
@@ -482,7 +480,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             final replaced = _ChatEntry(
               role: 'user',
               content: translatedPrompt,
-              phonetic: translatedPromptPhonetic,
+              phonetic: translatedPromptPhonetic.isNotEmpty ? translatedPromptPhonetic : translatedPrompt,
             );
             _messages[_messages.length - 1] = replaced;
             persistedUser = replaced;
@@ -491,7 +489,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         persistedAssistant = _ChatEntry(
           role: 'assistant',
           content: reply.isEmpty ? '...' : reply,
-          phonetic: replyPhonetic,
+          phonetic: replyPhonetic.isNotEmpty ? replyPhonetic : reply,
         );
         _messages.add(persistedAssistant);
       });
