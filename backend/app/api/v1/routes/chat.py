@@ -430,6 +430,8 @@ async def chat(
             "content": (
                 "You are a translation engine. "
                 f"Translate the user's text into {target_label}. "
+                "If the user's input is already in the target language, return it unchanged. "
+                "If it's in a different language, translate it to the target language. "
                 f"{style_hint} "
                 f"{script_hint} "
                 "Return only one translated line. No explanations. "
