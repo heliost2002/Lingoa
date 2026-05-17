@@ -13,6 +13,7 @@ class WebTtsService {
 
   final FlutterTts _flutterTts = FlutterTts();
   bool _initialized = false;
+  bool _speaking = false;
 
   Future<void> init() async {
     if (_initialized) return;
@@ -24,6 +25,12 @@ class WebTtsService {
       await _flutterTts.setSpeechRate(0.5);
       await _flutterTts.setPitch(1.0);
       await _flutterTts.setVolume(1.0);
+
+      _flutterTts.setCompletionHandler(() {
+        _speaking = false;
+        debugPrint('TTS: Speech completed');
+      });
+
       _initialized = true;
     } catch (e) {
       debugPrint('TTS init error: $e');
@@ -34,24 +41,30 @@ class WebTtsService {
     try {
       if (text.isEmpty) return;
 
-      await _flutterTts.stop();
-      await Future.delayed(const Duration(milliseconds: 50));
+      await stop();
+      await Future.delayed(const Duration(milliseconds: 200));
 
       await _flutterTts.setLanguage(language);
       await _flutterTts.setSpeechRate(0.5);
       await _flutterTts.setPitch(1.0);
       await _flutterTts.setVolume(1.0);
 
+      _speaking = true;
       final result = await _flutterTts.speak(text);
-      debugPrint('TTS speak: $result for language $language');
+      debugPrint('TTS speak: $result for language $language, text: ${text.substring(0, (text.length > 30 ? 30 : text.length))}...');
     } catch (e) {
+      _speaking = false;
       debugPrint('TTS speak error: $e');
     }
   }
 
   Future<void> stop() async {
     try {
-      await _flutterTts.stop();
+      if (_speaking) {
+        await _flutterTts.stop();
+        await Future.delayed(const Duration(milliseconds: 100));
+        _speaking = false;
+      }
     } catch (e) {
       debugPrint('TTS stop error: $e');
     }

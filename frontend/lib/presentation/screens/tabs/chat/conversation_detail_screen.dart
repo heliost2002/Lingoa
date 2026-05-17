@@ -61,6 +61,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   bool _suggestionsLoading = false;
   bool _showSuggestions = false;
   bool _teachingMode = false;
+  bool _isSpeaking = false;
 
   String _stripHtml(String value) {
     var cleaned = value.replaceAll(RegExp(r'<[^>]*>'), '');
@@ -298,15 +299,18 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Future<void> _speak(String text) async {
     final value = text.trim();
-    if (value.isEmpty) {
+    if (value.isEmpty || _isSpeaking) {
       return;
     }
+    _isSpeaking = true;
     try {
       await _stopListeningMode();
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
       await _ttsService.speak(value, lang);
     } catch (e) {
       debugPrint('TTS error: $e');
+    } finally {
+      _isSpeaking = false;
     }
   }
 
@@ -497,11 +501,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         await _persistMessage(_ChatEntry(role: 'user', content: text));
       }
       await _persistMessage(persistedAssistant);
-
-      // Auto-play TTS for assistant response
-      if (reply.isNotEmpty) {
-        Future.delayed(const Duration(milliseconds: 300), () => _speak(reply));
-      }
     } on ApiException catch (exc) {
       setState(() {
         _messages.add(
