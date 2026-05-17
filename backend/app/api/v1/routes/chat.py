@@ -15,6 +15,7 @@ router = APIRouter()
 
 _LANG_LABELS = {
     "en": "English",
+    "vi": "Vietnamese",
     "zh-Hant": "Traditional Chinese",
     "ja": "Japanese",
     "ko": "Korean",
@@ -26,6 +27,9 @@ _LANG_LABELS = {
 _LANG_NORMALIZE = {
     "en": "en",
     "english": "en",
+    "vi": "vi",
+    "vietnamese": "vi",
+    "tiếng việt": "vi",
     "zh-hant": "zh-Hant",
     "traditional chinese": "zh-Hant",
     "chinese traditional": "zh-Hant",
