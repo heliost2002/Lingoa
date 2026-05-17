@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/presentation/screens/main_screens.dart';
-import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/theme_provider.dart';
 import 'package:lingora_frontend/core/providers/voice_prefs.dart';
+import 'package:lingora_frontend/core/providers/language_prefs.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/presentation/widgets/common/language_selection_page.dart';
 import 'package:lingora_frontend/presentation/screens/login/login_page.dart';
@@ -46,6 +46,7 @@ class LingoraApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeController()..load()),
         ChangeNotifierProvider(create: (_) => VoicePrefs()..load()),
+        ChangeNotifierProvider(create: (_) => LanguagePrefs()..load()),
       ],
       child: Consumer<ThemeController>(
         builder: (context, themeController, _) {
@@ -85,7 +86,6 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   bool _isAuthenticated = false;
   String? _token;
-  String _nativeLanguage = 'en';
   bool _forceOnboarding = false;
 
   void _onAuthenticated(String token, {required bool isLogin}) {
@@ -106,17 +106,22 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
+    final languagePrefs = context.watch<LanguagePrefs>();
+    final nativeLanguage = languagePrefs.nativeLanguage;
+
     if (!_isAuthenticated) {
       return LoginScreen(
         onAuthenticated: _onAuthenticated,
-        uiLanguage: _nativeLanguage,
+        uiLanguage: nativeLanguage,
       );
     }
     return OnboardingGate(
       token: _token,
       onLogout: _onLogout,
-      onLanguageReady: (lang) => setState(() => _nativeLanguage = lang),
-      nativeLanguage: _nativeLanguage,
+      onLanguageReady: (lang) {
+        languagePrefs.setNativeLanguage(lang);
+      },
+      nativeLanguage: nativeLanguage,
       forceSetup: _forceOnboarding,
       themeMode: widget.themeMode,
       onThemeModeChanged: widget.onThemeModeChanged,
@@ -149,7 +154,6 @@ class OnboardingGate extends StatefulWidget {
 }
 
 class _OnboardingGateState extends State<OnboardingGate> {
-  final LingoraRepository _repository = LingoraRepository();
   bool _loading = true;
   bool _needsSetup = false;
   late bool _forceSetup;
@@ -168,15 +172,18 @@ class _OnboardingGateState extends State<OnboardingGate> {
       return;
     }
     try {
-      final data = await _repository
-          .getMyProfile(token)
-          .timeout(const Duration(seconds: 12));
-      if (mounted) {
-        final native = data['native_language']?.toString() ?? 'en';
-        await AppStrings.ensureLanguageLoaded(native);
-        widget.onLanguageReady(native);
-        setState(() => _needsSetup = _forceSetup);
+      final prefs = context.read<LanguagePrefs>();
+      await prefs.ensureLoaded();
+      final native = prefs.nativeLanguage;
+      await AppStrings.ensureLanguageLoaded(native);
+      if (!mounted) {
+        return;
       }
+      widget.onLanguageReady(native);
+      final target = prefs.targetLanguage;
+      setState(() {
+        _needsSetup = _forceSetup || target == null || target.isEmpty;
+      });
     } catch (_) {
       // Fall back to existing language and continue, so the app never blocks on loading.
       if (mounted) {
@@ -200,9 +207,13 @@ class _OnboardingGateState extends State<OnboardingGate> {
     if (_needsSetup) {
       return LanguageSetupScreen(
         token: widget.token,
-        onCompleted: (lang) async {
-          await AppStrings.ensureLanguageLoaded(lang);
-          widget.onLanguageReady(lang);
+        onCompleted: (selection) async {
+          await AppStrings.ensureLanguageLoaded(selection.nativeLanguage);
+          await AppStrings.ensureLanguageLoaded(selection.targetLanguage);
+          final prefs = context.read<LanguagePrefs>();
+          await prefs.setNativeLanguage(selection.nativeLanguage);
+          await prefs.setTargetLanguage(selection.targetLanguage);
+          widget.onLanguageReady(selection.nativeLanguage);
           setState(() {
             _needsSetup = false;
             _forceSetup = false;
@@ -229,7 +240,7 @@ class LanguageSetupScreen extends StatefulWidget {
   });
 
   final String? token;
-  final ValueChanged<String> onCompleted;
+  final ValueChanged<LanguageSelectionResult> onCompleted;
 
   @override
   State<LanguageSetupScreen> createState() => _LanguageSetupScreenState();
@@ -238,15 +249,15 @@ class LanguageSetupScreen extends StatefulWidget {
 class _LanguageSetupScreenState extends State<LanguageSetupScreen> {
   @override
   Widget build(BuildContext context) {
+    final prefs = context.watch<LanguagePrefs>();
     return LanguageSelectionPage(
       token: widget.token,
-      displayLanguage: 'en',
-      initialNative: null,
-      initialTarget: null,
+      initialNative: prefs.nativeLanguage,
+      initialTarget: prefs.targetLanguage,
       showAppBar: false,
       lockBack: true,
       onCompleted: (selection) {
-        widget.onCompleted(selection.nativeLanguage);
+        widget.onCompleted(selection);
       },
     );
   }

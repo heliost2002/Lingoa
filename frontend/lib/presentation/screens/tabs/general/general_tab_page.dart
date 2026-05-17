@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
+import 'package:lingora_frontend/core/providers/language_prefs.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
@@ -104,7 +105,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       MaterialPageRoute(
         builder: (_) => LanguageSelectionPage(
           token: widget.token,
-          displayLanguage: widget.nativeLanguage,
           initialNative: me.nativeLanguage,
           initialTarget: me.targetLanguage,
         ),
@@ -117,10 +117,17 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         return;
       }
       me.setTargetLanguage(selection.targetLanguage);
+
+      // Persist target language locally.
+      context.read<LanguagePrefs>().setTargetLanguage(selection.targetLanguage);
+
       await AppStrings.ensureLanguageLoaded(selection.nativeLanguage);
       if (!mounted) {
         return;
       }
+
+      // Keep MeController's language in sync for labels.
+      me.setNativeLanguage(selection.nativeLanguage);
       widget.onNativeLanguageChanged(selection.nativeLanguage);
     }
   }
@@ -629,11 +636,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           label: uiT('hide_feedback'),
           value: me.hideFeedback,
           onChanged: me.setHideFeedback,
-        ),
-        _settingsToggleRow(
-          label: uiT('tutorial'),
-          value: me.tutorial,
-          onChanged: me.setTutorial,
         ),
         const SizedBox(height: 14),
         _settingsRow(

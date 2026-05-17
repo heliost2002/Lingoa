@@ -58,7 +58,6 @@ class _StoryTabPageState extends State<StoryTabPage> {
     try {
       final full = await _repository.getStoryById(
           id: summary['id'] as int, token: me.token);
-      me.setStoryTabTitle(full['title']?.toString() ?? '');
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -125,7 +124,6 @@ class _StoryTabPageState extends State<StoryTabPage> {
       );
       if (!mounted) return;
       Navigator.of(context).pop(); // close loading dialog
-      me.setStoryTabTitle(data['title']?.toString() ?? '');
       await Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => StoryReaderScreen(

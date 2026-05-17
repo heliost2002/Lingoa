@@ -35,7 +35,6 @@ class LearnTabPage extends StatelessWidget {
     final me = context.read<MeController>();
     final levelName = t(level.nameKey);
     final title = '${level.code} · $levelName';
-    me.setLearnTabTitle(title);
 
     Navigator.of(context).push(
       MaterialPageRoute(

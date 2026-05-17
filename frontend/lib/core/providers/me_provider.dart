@@ -10,28 +10,23 @@ class MeController extends ChangeNotifier {
 
   bool _loading = false;
   bool _hideFeedback = false;
-  bool _tutorial = false;
   String _voiceSpeed = 'normal';
+  // token/username/email use database
   String? _token;
   String? _username;
   String? _email;
+  // native/target language use localstorage
   String? _nativeLanguage;
   String? _targetLanguage;
-  String? _currentLessonTitle;
-  String? _storyTabTitle;
-  String? _learnTabTitle;
 
   bool get loading => _loading;
   bool get hideFeedback => _hideFeedback;
-  bool get tutorial => _tutorial;
   String get voiceSpeed => _voiceSpeed;
   String? get token => _token;
   String? get username => _username;
   String? get email => _email;
   String? get nativeLanguage => _nativeLanguage;
   String? get targetLanguage => _targetLanguage;
-  String? get storyTabTitle => _storyTabTitle;
-  String? get learnTabTitle => _learnTabTitle;
   String t(String key) => AppStrings.of(_nativeLanguage ?? 'en', key);
 
   String? languageLabel(String? code) {
@@ -66,14 +61,6 @@ class MeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setTutorial(bool value) {
-    if (_tutorial == value) {
-      return;
-    }
-    _tutorial = value;
-    notifyListeners();
-  }
-
   void setVoiceSpeed(String value) {
     const allowed = {'slow', 'normal', 'fast'};
     final next = allowed.contains(value) ? value : 'normal';
@@ -84,27 +71,11 @@ class MeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCurrentLessonTitle(String? value) {
-    if (_currentLessonTitle == value) {
+  void setNativeLanguage(String? value) {
+    if (_nativeLanguage == value) {
       return;
     }
-    _currentLessonTitle = value;
-    notifyListeners();
-  }
-
-  void setStoryTabTitle(String? value) {
-    if (_storyTabTitle == value) {
-      return;
-    }
-    _storyTabTitle = value;
-    notifyListeners();
-  }
-
-  void setLearnTabTitle(String? value) {
-    if (_learnTabTitle == value) {
-      return;
-    }
-    _learnTabTitle = value;
+    _nativeLanguage = value;
     notifyListeners();
   }
 
@@ -118,7 +89,7 @@ class MeController extends ChangeNotifier {
 
   Future<void> ensureLoaded(String? token, {bool force = false}) async {
     if (token == null || token.isEmpty) {
-      clear();
+      clearHistoryWithoutSetting();
       return;
     }
     if (_loading) {
@@ -153,10 +124,20 @@ class MeController extends ChangeNotifier {
 
       _username = nextUsername;
       _email = nextEmail;
-      _nativeLanguage = nextNativeLanguage;
-      _targetLanguage = nextTargetLanguage;
+
+      // Language preference is primarily local; only adopt backend values when
+      // we don't already have a local selection.
+      if ((_nativeLanguage == null || _nativeLanguage!.isEmpty) &&
+          nextNativeLanguage != null &&
+          nextNativeLanguage.isNotEmpty) {
+        _nativeLanguage = nextNativeLanguage;
+      }
+      if ((_targetLanguage == null || _targetLanguage!.isEmpty) &&
+          nextTargetLanguage != null &&
+          nextTargetLanguage.isNotEmpty) {
+        _targetLanguage = nextTargetLanguage;
+      }
       _hideFeedback = data['hide_feedback'] == true;
-      _tutorial = data['tutorial'] == true;
       final rawVoiceSpeed = data['voice_speed']?.toString();
       _voiceSpeed = (rawVoiceSpeed == 'slow' ||
               rawVoiceSpeed == 'normal' ||
@@ -169,19 +150,11 @@ class MeController extends ChangeNotifier {
     }
   }
 
-  void clear() {
+  void clearHistoryWithoutSetting() {
     _token = null;
     _loading = false;
-    _hideFeedback = false;
-    _tutorial = false;
-    _voiceSpeed = 'normal';
     _username = null;
     _email = null;
-    _nativeLanguage = null;
-    _targetLanguage = null;
-    _currentLessonTitle = null;
-    _storyTabTitle = null;
-    _learnTabTitle = null;
     notifyListeners();
   }
 }

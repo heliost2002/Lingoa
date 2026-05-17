@@ -6,22 +6,17 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.translate,
-    required this.storyTabTitle,
-    required this.learnTabTitle,
     required this.hideFeedback,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final String Function(String key) translate;
-  final String? storyTabTitle;
-  final String? learnTabTitle;
   final bool hideFeedback;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final showFeedbackBanner = !hideFeedback && (currentIndex == 1 || currentIndex == 2);
 
     return Container(
       decoration: BoxDecoration(
@@ -33,7 +28,7 @@ class HomeBottomNavigation extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showFeedbackBanner)
+            if (!hideFeedback)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
                 child: Container(
@@ -50,9 +45,7 @@ class HomeBottomNavigation extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        currentIndex == 2
-                            ? (learnTabTitle ?? translate('tab_learn'))
-                            : (storyTabTitle ?? translate('tab_story')),
+                        translate('feedback_banner'),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
