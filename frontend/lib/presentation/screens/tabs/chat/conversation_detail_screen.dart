@@ -495,6 +495,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
         await _persistMessage(_ChatEntry(role: 'user', content: text));
       }
       await _persistMessage(persistedAssistant);
+
+      // Auto-play TTS for assistant response
+      if (reply.isNotEmpty) {
+        Future.delayed(const Duration(milliseconds: 300), () => _speak(reply));
+      }
     } on ApiException catch (exc) {
       setState(() {
         _messages.add(
