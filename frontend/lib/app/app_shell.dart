@@ -192,10 +192,10 @@ class _OnboardingGateState extends State<OnboardingGate> {
     }
 
     if (_needsSetup) {
+      final prefs = context.read<LanguagePrefs>();
       return LanguageSetupScreen(
         token: widget.token,
         onCompleted: (selection) async {
-          final prefs = context.read<LanguagePrefs>();
           await AppStrings.ensureLanguageLoaded(selection.nativeLanguage);
           await AppStrings.ensureLanguageLoaded(selection.targetLanguage);
           await prefs.setNativeLanguage(selection.nativeLanguage);
