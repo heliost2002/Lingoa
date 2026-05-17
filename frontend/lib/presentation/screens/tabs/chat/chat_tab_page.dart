@@ -32,7 +32,6 @@ class _ChatTabPageState extends State<ChatTabPage> {
       key: ValueKey<String>(_selectedTopic?.id ?? 'topic:none'),
       title: selectedTopicTitle ?? t('tab_conversation'),
       speaker: 'Tutor',
-      placeholder: t('chat_placeholder'),
       userName: me.username ?? t('loading'),
       nativeLanguage: widget.nativeLanguage,
       targetLanguage: me.targetLanguage ?? 'en',

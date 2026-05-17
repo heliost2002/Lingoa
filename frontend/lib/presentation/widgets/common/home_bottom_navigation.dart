@@ -6,62 +6,48 @@ class HomeBottomNavigation extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.translate,
-    required this.storyTabTitle,
-    required this.learnTabTitle,
     required this.hideFeedback,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final String Function(String key) translate;
-  final String? storyTabTitle;
-  final String? learnTabTitle;
   final bool hideFeedback;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final showFeedbackBanner = !hideFeedback && (currentIndex == 1 || currentIndex == 2);
 
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
-        border: Border(top: BorderSide(color: cs.outlineVariant)),
+        border: const Border(top: BorderSide(color: Color(0xFFE6E8EF))),
       ),
       child: SafeArea(
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showFeedbackBanner)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                child: Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF3169EA), Color(0xFF1E50C5)],
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        currentIndex == 2
-                            ? (learnTabTitle ?? translate('tab_learn'))
-                            : (storyTabTitle ?? translate('tab_story')),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
+            if (!hideFeedback)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade100,
+                ),
+                child: Text(
+                  switch (currentIndex) {
+                    0 => translate('feedback_conversation'),
+                    1 => translate('feedback_story'),
+                    2 => translate('feedback_learn'),
+                    3 => translate('feedback_revised'),
+                    4 => translate('feedback_general'),
+                    _ => '',
+                  },
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.deepOrange.shade700,
                       ),
-                      const Icon(Icons.play_arrow, color: Colors.white),
-                    ],
-                  ),
                 ),
               ),
             BottomNavigationBar(
@@ -69,9 +55,9 @@ class HomeBottomNavigation extends StatelessWidget {
               onTap: onTap,
               type: BottomNavigationBarType.fixed,
               showUnselectedLabels: true,
-              selectedItemColor: cs.primary,
-              unselectedItemColor: cs.onSurfaceVariant,
-              backgroundColor: cs.surface,
+              selectedItemColor: Colors.deepOrange,
+              unselectedItemColor: Colors.orange.shade200,
+              backgroundColor: Colors.orange.shade50,
               elevation: 0,
               items: [
                 BottomNavigationBarItem(

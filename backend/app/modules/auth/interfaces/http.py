@@ -11,6 +11,7 @@ from ..application.dtos import (
     TokenResponse,
 )
 from ..application.services import AuthService
+from ..domain.errors import UserAlreadyExistsError
 from ..infrastructure.repo_sql import SqlUserRepository
 
 router = APIRouter()
@@ -23,6 +24,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
         user = service.register(
             username=payload.username, email=payload.email, password=payload.password
         )
+    except UserAlreadyExistsError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

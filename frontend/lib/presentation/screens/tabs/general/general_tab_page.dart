@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
+import 'package:lingora_frontend/core/providers/language_prefs.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
@@ -33,6 +35,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   bool _didLoadMe = false;
   final _repository = LingoraRepository();
 
+  final _renameController = TextEditingController();
+
   final _oldPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -47,10 +51,63 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
 
   @override
   void dispose() {
+    _renameController.dispose();
     _oldPasswordController.dispose();
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openRenameDialog(MeController me) async {
+    if (me.loading) {
+      return;
+    }
+
+    _renameController.text = (me.username ?? '').trim();
+    _renameController.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _renameController.text.length,
+    );
+
+    final nextName = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(uiT('username')),
+          content: TextField(
+            controller: _renameController,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: uiT('username'),
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+            onSubmitted: (_) {
+              Navigator.of(context).pop(_renameController.text);
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(null),
+              child: Text(uiT('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_renameController.text),
+              child: Text(uiT('confirm')),
+            ),
+          ],
+        );
+      },
+    );
+
+    final trimmed = nextName?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return;
+    }
+
+    me.setUsernameLocal(trimmed);
   }
 
   @override
@@ -85,8 +142,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               children: [
                 Row(
                   children: [
-                    _profileTab(uiT('general'), 0),
-                    _profileTab(uiT('account'), 1),
+                    _settingsTab(uiT('general'), 0),
+                    _settingsTab(uiT('account'), 1),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -104,7 +161,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       MaterialPageRoute(
         builder: (_) => LanguageSelectionPage(
           token: widget.token,
-          displayLanguage: widget.nativeLanguage,
           initialNative: me.nativeLanguage,
           initialTarget: me.targetLanguage,
         ),
@@ -117,10 +173,17 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         return;
       }
       me.setTargetLanguage(selection.targetLanguage);
+
+      // Persist target language locally.
+      context.read<LanguagePrefs>().setTargetLanguage(selection.targetLanguage);
+
       await AppStrings.ensureLanguageLoaded(selection.nativeLanguage);
       if (!mounted) {
         return;
       }
+
+      // Keep MeController's language in sync for labels.
+      me.setNativeLanguage(selection.nativeLanguage);
       widget.onNativeLanguageChanged(selection.nativeLanguage);
     }
   }
@@ -178,7 +241,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     }
   }
 
-  Widget _profileTab(String label, int index) {
+  Widget _settingsTab(String label, int index) {
     final selected = _tabIndex == index;
     return Expanded(
       child: InkWell(
@@ -190,8 +253,8 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: selected
-                    ? const Color(0xFF2B66D9)
-                    : const Color(0xFF8C95A5),
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 8),
@@ -199,7 +262,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
               height: 3,
               width: 44,
               decoration: BoxDecoration(
-                color: selected ? const Color(0xFF2B66D9) : Colors.transparent,
+                color: selected
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
@@ -219,22 +284,53 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         _profileSectionCard(
           context: context,
           title: uiT('personal_info'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                uiT('username'),
-              ),
-              const SizedBox(height: 8),
-              _profileTextField(
-                  context, me.loading ? uiT('loading') : username),
-              const SizedBox(height: 14),
-              Text(
-                uiT('email_cannot_change'),
-              ),
-              const SizedBox(height: 8),
-              _profileTextField(context, me.loading ? uiT('loading') : email),
-            ],
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _openRenameDialog(me),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 左邊大頭照 icon
+                const CircleAvatar(
+                  radius: 28,
+                  child: Icon(Icons.person, size: 32),
+                ),
+                const SizedBox(width: 16),
+                // 右邊名字大、郵件小
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              me.loading ? uiT('loading') : username,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium, // 名字大字
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.edit_rounded,
+                            size: 18,
+                            color: Color(0xFF8A93A3),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        me.loading ? uiT('loading') : email,
+                        style: Theme.of(context).textTheme.bodySmall, // 郵件小字
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -367,26 +463,6 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     );
   }
 
-  Widget _profileTextField(BuildContext context, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      width: 250,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Text(
-        value,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-
   Widget _buildResetPasswordForm() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +513,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
         const SizedBox(height: 12),
         Row(
           children: [
-            OutlinedButton(
+            TextButton(
               onPressed: _changingPassword
                   ? null
                   : () {
@@ -592,6 +668,16 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
     }
   }
 
+  Future<void> _openSupport() async {
+    final Uri supportUri = Uri.parse('https://flutter.dev');
+    if (!await launchUrl(
+      supportUri,
+      mode: LaunchMode.externalApplication,
+    )) {
+      throw Exception('Could not launch $supportUri');
+    }
+  }
+
   // General Tab settings
   Widget _generalTab() {
     final me = context.watch<MeController>();
@@ -604,6 +690,26 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
 
     return Column(
       children: [
+        _profileSectionCard(
+          context: context,
+          title: 'Lingoa',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${uiT('version')}: 1.0.0',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                uiT('coach_tip'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ),
         _settingsRow(
           label: uiT('you_are_studying'),
           value: targetLabel,
@@ -630,16 +736,12 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           value: me.hideFeedback,
           onChanged: me.setHideFeedback,
         ),
-        _settingsToggleRow(
-          label: uiT('tutorial'),
-          value: me.tutorial,
-          onChanged: me.setTutorial,
-        ),
         const SizedBox(height: 14),
         _settingsRow(
           label: uiT('support'),
           trailing:
               const Icon(Icons.open_in_new_rounded, color: Color(0xFF9AA3B2)),
+          onTap: _openSupport,
         ),
       ],
     );
@@ -652,10 +754,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       Widget? trailing}) {
     final row = Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
-          bottom:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          bottom: BorderSide(color: Color(0xFFE6E8EF)),
         ),
       ),
       child: Row(
@@ -702,10 +803,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
-          bottom:
-              BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+          bottom: BorderSide(color: Color(0xFFE6E8EF)),
         ),
       ),
       child: Row(
@@ -721,8 +821,9 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
           ),
           Switch(
             value: value,
-            activeTrackColor: const Color(0xFF1F4EA8),
-            activeThumbColor: Colors.white,
+            activeTrackColor:
+                Theme.of(context).colorScheme.primary.withValues(alpha: 0.24),
+            activeThumbColor: Theme.of(context).colorScheme.primary,
             onChanged: onChanged,
           ),
         ],

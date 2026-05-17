@@ -1,38 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 
 class MeController extends ChangeNotifier {
+  static const _hideFeedbackKey = 'hide_feedback';
+
   MeController({required LingoraRepository repository})
       : _repository = repository;
 
   final LingoraRepository _repository;
 
   bool _loading = false;
-  bool _hideFeedback = false;
-  bool _tutorial = false;
-  String _voiceSpeed = 'normal';
+  // token/username/email use database
   String? _token;
   String? _username;
   String? _email;
+  // native/target language/voice speed/hide feedback use localstorage
   String? _nativeLanguage;
   String? _targetLanguage;
-  String? _currentLessonTitle;
-  String? _storyTabTitle;
-  String? _learnTabTitle;
+  bool _hideFeedback = false;
+  String _voiceSpeed = 'normal';
 
   bool get loading => _loading;
   bool get hideFeedback => _hideFeedback;
-  bool get tutorial => _tutorial;
   String get voiceSpeed => _voiceSpeed;
   String? get token => _token;
   String? get username => _username;
   String? get email => _email;
   String? get nativeLanguage => _nativeLanguage;
   String? get targetLanguage => _targetLanguage;
-  String? get storyTabTitle => _storyTabTitle;
-  String? get learnTabTitle => _learnTabTitle;
   String t(String key) => AppStrings.of(_nativeLanguage ?? 'en', key);
+
+  Future<void> loadLocalPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    final storedHideFeedback = prefs.getBool(_hideFeedbackKey);
+    if (storedHideFeedback != null && _hideFeedback != storedHideFeedback) {
+      _hideFeedback = storedHideFeedback;
+      notifyListeners();
+    }
+  }
+
+  void setUsernameLocal(String value) {
+    final next = value.trim();
+    if (next.isEmpty || _username == next) {
+      return;
+    }
+    _username = next;
+    notifyListeners();
+  }
 
   String? languageLabel(String? code) {
     if (code == null || code.isEmpty) {
@@ -64,14 +80,12 @@ class MeController extends ChangeNotifier {
     }
     _hideFeedback = value;
     notifyListeners();
+    _saveHideFeedback(value);
   }
 
-  void setTutorial(bool value) {
-    if (_tutorial == value) {
-      return;
-    }
-    _tutorial = value;
-    notifyListeners();
+  Future<void> _saveHideFeedback(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_hideFeedbackKey, value);
   }
 
   void setVoiceSpeed(String value) {
@@ -84,27 +98,11 @@ class MeController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCurrentLessonTitle(String? value) {
-    if (_currentLessonTitle == value) {
+  void setNativeLanguage(String? value) {
+    if (_nativeLanguage == value) {
       return;
     }
-    _currentLessonTitle = value;
-    notifyListeners();
-  }
-
-  void setStoryTabTitle(String? value) {
-    if (_storyTabTitle == value) {
-      return;
-    }
-    _storyTabTitle = value;
-    notifyListeners();
-  }
-
-  void setLearnTabTitle(String? value) {
-    if (_learnTabTitle == value) {
-      return;
-    }
-    _learnTabTitle = value;
+    _nativeLanguage = value;
     notifyListeners();
   }
 
@@ -118,7 +116,7 @@ class MeController extends ChangeNotifier {
 
   Future<void> ensureLoaded(String? token, {bool force = false}) async {
     if (token == null || token.isEmpty) {
-      clear();
+      clearHistoryWithoutSetting();
       return;
     }
     if (_loading) {
@@ -153,10 +151,19 @@ class MeController extends ChangeNotifier {
 
       _username = nextUsername;
       _email = nextEmail;
-      _nativeLanguage = nextNativeLanguage;
-      _targetLanguage = nextTargetLanguage;
-      _hideFeedback = data['hide_feedback'] == true;
-      _tutorial = data['tutorial'] == true;
+
+      // Language preference is primarily local; only adopt backend values when
+      // we don't already have a local selection.
+      if ((_nativeLanguage == null || _nativeLanguage!.isEmpty) &&
+          nextNativeLanguage != null &&
+          nextNativeLanguage.isNotEmpty) {
+        _nativeLanguage = nextNativeLanguage;
+      }
+      if ((_targetLanguage == null || _targetLanguage!.isEmpty) &&
+          nextTargetLanguage != null &&
+          nextTargetLanguage.isNotEmpty) {
+        _targetLanguage = nextTargetLanguage;
+      }
       final rawVoiceSpeed = data['voice_speed']?.toString();
       _voiceSpeed = (rawVoiceSpeed == 'slow' ||
               rawVoiceSpeed == 'normal' ||
@@ -169,19 +176,11 @@ class MeController extends ChangeNotifier {
     }
   }
 
-  void clear() {
+  void clearHistoryWithoutSetting() {
     _token = null;
     _loading = false;
-    _hideFeedback = false;
-    _tutorial = false;
-    _voiceSpeed = 'normal';
     _username = null;
     _email = null;
-    _nativeLanguage = null;
-    _targetLanguage = null;
-    _currentLessonTitle = null;
-    _storyTabTitle = null;
-    _learnTabTitle = null;
     notifyListeners();
   }
 }

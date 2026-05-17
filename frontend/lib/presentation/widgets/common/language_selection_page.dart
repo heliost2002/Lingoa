@@ -15,7 +15,6 @@ class LanguageSelectionPage extends StatefulWidget {
   const LanguageSelectionPage({
     super.key,
     required this.token,
-    required this.displayLanguage,
     required this.initialNative,
     required this.initialTarget,
     this.onCompleted,
@@ -24,7 +23,6 @@ class LanguageSelectionPage extends StatefulWidget {
   });
 
   final String? token;
-  final String displayLanguage;
   final String? initialNative;
   final String? initialTarget;
   final ValueChanged<LanguageSelectionResult>? onCompleted;
@@ -41,7 +39,7 @@ class _LanguageSelectionPageState extends State<LanguageSelectionPage> {
   bool _saving = false;
   String? _error;
 
-  String get _activeDisplayLanguage => _native ?? widget.displayLanguage;
+  String get _activeDisplayLanguage => _native ?? widget.initialNative ?? 'en';
 
   String t(String key) => AppStrings.of(_activeDisplayLanguage, key);
 

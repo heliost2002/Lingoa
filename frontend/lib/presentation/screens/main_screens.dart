@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/core/providers/me_provider.dart';
+import 'package:lingora_frontend/core/providers/language_prefs.dart';
 import 'package:lingora_frontend/presentation/screens/tabs/tabs.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 
@@ -39,6 +40,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _meController = MeController(repository: _repository);
+
+    final langPrefs = context.read<LanguagePrefs>();
+    _meController.setNativeLanguage(langPrefs.nativeLanguage);
+    _meController.setTargetLanguage(langPrefs.targetLanguage);
+    _meController.loadLocalPreferences();
     _meController.ensureLoaded(widget.token);
   }
 
@@ -88,8 +94,6 @@ class _HomeScreenState extends State<HomeScreen> {
             currentIndex: _selectedNav,
             onTap: (i) => setState(() => _selectedNav = i),
             translate: t,
-            storyTabTitle: me.storyTabTitle,
-            learnTabTitle: me.learnTabTitle,
             hideFeedback: me.hideFeedback,
           ),
         ),

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:lingora_frontend/core/localization/app_strings.dart';
 
 class EnhancedChatInputWidget extends StatefulWidget {
   const EnhancedChatInputWidget({
     super.key,
     required this.textController,
     required this.onSendMessage,
-    required this.hintText,
+    required this.nativeLanguage,
     this.enabled = true,
     this.isSending = false,
   });
 
   final TextEditingController textController;
   final VoidCallback onSendMessage;
-  final String hintText;
+  final String nativeLanguage;
   final bool enabled;
   final bool isSending;
 
@@ -23,7 +24,7 @@ class EnhancedChatInputWidget extends StatefulWidget {
 
 class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
   bool _hasText = false;
-
+  String uiT(String key) => AppStrings.of(widget.nativeLanguage, key);
   @override
   void initState() {
     super.initState();
@@ -85,8 +86,8 @@ class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
               enabled: widget.enabled,
               style: const TextStyle(fontSize: 14, height: 1.4),
               decoration: InputDecoration(
+                hintText: uiT('chat_placeholder'),
                 isDense: true,
-                hintText: widget.hintText,
                 hintStyle: const TextStyle(fontSize: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -107,7 +108,7 @@ class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
           ),
           const SizedBox(width: 8),
           SizedBox(
-            width: 40,
+            width: 60,
             height: 40,
             child: ElevatedButton(
               onPressed: canSend ? widget.onSendMessage : null,
@@ -133,12 +134,16 @@ class _EnhancedChatInputWidgetState extends State<EnhancedChatInputWidget> {
                         color: theme.colorScheme.onPrimary,
                       ),
                     )
-                  : const Icon(
-                      Icons.play_arrow,
-                      size: 20,
+                  : Text(
+                      uiT('submit'),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
             ),
-          ),
+          )
         ],
       ),
     );

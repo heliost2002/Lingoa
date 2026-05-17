@@ -35,14 +35,12 @@ class LearnTabPage extends StatelessWidget {
     final me = context.read<MeController>();
     final levelName = t(level.nameKey);
     final title = '${level.code} · $levelName';
-    me.setLearnTabTitle(title);
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ConversationDetailScreen(
           title: title,
           speaker: 'Tutor',
-          placeholder: t('chat_placeholder'),
           userName: me.username ?? t('loading'),
           nativeLanguage: nativeLanguage,
           targetLanguage: me.targetLanguage ?? 'en',
