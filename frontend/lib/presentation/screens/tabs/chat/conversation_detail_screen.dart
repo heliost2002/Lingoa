@@ -281,11 +281,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   Future<void> _initTts() async {
     try {
-      // Helps avoid occasional "no sound" issues on some platforms.
-      await _flutterTts.awaitSpeakCompletion(true);
-    } catch (_) {
-      // Not supported on all platforms/versions.
-    }
+      await _flutterTts.awaitSpeakCompletion(false);
+    } catch (_) {}
     await _flutterTts.setSpeechRate(0.5);
     await _flutterTts.setPitch(1.0);
     await _flutterTts.setVolume(1.0);
@@ -303,12 +300,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     }
     try {
       await _stopListeningMode();
+      await Future.delayed(const Duration(milliseconds: 100));
       await _flutterTts.stop();
+      await Future.delayed(const Duration(milliseconds: 100));
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
       await _flutterTts.setLanguage(lang);
       await _flutterTts.setPitch(1.0);
       await _flutterTts.setVolume(1.0);
-      await _flutterTts.speak(value);
+      await _flutterTts.setSpeechRate(0.5);
+      final result = await _flutterTts.speak(value);
+      debugPrint('TTS speak result: $result');
     } catch (e) {
       debugPrint('TTS error: $e');
     }

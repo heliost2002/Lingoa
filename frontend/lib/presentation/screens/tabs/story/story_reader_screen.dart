@@ -116,7 +116,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     if (_sentences.isEmpty) return;
     try {
       await _applyVoice();
-      await _tts.speak(_sentences[_currentIdx].text);
+      final result = await _tts.speak(_sentences[_currentIdx].text);
+      debugPrint('Story TTS result: $result');
     } catch (e) {
       debugPrint('TTS error in Story: $e');
     }
@@ -125,8 +126,10 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   Future<void> _speakOne(String text) async {
     try {
       await _tts.stop();
+      await Future.delayed(const Duration(milliseconds: 100));
       await _applyVoice();
-      await _tts.speak(text);
+      final result = await _tts.speak(text);
+      debugPrint('Story TTS one result: $result');
     } catch (e) {
       debugPrint('TTS error in Story one: $e');
     }
