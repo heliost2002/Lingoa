@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
@@ -73,6 +74,7 @@ List<String> splitWordsForLookup(String text) {
 }
 
 /// Render `text` as Wrap of tappable words, each opening Dictionary on tap.
+/// Supports single-tap for individual words and text selection for multi-word phrases.
 Widget buildTappableText({
   required String text,
   required Color textColor,
@@ -99,7 +101,7 @@ Widget buildTappableText({
     height: height,
   );
 
-  final children = <Widget>[];
+  final children = <InlineSpan>[];
   for (var i = 0; i < words.length; i++) {
     final token = words[i];
     if (token.trim().isEmpty) continue;
@@ -110,36 +112,44 @@ Widget buildTappableText({
       hadTappable = true;
       if (match.start > cursor) {
         children.add(
-          Text(token.substring(cursor, match.start), style: plainStyle),
+          TextSpan(text: token.substring(cursor, match.start), style: plainStyle),
         );
       }
       final tappableText = match.group(0)!.trim();
       if (tappableText.isNotEmpty) {
         children.add(
-          GestureDetector(
-            onTap: () => onTapWord(tappableText),
-            child: Text(match.group(0)!, style: tappableStyle),
+          TextSpan(
+            text: match.group(0),
+            style: tappableStyle,
+            recognizer: TapGestureRecognizer()
+              ..onTap = () => onTapWord(tappableText),
           ),
         );
       } else {
-        children.add(Text(match.group(0)!, style: plainStyle));
+        children.add(TextSpan(text: match.group(0), style: plainStyle));
       }
       cursor = match.end;
     }
 
     if (hadTappable) {
       if (cursor < token.length) {
-        children.add(Text(token.substring(cursor), style: plainStyle));
+        children.add(
+          TextSpan(text: token.substring(cursor), style: plainStyle),
+        );
       }
     } else {
-      children.add(Text(token, style: plainStyle));
+      children.add(TextSpan(text: token, style: plainStyle));
     }
 
     if (!isCjkOrKorean && i < words.length - 1) {
-      children.add(Text(' ', style: plainStyle));
+      children.add(TextSpan(text: ' ', style: plainStyle));
     }
   }
-  return Wrap(children: children);
+
+  return SelectableText.rich(
+    TextSpan(children: children),
+    style: TextStyle(fontSize: fontSize, height: height),
+  );
 }
 
 /// Open the shared Dictionary bottom sheet.
