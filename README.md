@@ -38,6 +38,7 @@ backend/.env:
 ```env
 LLM_BASE_URL=http://127.0.0.1:11434
 LLM_MODEL=llama3
+DATABASE_URL=postgresql://postgres:your_password@db:5432/lingora
 ```
 
 Verify Ollama is listening:

@@ -1,11 +1,15 @@
 from typing import Protocol
 
 from ....shared.auth import hash_password, verify_password
+from ..domain.errors import UserAlreadyExistsError
 from ..domain.models import User
 
 
 class UserRepository(Protocol):
     def get_by_username(self, username: str) -> User | None:
+        ...
+
+    def get_by_email(self, email: str) -> User | None:
         ...
 
     def create(self, user: User) -> User:
@@ -30,7 +34,12 @@ class AuthService:
     def register(self, username: str, email: str, password: str) -> User:
         existing = self._repo.get_by_username(username)
         if existing is not None:
-            raise ValueError("Username already exists")
+            raise UserAlreadyExistsError("Username already exists")
+
+        existing_email = self._repo.get_by_email(email)
+        if existing_email is not None:
+            raise UserAlreadyExistsError("Email already exists")
+
         user = User(
             username=username,
             email=email,
