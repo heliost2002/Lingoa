@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:lingora_frontend/core/localization/app_strings.dart';
+import 'package:lingora_frontend/core/services/web_tts_service.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/data/models/topic_data.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
@@ -42,6 +43,7 @@ class ConversationDetailScreen extends StatefulWidget {
 
 class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   final LingoraRepository _repository = LingoraRepository();
+  final WebTtsService _ttsService = WebTtsService();
 
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -234,6 +236,7 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _ttsService.init();
     _initTts();
     _initSpeech();
     _loadHistory();
@@ -300,16 +303,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     }
     try {
       await _stopListeningMode();
-      await Future.delayed(const Duration(milliseconds: 100));
-      await _flutterTts.stop();
-      await Future.delayed(const Duration(milliseconds: 100));
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-      await _flutterTts.setLanguage(lang);
-      await _flutterTts.setPitch(1.0);
-      await _flutterTts.setVolume(1.0);
-      await _flutterTts.setSpeechRate(0.5);
-      final result = await _flutterTts.speak(value);
-      debugPrint('TTS speak result: $result');
+      await _ttsService.speak(value, lang);
     } catch (e) {
       debugPrint('TTS error: $e');
     }

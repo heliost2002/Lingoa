@@ -3,6 +3,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/providers/voice_prefs.dart';
+import 'package:lingora_frontend/core/services/web_tts_service.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_lookup_text.dart';
 import 'package:lingora_frontend/presentation/widgets/common/voice_picker_dialog.dart';
@@ -43,6 +44,7 @@ class StoryReaderScreen extends StatefulWidget {
 
 class _StoryReaderScreenState extends State<StoryReaderScreen> {
   final LingoraRepository _repository = LingoraRepository();
+  final WebTtsService _ttsService = WebTtsService();
   final FlutterTts _tts = FlutterTts();
   final ScrollController _scrollCtl = ScrollController();
   final List<GlobalKey> _sentenceKeys = [];
@@ -56,6 +58,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   @override
   void initState() {
     super.initState();
+    _ttsService.init();
     _sentences = _splitIntoSentences(widget.content);
     _sentenceKeys.addAll(List.generate(_sentences.length, (_) => GlobalKey()));
     _tts.setCompletionHandler(_onTtsComplete);
@@ -97,27 +100,11 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     return pieces;
   }
 
-  Future<void> _applyVoice() async {
-    final prefs = context.read<VoicePrefs>();
-    final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-    await _tts.setLanguage(lang);
-    await _tts.setSpeechRate(prefs.rate);
-    await _tts.setPitch(1.0);
-    final name = prefs.voiceName;
-    final locale = prefs.voiceLocale ?? lang;
-    if (name != null && name.isNotEmpty) {
-      try {
-        await _tts.setVoice({'name': name, 'locale': locale});
-      } catch (_) {}
-    }
-  }
-
   Future<void> _speakCurrent() async {
     if (_sentences.isEmpty) return;
     try {
-      await _applyVoice();
-      final result = await _tts.speak(_sentences[_currentIdx].text);
-      debugPrint('Story TTS result: $result');
+      final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+      await _ttsService.speak(_sentences[_currentIdx].text, lang);
     } catch (e) {
       debugPrint('TTS error in Story: $e');
     }
@@ -125,11 +112,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
 
   Future<void> _speakOne(String text) async {
     try {
-      await _tts.stop();
-      await Future.delayed(const Duration(milliseconds: 100));
-      await _applyVoice();
-      final result = await _tts.speak(text);
-      debugPrint('Story TTS one result: $result');
+      final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
+      await _ttsService.speak(text, lang);
     } catch (e) {
       debugPrint('TTS error in Story one: $e');
     }

@@ -1,0 +1,59 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+
+class WebTtsService {
+  static final WebTtsService _instance = WebTtsService._internal();
+
+  factory WebTtsService() {
+    return _instance;
+  }
+
+  WebTtsService._internal();
+
+  final FlutterTts _flutterTts = FlutterTts();
+  bool _initialized = false;
+
+  Future<void> init() async {
+    if (_initialized) return;
+    try {
+      if (kIsWeb) {
+        debugPrint('Web TTS: Using browser SpeechSynthesis API');
+      }
+      await _flutterTts.awaitSpeakCompletion(false);
+      await _flutterTts.setSpeechRate(0.5);
+      await _flutterTts.setPitch(1.0);
+      await _flutterTts.setVolume(1.0);
+      _initialized = true;
+    } catch (e) {
+      debugPrint('TTS init error: $e');
+    }
+  }
+
+  Future<void> speak(String text, String language) async {
+    try {
+      if (text.isEmpty) return;
+
+      await _flutterTts.stop();
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      await _flutterTts.setLanguage(language);
+      await _flutterTts.setSpeechRate(0.5);
+      await _flutterTts.setPitch(1.0);
+      await _flutterTts.setVolume(1.0);
+
+      final result = await _flutterTts.speak(text);
+      debugPrint('TTS speak: $result for language $language');
+    } catch (e) {
+      debugPrint('TTS speak error: $e');
+    }
+  }
+
+  Future<void> stop() async {
+    try {
+      await _flutterTts.stop();
+    } catch (e) {
+      debugPrint('TTS stop error: $e');
+    }
+  }
+}
