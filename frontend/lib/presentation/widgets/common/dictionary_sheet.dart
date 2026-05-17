@@ -126,29 +126,49 @@ class _SelectableTextWrapperState extends State<_SelectableTextWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    final cs = Theme.of(context).colorScheme;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SelectableText(
-          widget.text,
+        TextField(
+          controller: _controller,
+          readOnly: true,
+          maxLines: null,
+          expands: false,
           style: TextStyle(
             color: widget.textColor,
             fontSize: widget.fontSize,
             height: widget.height,
           ),
-        ),
-        Positioned.fill(
-          child: GestureDetector(
-            onLongPress: () {
-              _handleSelectionLookup();
-            },
-            child: const SizedBox.expand(),
+          decoration: const InputDecoration(
+            border: InputBorder.none,
+            contentPadding: EdgeInsets.zero,
+            isDense: true,
           ),
+          enableInteractiveSelection: true,
         ),
+        if (_controller.selection.start < _controller.selection.end)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _lookupSelection,
+                icon: const Icon(Icons.search),
+                label: const Text('Look up selected'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: cs.primary,
+                  foregroundColor: cs.onPrimary,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
 
-  void _handleSelectionLookup() {
+  void _lookupSelection() {
     final selection = _controller.selection;
     if (selection.start < selection.end) {
       final selectedText = widget.text.substring(selection.start, selection.end).trim();
