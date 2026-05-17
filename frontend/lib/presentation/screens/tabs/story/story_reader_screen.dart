@@ -16,6 +16,14 @@ const _ttsLangMap = {
   'es': 'es-ES',
 };
 
+const _ttsSpeedMap = {
+  'A1': 0.3,  // Beginner - very slow
+  'A2': 0.4,  // Elementary - slow
+  'B1': 0.5,  // Intermediate - normal
+  'B2': 0.65, // Upper intermediate - faster
+  'C1': 0.8,  // Advanced - fast
+};
+
 class StoryReaderScreen extends StatefulWidget {
   const StoryReaderScreen({
     super.key,
@@ -26,6 +34,7 @@ class StoryReaderScreen extends StatefulWidget {
     required this.targetLanguage,
     required this.nativeLanguage,
     required this.token,
+    this.level = 'B1',
   });
 
   final int storyId;
@@ -35,6 +44,7 @@ class StoryReaderScreen extends StatefulWidget {
   final String targetLanguage;
   final String nativeLanguage;
   final String? token;
+  final String level;
 
   @override
   State<StoryReaderScreen> createState() => _StoryReaderScreenState();
@@ -102,7 +112,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     if (_sentences.isEmpty) return;
     try {
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-      await _ttsService.speak(_sentences[_currentIdx].text, lang);
+      final speed = _ttsSpeedMap[widget.level] ?? 0.5;
+      await _ttsService.speak(_sentences[_currentIdx].text, lang, speed: speed);
     } catch (e) {
       debugPrint('TTS error in Story: $e');
     }
@@ -111,7 +122,8 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   Future<void> _speakOne(String text) async {
     try {
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-      await _ttsService.speak(text, lang);
+      final speed = _ttsSpeedMap[widget.level] ?? 0.5;
+      await _ttsService.speak(text, lang, speed: speed);
     } catch (e) {
       debugPrint('TTS error in Story one: $e');
     }

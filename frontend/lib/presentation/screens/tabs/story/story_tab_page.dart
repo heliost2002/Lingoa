@@ -72,6 +72,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
             nativeLanguage:
                 full['native_language']?.toString() ?? widget.nativeLanguage,
             token: me.token,
+            level: full['level']?.toString() ?? 'B1',
           ),
         ),
       );
@@ -137,6 +138,7 @@ class _StoryTabPageState extends State<StoryTabPage> {
             nativeLanguage:
                 data['native_language']?.toString() ?? widget.nativeLanguage,
             token: me.token,
+            level: data['level']?.toString() ?? 'B1',
           ),
         ),
       );

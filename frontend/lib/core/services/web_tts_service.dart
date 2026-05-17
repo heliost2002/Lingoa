@@ -37,7 +37,7 @@ class WebTtsService {
     }
   }
 
-  Future<void> speak(String text, String language) async {
+  Future<void> speak(String text, String language, {double speed = 0.5}) async {
     try {
       if (text.isEmpty) return;
 
@@ -45,13 +45,13 @@ class WebTtsService {
       await Future.delayed(const Duration(milliseconds: 200));
 
       await _flutterTts.setLanguage(language);
-      await _flutterTts.setSpeechRate(0.5);
+      await _flutterTts.setSpeechRate(speed);
       await _flutterTts.setPitch(1.0);
       await _flutterTts.setVolume(1.0);
 
       _speaking = true;
       final result = await _flutterTts.speak(text);
-      debugPrint('TTS speak: $result for language $language, text: ${text.substring(0, (text.length > 30 ? 30 : text.length))}...');
+      debugPrint('TTS speak: $result for language $language (speed: $speed), text: ${text.substring(0, (text.length > 30 ? 30 : text.length))}...');
     } catch (e) {
       _speaking = false;
       debugPrint('TTS speak error: $e');

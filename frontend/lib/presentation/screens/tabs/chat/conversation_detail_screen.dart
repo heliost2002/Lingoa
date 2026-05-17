@@ -223,6 +223,14 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     'es': 'es-ES',
   };
 
+  static const _ttsSpeedMap = {
+    'A1': 0.3,  // Beginner - very slow
+    'A2': 0.4,  // Elementary - slow
+    'B1': 0.5,  // Intermediate - normal
+    'B2': 0.65, // Upper intermediate - faster
+    'C1': 0.8,  // Advanced - fast
+  };
+
   String? get _scopeKey {
     if (widget.level != null && widget.level!.isNotEmpty) {
       return 'level:${widget.level}';
@@ -306,7 +314,8 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
     try {
       await _stopListeningMode();
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-      await _ttsService.speak(value, lang);
+      final speed = widget.level != null ? _ttsSpeedMap[widget.level] ?? 0.5 : 0.5;
+      await _ttsService.speak(value, lang, speed: speed);
     } catch (e) {
       debugPrint('TTS error: $e');
     }
