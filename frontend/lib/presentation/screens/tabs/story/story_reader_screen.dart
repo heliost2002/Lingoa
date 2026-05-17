@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:provider/provider.dart';
 import 'package:lingora_frontend/core/localization/app_strings.dart';
-import 'package:lingora_frontend/core/providers/voice_prefs.dart';
 import 'package:lingora_frontend/core/services/web_tts_service.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_lookup_text.dart';
