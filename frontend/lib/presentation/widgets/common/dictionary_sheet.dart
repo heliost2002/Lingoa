@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 
@@ -47,6 +46,7 @@ const _compoundPrefixes = {
   'へ',
 };
 
+
 /// Split text into "tappable units" for dictionary lookup.
 /// CJK = split by character; Korean = split by whitespace; Latin = whitespace
 /// with common articles/prepositions merged into compound units.
@@ -73,8 +73,7 @@ List<String> splitWordsForLookup(String text) {
   return result;
 }
 
-/// Render `text` as Wrap of tappable words, each opening Dictionary on tap.
-/// Supports single-tap for individual words and text selection for multi-word phrases.
+/// Render `text` as selectable text that allows multi-word lookup.
 Widget buildTappableText({
   required String text,
   required Color textColor,
@@ -82,74 +81,82 @@ Widget buildTappableText({
   double fontSize = 15,
   double height = 1.45,
 }) {
-  final words = splitWordsForLookup(text);
-  final cjkOrKoreanPattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯]');
-  final isCjkOrKorean = cjkOrKoreanPattern.hasMatch(text);
-
-  final tappablePattern = RegExp(r'[一-鿿぀-ゟ゠-ヿ가-힯A-Za-z0-9]+');
-  final tappableStyle = TextStyle(
-    color: textColor,
+  return _SelectableTextWrapper(
+    text: text,
+    textColor: textColor,
     fontSize: fontSize,
     height: height,
-    decoration: TextDecoration.underline,
-    decorationColor: textColor.withValues(alpha: 0.3),
-    decorationStyle: TextDecorationStyle.dotted,
+    onTapWord: onTapWord,
   );
-  final plainStyle = TextStyle(
-    color: textColor,
-    fontSize: fontSize,
-    height: height,
-  );
+}
 
-  final children = <InlineSpan>[];
-  for (var i = 0; i < words.length; i++) {
-    final token = words[i];
-    if (token.trim().isEmpty) continue;
+class _SelectableTextWrapper extends StatefulWidget {
+  const _SelectableTextWrapper({
+    required this.text,
+    required this.textColor,
+    required this.fontSize,
+    required this.height,
+    required this.onTapWord,
+  });
 
-    var cursor = 0;
-    var hadTappable = false;
-    for (final match in tappablePattern.allMatches(token)) {
-      hadTappable = true;
-      if (match.start > cursor) {
-        children.add(
-          TextSpan(text: token.substring(cursor, match.start), style: plainStyle),
-        );
-      }
-      final tappableText = match.group(0)!.trim();
-      if (tappableText.isNotEmpty) {
-        children.add(
-          TextSpan(
-            text: match.group(0),
-            style: tappableStyle,
-            recognizer: TapGestureRecognizer()
-              ..onTap = () => onTapWord(tappableText),
-          ),
-        );
-      } else {
-        children.add(TextSpan(text: match.group(0), style: plainStyle));
-      }
-      cursor = match.end;
-    }
+  final String text;
+  final Color textColor;
+  final double fontSize;
+  final double height;
+  final Function(String) onTapWord;
 
-    if (hadTappable) {
-      if (cursor < token.length) {
-        children.add(
-          TextSpan(text: token.substring(cursor), style: plainStyle),
-        );
-      }
-    } else {
-      children.add(TextSpan(text: token, style: plainStyle));
-    }
+  @override
+  State<_SelectableTextWrapper> createState() => _SelectableTextWrapperState();
+}
 
-    if (!isCjkOrKorean && i < words.length - 1) {
-      children.add(TextSpan(text: ' ', style: plainStyle));
-    }
+class _SelectableTextWrapperState extends State<_SelectableTextWrapper> {
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.text);
   }
 
-  return SelectableText.rich(
-    TextSpan(children: children),
-    style: TextStyle(fontSize: fontSize, height: height),
-  );
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        SelectableText(
+          widget.text,
+          style: TextStyle(
+            color: widget.textColor,
+            fontSize: widget.fontSize,
+            height: widget.height,
+          ),
+        ),
+        Positioned.fill(
+          child: GestureDetector(
+            onLongPress: () {
+              _handleSelectionLookup();
+            },
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _handleSelectionLookup() {
+    final selection = _controller.selection;
+    if (selection.start < selection.end) {
+      final selectedText = widget.text.substring(selection.start, selection.end).trim();
+      if (selectedText.isNotEmpty) {
+        widget.onTapWord(selectedText);
+      }
+    }
+  }
 }
 
 /// Open the shared Dictionary bottom sheet.
