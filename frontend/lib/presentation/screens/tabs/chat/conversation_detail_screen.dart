@@ -3,10 +3,11 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:lingora_frontend/core/localization/app_strings.dart';
 import 'package:lingora_frontend/core/services/web_tts_service.dart';
-import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/data/models/topic_data.dart';
+import 'package:lingora_frontend/data/repositories/lingora_repository.dart';
 import 'package:lingora_frontend/presentation/widgets/common/common.dart';
 import 'package:lingora_frontend/presentation/widgets/common/dictionary_lookup_text.dart';
+import 'package:lingora_frontend/presentation/screens/tabs/chat/topic_picker_widget.dart';
 
 class ConversationDetailScreen extends StatefulWidget {
   const ConversationDetailScreen({
@@ -78,141 +79,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
 
   bool get _topicPickerEnabled => widget.onTopicSelected != null;
 
-  void _showTopicPickerSheet() {
-    if (!_topicPickerEnabled) return;
-    final cs = Theme.of(context).colorScheme;
-    final expandedState = {
-      for (final cat in topicCategories) cat.id: false,
-    };
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: cs.surface,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => DraggableScrollableSheet(
-          expand: false,
-          maxChildSize: 0.9,
-          minChildSize: 0.5,
-          builder: (context, scrollController) => Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      _tNative('change_learning_topic'),
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurface,
-                          ),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close, color: cs.onSurface),
-                      onPressed: () => Navigator.pop(ctx),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(height: 1, color: cs.outlineVariant),
-              Expanded(
-                child: ListView.builder(
-                  controller: scrollController,
-                  itemCount: topicCategories.length,
-                  itemBuilder: (context, categoryIndex) {
-                    final category = topicCategories[categoryIndex];
-
-                    return Column(
-                      children: [
-                        ExpansionTile(
-                          backgroundColor: cs.surfaceContainerLow,
-                          collapsedBackgroundColor: cs.surface,
-                          title: Row(
-                            children: [
-                              Icon(category.icon, color: cs.primary, size: 24),
-                              const SizedBox(width: 12),
-                              Text(
-                                _tNative(category.titleKey),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: cs.onSurface,
-                                ),
-                              ),
-                            ],
-                          ),
-                          onExpansionChanged: (expanded) {
-                            setSheetState(() {
-                              expandedState[category.id] = expanded;
-                            });
-                          },
-                          children: [
-                            ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: category.topics.length,
-                              itemBuilder: (context, topicIndex) {
-                                final topic = category.topics[topicIndex];
-                                final isSelected =
-                                    widget.selectedTopic?.id == topic.id;
-
-                                return ListTile(
-                                  leading: Icon(
-                                    topic.icon,
-                                    color: isSelected
-                                        ? cs.primary
-                                        : cs.onSurfaceVariant,
-                                    size: 20,
-                                  ),
-                                  title: Text(
-                                    _tNative(topic.titleKey),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
-                                      color: isSelected
-                                          ? cs.primary
-                                          : cs.onSurface,
-                                    ),
-                                  ),
-                                  trailing: isSelected
-                                      ? Icon(Icons.check,
-                                          color: cs.primary, size: 24)
-                                      : null,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 32,
-                                    vertical: 8,
-                                  ),
-                                  onTap: () {
-                                    widget.onTopicSelected?.call(topic);
-                                    Navigator.pop(ctx);
-                                  },
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                        if (categoryIndex < topicCategories.length - 1)
-                          Divider(
-                            height: 1,
-                            color: cs.outlineVariant,
-                            indent: 16,
-                            endIndent: 16,
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   static const _ttsLangMap = {
     'en': 'en-US',
     'vi': 'vi-VN',
@@ -225,11 +91,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   };
 
   static const _ttsSpeedMap = {
-    'A1': 0.3,  // Beginner - very slow
-    'A2': 0.4,  // Elementary - slow
-    'B1': 0.5,  // Intermediate - normal
+    'A1': 0.3, // Beginner - very slow
+    'A2': 0.4, // Elementary - slow
+    'B1': 0.5, // Intermediate - normal
     'B2': 0.65, // Upper intermediate - faster
-    'C1': 0.8,  // Advanced - fast
+    'C1': 0.8, // Advanced - fast
   };
 
   String? get _scopeKey {
@@ -311,11 +177,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       debugPrint('TTS: Empty text, skipping');
       return;
     }
-    debugPrint('TTS: Speaking text "${value.substring(0, (value.length > 30 ? 30 : value.length))}..." in ${widget.targetLanguage}');
+    debugPrint(
+        'TTS: Speaking text "${value.substring(0, (value.length > 30 ? 30 : value.length))}..." in ${widget.targetLanguage}');
     try {
       await _stopListeningMode();
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-      final speed = widget.level != null ? _ttsSpeedMap[widget.level] ?? 0.5 : 0.5;
+      final speed =
+          widget.level != null ? _ttsSpeedMap[widget.level] ?? 0.5 : 0.5;
       await _ttsService.speak(value, lang, speed: speed);
     } catch (e) {
       debugPrint('TTS error: $e');
@@ -490,7 +358,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             final replaced = _ChatEntry(
               role: 'user',
               content: translatedPrompt,
-              phonetic: translatedPromptPhonetic.isNotEmpty ? translatedPromptPhonetic : translatedPrompt,
+              phonetic: translatedPromptPhonetic.isNotEmpty
+                  ? translatedPromptPhonetic
+                  : translatedPrompt,
             );
             _messages[_messages.length - 1] = replaced;
             persistedUser = replaced;
@@ -814,7 +684,16 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           onSelected: (value) async {
                             switch (value) {
                               case 'change_topic':
-                                _showTopicPickerSheet();
+                                if (_topicPickerEnabled) {
+                                  showTopicPickerSheet(
+                                    context: context,
+                                    nativeLanguage: widget.nativeLanguage,
+                                    selectedTopic: widget.selectedTopic,
+                                    onTopicSelected:
+                                        widget.onTopicSelected!,
+                                    titleKey: 'change_learning_topic',
+                                  );
+                                }
                                 break;
                               case 'mic':
                                 if (!_sending) {
@@ -1201,25 +1080,36 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Expanded(
-                            child: Text(
-                              widget.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: cs.onSurface,
+                          if (_topicPickerEnabled)
+                            TextButton(
+                              onPressed: () => showTopicPickerSheet(
+                                context: context,
+                                nativeLanguage: widget.nativeLanguage,
+                                selectedTopic: widget.selectedTopic,
+                                onTopicSelected: widget.onTopicSelected!,
+                                titleKey: 'learning_topic',
                               ),
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.topic_outlined,
+                                        size: 18, color: cs.onSurfaceVariant),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      _tNative('change_learning_topic'),
+                                      style:
+                                          TextStyle(color: cs.onSurfaceVariant),
+                                    ),
+                                  ]),
                             ),
-                          ),
                         ],
                       ),
-                      const SizedBox(height: 10),
                       Text(
                         _tNative('coach_tip'),
                         style: TextStyle(
@@ -1227,21 +1117,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           height: 1.4,
                           color: cs.onSurfaceVariant,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          if (_topicPickerEnabled)
-                            ActionChip(
-                              label: Text(_tNative('change_learning_topic')),
-                              backgroundColor: cs.surfaceContainerHighest,
-                              side: BorderSide(color: cs.outlineVariant),
-                              onPressed:
-                                  _sending ? null : _showTopicPickerSheet,
-                            ),
-                        ],
                       ),
                     ],
                   ),

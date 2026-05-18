@@ -346,7 +346,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 subtitle: uiT('logout_desc'),
                 onTap: widget.onLogout,
               ),
-              const Divider(height: 24, color: Color(0xFFE6E8EF)),
+              const Divider(height: 24, color: Color(0xFF8A93A3)),
               _profileRowItem(
                 icon: Icons.lock_reset_rounded,
                 color: const Color(0xFF2C7CFF),
@@ -364,7 +364,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
                 const SizedBox(height: 14),
                 _buildResetPasswordForm(),
               ],
-              const Divider(height: 24, color: Color(0xFFE6E8EF)),
+              const Divider(height: 24, color: Color(0xFF8A93A3)),
               _profileRowItem(
                 icon: Icons.delete_forever_rounded,
                 color: const Color(0xFFE04A4A),
@@ -756,7 +756,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: const BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE6E8EF)),
+          bottom: BorderSide(color: Color(0xFF8A93A3)),
         ),
       ),
       child: Row(
@@ -805,7 +805,7 @@ class _GeneralTabPageState extends State<GeneralTabPage> {
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: const BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE6E8EF)),
+          bottom: BorderSide(color: Color(0xFF8A93A3)),
         ),
       ),
       child: Row(

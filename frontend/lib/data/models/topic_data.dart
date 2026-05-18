@@ -210,6 +210,43 @@ final List<TopicCategory> topicCategories = [
             ),
     ],
   ),
+    TopicCategory(
+        id: 'emergency',
+        titleKey: 'conv_section_emergency',
+        icon: Icons.emergency,
+        topics: [
+            Topic(
+                id: 'conv_topic_calling_emergency_services',
+                titleKey: 'conv_topic_calling_emergency_services',
+                icon: Icons.call,
+            ),
+            Topic(
+                id: 'conv_topic_reporting_an_accident',
+                titleKey: 'conv_topic_reporting_an_accident',
+                icon: Icons.report,
+            ),
+            Topic(
+                id: 'conv_topic_fire_emergency',
+                titleKey: 'conv_topic_fire_emergency',
+                icon: Icons.local_fire_department,
+            ),
+            Topic(
+                id: 'conv_topic_asking_for_help',
+                titleKey: 'conv_topic_asking_for_help',
+                icon: Icons.help,
+            ),
+            Topic(
+                id: 'conv_topic_first_aid',
+                titleKey: 'conv_topic_first_aid',
+                icon: Icons.health_and_safety,
+            ),
+            Topic(
+                id: 'conv_topic_police_assistance',
+                titleKey: 'conv_topic_police_assistance',
+                icon: Icons.local_police,
+            ),
+        ],
+    ),
   TopicCategory(
     id: 'food',
         titleKey: 'conv_section_food',

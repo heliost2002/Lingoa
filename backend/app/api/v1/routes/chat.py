@@ -559,7 +559,7 @@ _VOCAB_PARSE_RE = re.compile(
     re.IGNORECASE,
 )
 _VOCAB_EX_RE = re.compile(
-    r"EX\d+:\s*(.+?)\s*///\s*(.+?)(?:\s*\||$)", re.IGNORECASE
+    r"EX(?:\d+)?:\s*(.+?)\s*///\s*(.+?)(?:\s*\||$)", re.IGNORECASE
 )
 
 
@@ -588,11 +588,10 @@ async def vocab_lookup(
             "content": (
                 f"You are a bilingual dictionary. The user provides a word or phrase in {target_label}. "
                 f"Translate it into {native_label}, identify its part of speech, "
-                "and give 2 example sentences with translations.\n"
+                "and give 1 example sentence with a translation.\n"
                 "Reply in exactly this format on one line:\n"
                 "TRANSLATION: <translation> | POS: <part of speech> | "
-                "EX1: <example sentence> /// <translation> | "
-                "EX2: <example sentence> /// <translation>\n"
+                "EX1: <example sentence> /// <translation sentence>\n"
                 "Part of speech must be one of: noun, noun phrase, verb, verb phrase, "
                 "adjective, adjective phrase, adverb, adverb phrase, preposition, "
                 "conjunction, interjection, pronoun, particle, other.\n"
@@ -624,7 +623,7 @@ async def vocab_lookup(
         original=text,
         translation=translation,
         part_of_speech=pos,
-        examples=examples[:2],
+        examples=examples[:1],
     )
 
 
@@ -695,21 +694,25 @@ async def grammar_analysis(
     native_label = _LANG_LABELS.get(native, native)
 
     messages = [
-        {
-            "role": "system",
-            "content": (
-                f"You are a language grammar tutor. The student speaks {native_label} "
-                f"and is learning {target_label}. "
-                f"Analyze the grammar structure of the following {target_label} sentence. "
-                f"Explain in {native_label}. Include:\n"
-                "- Sentence structure (e.g., Subject + Verb + Object)\n"
-                "- Key grammar points (tense, particles, conjugation, etc.)\n"
-                "- Word-by-word breakdown if helpful\n"
-                "Keep the explanation clear and concise (under 200 words)."
-            ),
-        },
-        {"role": "user", "content": text},
-    ]
+    {
+        "role": "system",
+        "content": (
+            f"You are a grammar tutor.\n"
+            f"The student is a native speaker of {native_label} and is learning {target_label}.\n\n"
+            f"Your task is to analyze the grammar of a sentence written in {target_label}.\n"
+            f"You MUST explain everything in {native_label}.\n\n"
+            f"Provide the analysis in the following structure:\n"
+            f"1. Sentence structure (e.g., Subject / Verb / Object)\n"
+            f"2. Grammar points (tense, particles, conjugation, etc.)\n"
+            f"3. Word-by-word breakdown (only if useful)\n\n"
+            f"Rules:\n"
+            f"- Output ONLY in {native_label}\n"
+            f"- Do NOT translate the full sentence unless necessary\n"
+            f"- Keep it under 200 words\n"
+        ),
+    },
+    {"role": "user", "content": text},
+]
     analysis = await _ollama_chat(messages, max_tokens=512)
 
     return GrammarResponse(original=text, analysis=_strip_wrapping(analysis))

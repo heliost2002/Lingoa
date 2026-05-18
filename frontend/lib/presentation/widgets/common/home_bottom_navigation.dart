@@ -20,8 +20,7 @@ class HomeBottomNavigation extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: cs.surface,
-        border: const Border(top: BorderSide(color: Color(0xFFE6E8EF))),
+        color: cs.surface
       ),
       child: SafeArea(
         top: false,
@@ -34,7 +33,7 @@ class HomeBottomNavigation extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade100,
+                  color: cs.primaryContainer,
                 ),
                 child: Text(
                   switch (currentIndex) {
@@ -45,9 +44,7 @@ class HomeBottomNavigation extends StatelessWidget {
                     4 => translate('feedback_general'),
                     _ => '',
                   },
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.deepOrange.shade700,
-                      ),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500,color: Colors.black),
                 ),
               ),
             BottomNavigationBar(
@@ -55,9 +52,9 @@ class HomeBottomNavigation extends StatelessWidget {
               onTap: onTap,
               type: BottomNavigationBarType.fixed,
               showUnselectedLabels: true,
-              selectedItemColor: Colors.deepOrange,
-              unselectedItemColor: Colors.orange.shade200,
-              backgroundColor: Colors.orange.shade50,
+              selectedItemColor: cs.primary,
+              unselectedItemColor: cs.onSurface,
+              backgroundColor: cs.surface,
               elevation: 0,
               items: [
                 BottomNavigationBarItem(
