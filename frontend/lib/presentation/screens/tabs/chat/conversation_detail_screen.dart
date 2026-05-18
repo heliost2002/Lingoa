@@ -225,11 +225,11 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
   };
 
   static const _ttsSpeedMap = {
-    'A1': 0.3,  // Beginner - very slow
-    'A2': 0.4,  // Elementary - slow
-    'B1': 0.5,  // Intermediate - normal
+    'A1': 0.3, // Beginner - very slow
+    'A2': 0.4, // Elementary - slow
+    'B1': 0.5, // Intermediate - normal
     'B2': 0.65, // Upper intermediate - faster
-    'C1': 0.8,  // Advanced - fast
+    'C1': 0.8, // Advanced - fast
   };
 
   String? get _scopeKey {
@@ -311,11 +311,13 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
       debugPrint('TTS: Empty text, skipping');
       return;
     }
-    debugPrint('TTS: Speaking text "${value.substring(0, (value.length > 30 ? 30 : value.length))}..." in ${widget.targetLanguage}');
+    debugPrint(
+        'TTS: Speaking text "${value.substring(0, (value.length > 30 ? 30 : value.length))}..." in ${widget.targetLanguage}');
     try {
       await _stopListeningMode();
       final lang = _ttsLangMap[widget.targetLanguage] ?? 'en-US';
-      final speed = widget.level != null ? _ttsSpeedMap[widget.level] ?? 0.5 : 0.5;
+      final speed =
+          widget.level != null ? _ttsSpeedMap[widget.level] ?? 0.5 : 0.5;
       await _ttsService.speak(value, lang, speed: speed);
     } catch (e) {
       debugPrint('TTS error: $e');
@@ -490,7 +492,9 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
             final replaced = _ChatEntry(
               role: 'user',
               content: translatedPrompt,
-              phonetic: translatedPromptPhonetic.isNotEmpty ? translatedPromptPhonetic : translatedPrompt,
+              phonetic: translatedPromptPhonetic.isNotEmpty
+                  ? translatedPromptPhonetic
+                  : translatedPrompt,
             );
             _messages[_messages.length - 1] = replaced;
             persistedUser = replaced;
@@ -1201,25 +1205,30 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Expanded(
-                            child: Text(
-                              widget.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                                color: cs.onSurface,
-                              ),
+                          if (_topicPickerEnabled)
+                            TextButton(
+                              onPressed: _showTopicPickerSheet,
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.topic_outlined,
+                                        size: 18, color: cs.onSurfaceVariant),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      _tNative('change_learning_topic'),
+                                      style:
+                                          TextStyle(color: cs.onSurfaceVariant),
+                                    ),
+                                  ]),
                             ),
-                          ),
                         ],
                       ),
-                      const SizedBox(height: 10),
                       Text(
                         _tNative('coach_tip'),
                         style: TextStyle(
@@ -1227,21 +1236,6 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen> {
                           height: 1.4,
                           color: cs.onSurfaceVariant,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          if (_topicPickerEnabled)
-                            ActionChip(
-                              label: Text(_tNative('change_learning_topic')),
-                              backgroundColor: cs.surfaceContainerHighest,
-                              side: BorderSide(color: cs.outlineVariant),
-                              onPressed:
-                                  _sending ? null : _showTopicPickerSheet,
-                            ),
-                        ],
                       ),
                     ],
                   ),

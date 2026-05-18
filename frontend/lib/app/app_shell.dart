@@ -22,8 +22,8 @@ class MainApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             title: 'Lingoa',
             themeMode: themeController.themeMode,
-            theme: warmThemeLight,
-            darkTheme: warmThemeDark,
+            theme: crystalBlueLight,
+            darkTheme: crystalBlueDark,
             home: AuthGate(
               themeMode: themeController.themeMode,
               onThemeModeChanged: (mode) {
@@ -36,25 +36,26 @@ class MainApp extends StatelessWidget {
     );
   }
 }
-ThemeData warmThemeLight = ThemeData(
+ThemeData crystalBlueLight = ThemeData(
   colorScheme: ColorScheme.light(
-    primary: Colors.deepOrange,
-    onPrimary: Colors.white,
-    surface: Colors.orange.shade50,
-    onSurface: Colors.brown.shade700,
-    secondary: Colors.amber,
+    primary: Colors.lightBlue.shade400,   
+    onPrimary: Colors.white,            
+    surface: Colors.blue.shade50,       
+    onSurface: Colors.blue.shade900,    
+    secondary: Colors.cyan.shade300,   
   ),
 );
 
-ThemeData warmThemeDark = ThemeData(
+ThemeData crystalBlueDark = ThemeData(
   colorScheme: ColorScheme.dark(
-    primary: Colors.deepOrange.shade200,
-    onPrimary: Colors.black,
-    surface: Colors.brown.shade900,
-    onSurface: Colors.orange.shade100,
-    secondary: Colors.amber.shade200,
+    primary: Colors.lightBlue.shade200,   
+    onPrimary: Colors.black,            
+    surface: Colors.blueGrey.shade900,  
+    onSurface: Colors.blue.shade100,    
+    secondary: Colors.cyan.shade200,   
   ),
 );
+
 
 class AuthGate extends StatefulWidget {
   const AuthGate({
